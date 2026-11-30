@@ -317,8 +317,10 @@ function buildAchievements() {
     const value = values[METRIC_OF[group.key]] || 0;
     const items = group.targets.map(target => {
       const unlocked = value >= target;
+      const aid = group.key + '_' + target;
       return {
-        id: group.key + '_' + target,
+        id: aid,
+        badge: '/images/badges/' + aid + '.png',
         name: group.name + ' ' + target + ' ' + group.unit,
         desc: group.key === 'streak'
           ? '连续 ' + target + ' 天都有忍住'
