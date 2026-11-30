@@ -74,10 +74,6 @@
         <view class="row-arrow">›</view>
       </view>
     </view>
-    <view class="row" bindtap="goAbout">
-      <view class="row-label">关于</view>
-      <view class="row-arrow">›</view>
-    </view>
     <view class="row" bindtap="showQr">
       <view class="row-label">小程序码</view>
       <view class="row-arrow">›</view>
@@ -86,17 +82,21 @@
       <view class="row-label">联系客服</view>
       <view class="row-arrow">›</view>
     </button>
+    <view class="row" bindtap="goAbout">
+      <view class="row-label">关于</view>
+      <view class="row-arrow">›</view>
+    </view>
   </view>
 
   <view class="footer">{{versionLine}}</view>
+</view>
 
-  <!-- 小程序码弹层 -->
-  <view class="qr-mask" wx:if="{{qrVisible}}" bindtap="hideQr">
-    <view class="qr-card" catchtap="noop">
-      <image class="qr-img" src="/images/miniprogram_qr.png" mode="aspectFit" bindtap="previewQr"></image>
-      <view class="qr-title">是不是可以不买</view>
-      <view class="qr-sub">微信扫一扫，或保存图片分享给朋友</view>
-      <view class="qr-tip">只分享给需要的人，不换取任何奖励</view>
-    </view>
+<!-- 小程序码弹层写在 .page 之外：.page 带 page-in 动画的 transform，放在里面 fixed 会跑偏 -->
+<view class="qr-mask" wx:if="{{qrVisible}}" bindtap="hideQr">
+  <view class="qr-card" catchtap="noop">
+    <image class="qr-img" src="/images/miniprogram_qr.png" mode="aspectFit" bindtap="previewQr"></image>
+    <view class="qr-title">是不是可以不买</view>
+    <view class="qr-sub">微信扫一扫，或保存图片分享给朋友</view>
+    <view class="qr-tip">只分享给需要的人，不换取任何奖励</view>
   </view>
 </view>

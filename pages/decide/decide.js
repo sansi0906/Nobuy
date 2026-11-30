@@ -68,5 +68,9 @@ Page(theme.mixin({
     }, 800);
   },
 
+  skipQuestions() {
+    this.confirm();
+  },
+
   cancel() { wx.navigateBack(); }
 }));

@@ -11,7 +11,6 @@
  *     用于断言「点了按钮确实弹了正确的框」；框确认后的写入由 test_storage.js 覆盖。
  */
 const automator = require('miniprogram-automator');
-const { execSync } = require('child_process');
 
 const PROJECT_PATH = 'E:\\itsme\\NoBuy';
 const IDE_DIR = 'D:\\微信web开发者工具';
@@ -28,8 +27,24 @@ function record(name, ok, detail) {
 }
 
 function startIde() {
-  const cmd = '.\\cli.bat auto --project "' + PROJECT_PATH + '" --auto-port ' + AUTO_PORT;
-  execSync(cmd, { cwd: IDE_DIR, stdio: 'pipe', timeout: 120000 });
+  // 用 spawn 分离进程拉起工具：execSync 在工具已经开着时会卡在
+  // 「是否复用当前窗口」的交互提示上（没有 stdin 可供输入），整个脚本就挂住
+  const { spawn } = require('child_process');
+  const child = spawn(
+    'cmd.exe',
+    ['/c', '.\\cli.bat auto --project "' + PROJECT_PATH + '" --auto-port ' + AUTO_PORT],
+    { cwd: IDE_DIR, detached: true, stdio: 'ignore', windowsHide: true }
+  );
+  child.unref();
+}
+
+async function waitPort(ms) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    if (await portOpen()) return true;
+    await sleep(2000);
+  }
+  return false;
 }
 
 async function connectIde() {
@@ -40,8 +55,8 @@ async function connectIde() {
     } catch (e) { /* 端口没开，往下走拉起流程 */ }
     await sleep(1500);
   }
-  const cmd = '.\\cli.bat auto --project "' + PROJECT_PATH + '" --auto-port ' + AUTO_PORT;
-  execSync(cmd, { cwd: IDE_DIR, stdio: 'pipe', timeout: 120000 });
+  startIde();
+  if (!await waitPort(90000)) throw new Error('自动化端口 ' + AUTO_PORT + ' 未就绪');
   let lastErr;
   for (let i = 0; i < 5; i++) {
     try {
@@ -142,9 +157,27 @@ async function clearLogs(mp) {
   await mp.callWxMethod('removeStorageSync', 'e2e_sheet');
 }
 
+// 9420 已经在听说明开发者工具开着自动化窗口，此时再调 cli.bat auto 会卡在
+// 「工具已打开，是否复用」的交互提示上（execSync 里没有 stdin，直接挂住）
+function portOpen() {
+  const net = require('net');
+  return new Promise((resolve) => {
+    const sock = net.connect({ host: '127.0.0.1', port: AUTO_PORT });
+    const done = (val) => { try { sock.destroy(); } catch (e) { /* 已关闭 */ } resolve(val); };
+    sock.once('connect', () => done(true));
+    sock.once('error', () => done(false));
+    setTimeout(() => done(false), 1500);
+  });
+}
+
 async function main() {
-  console.log('启用开发者工具自动化端口…');
-  startIde();
+  if (await portOpen()) {
+    console.log('自动化端口 ' + AUTO_PORT + ' 已在，跳过拉起工具');
+  } else {
+    console.log('启用开发者工具自动化端口…');
+    startIde();
+    if (!await waitPort(90000)) throw new Error('自动化端口 ' + AUTO_PORT + ' 未就绪');
+  }
   console.log('连接端口 ' + AUTO_PORT + '…');
   const mp = await connectIde();
 
@@ -296,18 +329,40 @@ async function main() {
     record('关于-品牌名', name === '是不是可以不买', name);
 
     const aboutTitles = await about.$$('.sec-title');
-    record('关于-分节结构完整', aboutTitles.length === 4, '分节=' + aboutTitles.length);
+    const titleTexts = [];
+    for (const t of aboutTitles) titleTexts.push(await textOf(t));
+    const titleAll = titleTexts.join('|');
+    record('关于-三段结构（工具/功能/存储）',
+      aboutTitles.length === 3 && /工具简介/.test(titleAll) && /功能简介/.test(titleAll) && /存储说明/.test(titleAll),
+      '分节=' + titleAll);
 
-    const bodies = await about.$$('.sec-body');
-    const bodyText = [];
-    for (const b of bodies) bodyText.push(await textOf(b));
-    record('关于-隐私说明含本地与不采集', /本地缓存/.test(bodyText.join('')) && /不会上传/.test(bodyText.join('')),
-      bodyText.join('').slice(0, 30) + '…');
-    record('关于-不做的事口径', /不售卖任何商品/.test(bodyText.join('')) && /诱导分享/.test(bodyText.join('')),
-      '条款=' + bodyText.length);
+    const lead = await textOfFirst(about, '.intro-lead');
+    const sign = await textOfFirst(about, '.intro-sign');
+    record('关于-工具简介引语与落款',
+      /想买/.test(lead) && /有用/.test(lead) && /小工具/.test(sign),
+      lead.slice(0, 14) + '… / ' + sign);
+
+    const feats = await about.$$('.feat');
+    const featKeys = [];
+    for (const f of feats) featKeys.push(await textOfFirst(f, '.feat-key'));
+    const featAll = featKeys.join('|');
+    record('关于-功能简介四条', feats.length === 4 && /记一条/.test(featAll) && /选冷静期/.test(featAll) && /到期决定/.test(featAll) && /留下记录/.test(featAll),
+      '条数=' + feats.length + ' 名称=' + featAll);
+
+    const kvs = await about.$$('.kv');
+    const kvKeys = [];
+    for (const k of kvs) kvKeys.push(await textOfFirst(k, '.kv-k'));
+    const kvAll = kvKeys.join('|');
+    record('关于-存储说明三行', kvs.length === 3 && /存在哪/.test(kvAll) && /会丢吗/.test(kvAll) && /带得走/.test(kvAll),
+      '行=' + kvKeys.length + ' 标签=' + kvAll);
 
     const rows = await about.$$('.row');
-    record('关于-版本与存储信息行', rows.length === 2, '行数=' + rows.length);
+    const verVal = await textOfFirst(about, '.row-value');
+    record('关于-版本行', rows.length === 1 && /\d+\.\d+\.\d+/.test(verVal),
+      '行数=' + rows.length + ' 版本=' + verVal);
+
+    const foot = await textOfFirst(about, '.footer');
+    record('关于-页脚免责说明', /不构成任何消费建议/.test(foot), foot);
   } catch (e) {
     record('关于-渲染', false, e.message);
   }
@@ -504,17 +559,20 @@ async function main() {
     record('详情-我没买后可再做卡片', false, e.message);
   }
 
+  // ---------------- 详情：大额购买 ----------------
   try {
     const detail = await openPage(mp, '/pages/detail/detail?id=e2e_counting', '.btn-buy');
     await clearLogs(mp);
     await (await detail.$('.btn-buy')).tap();
-    await sleep(700);
+    await sleep(900);
     const modal = (await lastModal(mp)) || '';
     const path = (await mp.currentPage()).path;
-    record('详情-大额买触发二次确认', /确定买了/.test(modal), '弹窗=' + modal);
-    record('详情-大额确认时不直接跳转', path === 'pages/detail/detail', '停留=' + path);
+    record('详情-大额买不弹二次确认', modal === '', '弹窗=' + (modal || '无'));
+    record('详情-大额买直接进决策页', path === 'pages/decide/decide', '跳转=' + path);
+    await mp.navigateBack();
+    await sleep(600);
   } catch (e) {
-    record('详情-大额买触发二次确认', false, e.message);
+    record('详情-大额买不弹二次确认', false, e.message);
   }
 
   try {
@@ -673,8 +731,8 @@ async function main() {
     const emptyTitle = await textOf(await page.$('.empty-title'));
     record('首页-空态标题', /还没有在冷静的东西/.test(emptyTitle), emptyTitle);
     record('首页-空态只留一个新增入口',
-      (await page.$$('.empty-btn')).length === 1 && (await page.$$('.fab')).length === 0,
-      '空态按钮 1 / FAB 0');
+      (await page.$$('.empty-btn')).length === 0 && (await page.$$('.side-btn')).length === 1,
+      '空态按钮 0 / 悬浮按钮 ' + (await page.$$('.side-btn')).length);
   } catch (e) {
     record('首页-空态标题', false, e.message);
   }

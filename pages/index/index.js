@@ -1,6 +1,16 @@
 const theme = require('../../utils/theme.js');
 // pages/index/index.js
 const store = require('../../utils/storage.js');
+const card = require('../../utils/card.js');
+
+const ADD_DAYS = 3;
+const DAY_MS = 86400000;
+
+function dateText(ts) {
+  const d = new Date(ts);
+  const pad = n => (n < 10 ? '0' + n : '' + n);
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
 
 const ONBOARD_KEY = 'onboardDone';
 // 每次进入小程序只弹一次过期提示，避免反复打扰
@@ -14,7 +24,10 @@ Page(theme.mixin({
       { key: 'skipped', label: '我没买' },
       { key: 'bought',  label: '我买了' }
     ],
-    list: [],
+    list: [],          // 当前栏全部记录
+    displayList: [],   // 实际渲染的一页
+    shown: 5,          // 首屏 5 条，触底再 +5
+    showTopBtn: false, // 已翻过一页且不在顶部时才出现「回到顶部」
     counts: { cooling: 0, skipped: 0, bought: 0 },
     pendingCount: 0,
     profile: { nickname: '' },
@@ -24,11 +37,14 @@ Page(theme.mixin({
     monthSavedText: '0',
     showResultBar: false,
     showOnboard: false,
+    openId: '',
+    cardVisible: false, cardPath: '', cardReady: false,
     listSig: '',
     timer: null
   },
 
   onShow() {
+    this._scrollTop = 0;
     this.checkOnboard();     // 先定引导层状态，避免和过期提示叠在一起
     this.refresh();
     this.setData({ profile: store.getProfile() });
@@ -36,13 +52,179 @@ Page(theme.mixin({
     const timer = setInterval(() => this.refresh(), 30000);
     this.setData({ timer });
   },
-  onHide() { if (this.data.timer) clearInterval(this.data.timer); },
+  onHide() {
+    if (this.data.timer) clearInterval(this.data.timer);
+    if (this.data.cardVisible) this.setData({ cardVisible: false });
+  },
+
+  // 回到顶部
+  scrollTop() {
+    this._scrollTop = 0;
+    if (this.data.showTopBtn) this.setData({ showTopBtn: false });
+    wx.pageScrollTo({ scrollTop: 0, duration: 240 });
+  },
+
+  // 记录滚动位置，并据此决定「回到顶部」是否露出
+  onPageScroll(e) {
+    this._scrollTop = e.scrollTop || 0;
+    this.syncTopBtn();
+  },
+
+  syncTopBtn() {
+    // 条件：加载超过 5 条，且清单本身已经向上滑过屏幕顶端（首屏那一段看不见了）
+    const top = this._listTop;
+    const limit = typeof top === 'number' ? top - 8 : 200;
+    const show = this.data.displayList.length > 5 && (this._scrollTop || 0) > limit;
+    if (show !== this.data.showTopBtn) this.setData({ showTopBtn: show });
+  },
+
+  // 量一次清单相对页面顶端的位置，首屏高度各机型不同，不能写死
+  measureListTop() {
+    wx.createSelectorQuery()
+      .select('.list-wrap')
+      .boundingClientRect((rect) => {
+        if (!rect) return;
+        this._listTop = rect.top + (this._scrollTop || 0);
+        this.syncTopBtn();
+      })
+      .exec();
+  },
   onUnload() { if (this.data.timer) clearInterval(this.data.timer); },
-  onPullDownRefresh() { this.refresh(); wx.stopPullDownRefresh(); },
+  onPullDownRefresh() {
+    this._scrollTop = 0;
+    this.setData({ shown: 5, showTopBtn: false });
+    this.refresh();
+    wx.stopPullDownRefresh();
+  },
+
+  // 触底加载下一批（每次 5 条）
+  onReachBottom() {
+    if (this.data.shown >= this.data.list.length) return;
+    this.setData({ shown: this.data.shown + 5 });
+    this.refresh();
+  },
 
   switchTab(e) {
-    this.setData({ tab: e.currentTarget.dataset.tab });
+    // 切栏时收起所有展开的卡片；进入任一栏先把「＋」摆出来
+    this._scrollTop = 0;
+    this.setData({ tab: e.currentTarget.dataset.tab, openId: '', shown: 5, showTopBtn: false });
     this.refresh();
+  },
+
+  // 点卡片只展开/收起操作条，不再跳详情
+  toggleActions(e) {
+    const id = e.currentTarget.dataset.id;
+    this.setData({ openId: this.data.openId === id ? '' : id });
+  },
+
+  // 编辑：进详情页的编辑态
+  editItem(e) {
+    wx.navigateTo({ url: '/pages/detail/detail?id=' + e.currentTarget.dataset.id + '&edit=1' });
+  },
+
+  // 我没买：就地判定，报一下省下的钱，然后弹成果卡
+  markSkip(e) {
+    const id = e.currentTarget.dataset.id;
+    const item = (this.data.list || []).filter((x) => x.id === id)[0];
+    if (!item) return;
+    const decidedAt = Date.now();
+    store.update(id, { state: 'skipped', decidedAt });
+    const saved = store.validPrice(item.price) * store.qtyOf(item);
+    wx.showToast({
+      title: saved > 0 ? '又忍住一件 · 省下 ¥' + store.formatMoney(saved) : '又忍住一件，好样的',
+      icon: 'none', duration: 1400
+    });
+    this.setData({ openId: '' });
+    this.refresh();
+    this.pendingCard = this.cardOptsFromItem(Object.assign({}, item, { decidedAt }));
+    setTimeout(() => this.openCard(), 600);
+  },
+
+  // 非冷静中栏：把这条放回冷静中，冷静期从现在重新算
+  restoreItem(e) {
+    const id = e.currentTarget.dataset.id;
+    const item = (this.data.list || []).filter((x) => x.id === id)[0];
+    wx.showModal({
+      title: '回到冷静中？',
+      content: (item ? '「' + item.name + '」的' : '这条记录的') + '冷静期会从现在重新算 ' + ADD_DAYS + ' 天',
+      confirmText: '回去',
+      success: (res) => {
+        if (!res.confirm) return;
+        const now = Date.now();
+        store.update(id, { state: 'cooling', endTime: now + ADD_DAYS * DAY_MS, decidedAt: 0 });
+        this.setData({ openId: '' });
+        this.refresh();
+        wx.showToast({ title: '已放回冷静中', icon: 'none' });
+      }
+    });
+  },
+
+  // ---- 成果卡 ----
+  moneyParts(v) {
+    const text = store.formatMoney(v);
+    if (/万|亿|—/.test(text)) return { whole: text, dec: '' };
+    const i = text.indexOf('.');
+    return i >= 0 ? { whole: text.slice(0, i), dec: text.slice(i) } : { whole: text, dec: '' };
+  },
+
+  cardOptsFromItem(item) {
+    const savedMoney = store.validPrice(item.price) * store.qtyOf(item);
+    const decidedAt = item.decidedAt || Date.now();
+    const days = Math.max(1, Math.ceil((decidedAt - (item.createTime || decidedAt)) / DAY_MS));
+    const parts = this.moneyParts(savedMoney);
+    return {
+      hasMoney: savedMoney > 0,
+      moneyWhole: parts.whole,
+      moneyDec: parts.dec,
+      dateText: dateText(decidedAt).replace(/-/g, '.'),
+      qtyText: store.qtyOf(item) + ' 件',
+      daysText: days + ' 天',
+      category: item.category || store.FALLBACK_CATEGORY,
+      itemName: item.name,
+      qrPath: '/images/miniprogram_qr_pad.png',
+      logoPath: '/images/logo.png'
+    };
+  },
+
+  openCard() {
+    const opt = this.pendingCard;
+    if (!opt) return;
+    this.setData({ cardVisible: true, cardPath: '', cardReady: false });
+    card.renderCard(this, 'cardCanvas', opt)
+      .then(path => { this.setData({ cardPath: path, cardReady: true }); })
+      .catch(() => {
+        this.setData({ cardVisible: false, cardReady: false });
+        wx.showToast({ title: '卡片生成失败，稍后再试', icon: 'none' });
+      });
+  },
+
+  closeCard() { this.setData({ cardVisible: false }); },
+
+  shareCard() {
+    const path = this.data.cardPath;
+    if (!path) return;
+    if (typeof wx.showShareImageMenu !== 'function') {
+      wx.showToast({ title: '这个微信版本还不能分享图片', icon: 'none' });
+      return;
+    }
+    wx.showShareImageMenu({
+      path,
+      fail: err => {
+        const msg = (err && err.errMsg) || '';
+        if (/cancel/i.test(msg)) return;
+        if (/permission|deny|auth/i.test(msg)) {
+          wx.showToast({ title: '微信没有相册权限，开启后再试', icon: 'none' });
+          return;
+        }
+        wx.showToast({ title: '分享没有完成，稍后再试', icon: 'none' });
+      }
+    });
+  },
+
+  // 我买了：直接进四个问题页
+  markBuy(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.navigateTo({ url: '/pages/decide/decide?id=' + id + '&action=buy' });
   },
 
   refresh() {
@@ -89,7 +271,11 @@ Page(theme.mixin({
     const month = store.getMonthStats(now);
 
     // 列表没变化时跳过 setData，30 秒一次的轮询不整表重绘
-    const sig = this.data.tab + '|' + list.map(i => i.id + i.countdownText).join(',');
+    // 列表指纹：名称/价格/备注/分类/倒计时任何一项变了都要重绘，
+    // 否则从详情页编辑回来时卡片还显示旧内容
+    const sig = this.data.tab + '|' + list.map(i => [
+      i.id, i.name, i.priceText, i.qtyText, i.remark, i.category, i.countdownText, i.phase
+    ].join('~')).join(',');
     // 最早到期的待决定项，「去看看」直接落到它的详情页
     const expiredItems = all
       .filter(it => (it.state || 'cooling') === 'cooling' && now > it.endTime)
@@ -103,12 +289,21 @@ Page(theme.mixin({
       monthSavedText: store.formatMoney(month.saved),
       showResultBar: streak.current > 0 || month.skipped > 0
     };
+    if (this.data.openId && !list.some((x) => x.id === this.data.openId)) payload.openId = '';
+
     if (sig !== this.data.listSig) {
       payload.list = list;
       payload.listSig = sig;
     }
+    // 当前栏条数变化后，保证至少能看见一页、又不超出总数
+    const shown = Math.min(Math.max(this.data.shown || 5, 5), Math.max(list.length, 5));
+    if (shown !== this.data.shown) payload.shown = shown;
+    payload.displayList = list.slice(0, shown);
+
+
     this.setData(payload);
 
+    wx.nextTick(() => this.measureListTop());
     this.syncBadge(pendingCount);
     this.maybeNotifyExpired(pendingCount);
   },
@@ -122,11 +317,17 @@ Page(theme.mixin({
     }
   },
 
-  // 启动时强提示一次「有东西到期待决定」
+  // 启动时提示一次「有东西到期待决定」：同一天只弹一次，反复开关小程序不再打扰
   maybeNotifyExpired(pendingCount) {
     if (expiredNoticeShown || pendingCount <= 0) return;
     if (this.data.showOnboard) return;   // 引导层还在的时候不要叠弹窗
+    const today = dateText(Date.now());
+    if (wx.getStorageSync('expiredNoticeDate') === today) {
+      expiredNoticeShown = true;
+      return;
+    }
     expiredNoticeShown = true;
+    try { wx.setStorageSync('expiredNoticeDate', today); } catch (e) { /* 存储满也不该拦住提示 */ }
     wx.showModal({
       title: pendingCount + ' 件到冷静期了',
       content: '当时想买的，现在还想要吗？点开做个决定就好。',
@@ -160,14 +361,10 @@ Page(theme.mixin({
 
   // 结果条右侧「查看战绩」：直接进成就页，不用先到「我的」再点一层
   goAchievements() { wx.navigateTo({ url: '/pages/achievements/achievements' }); },
-  goMine() { wx.switchTab({ url: '/pages/mine/mine' }); },
   noop() {},
   goAdd() {
     this.closeOnboard();
     wx.navigateTo({ url: '/pages/add/add' });
-  },
-  goDetail(e) {
-    wx.navigateTo({ url: '/pages/detail/detail?id=' + e.currentTarget.dataset.id });
   },
 
   // 列表里的删除：先进回收站，可还原

@@ -24,6 +24,26 @@
 
 .card { margin-bottom: 24rpx }
 
+/* 工具简介：一句主张 + 两段说明 + 一句落款 */
+.intro-lead {
+  margin-bottom: 24rpx;
+  padding: 24rpx 28rpx;
+  border-radius: 16rpx;
+  background: var(--n-25);
+  font-size: 28rpx; color: var(--ink); font-weight: 500;
+  line-height: 1.8; letter-spacing: .5rpx;
+}
+.intro-body {
+  font-size: 26rpx; color: var(--ink-2);
+  line-height: 1.9;
+  margin-bottom: 18rpx;
+}
+.intro-sign {
+  margin-top: 26rpx; padding-top: 22rpx;
+  border-top: 1rpx solid var(--line);
+  font-size: 24rpx; color: var(--accent-deep); letter-spacing: 1rpx;
+}
+
 .sec-title {
   font-size: 26rpx; font-weight: 700; color: var(--ink);
   letter-spacing: 1rpx;
@@ -38,22 +58,43 @@
 }
 .sec-body:last-child { margin-bottom: 0; }
 
-/* 功能条目 */
-.item {
+/* 功能列表：序号 / 名称 / 一句说明，三列对齐 */
+.feat {
   display: flex;
-  align-items: flex-start;
-  margin-bottom: 16rpx;
+  align-items: baseline;
+  padding: 13rpx 0;
 }
-.item:last-child { margin-bottom: 0; }
-.item-no {
+.feat:first-child { padding-top: 4rpx; }
+.feat-no {
   width: 48rpx; flex-shrink: 0;
   font-size: 22rpx; color: var(--accent);
   letter-spacing: 1rpx; font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.item-text {
+.feat-key {
+  width: 156rpx; flex-shrink: 0;
+  font-size: 26rpx; color: var(--ink); font-weight: 600;
+}
+.feat-desc {
   flex: 1;
-  font-size: 26rpx; color: var(--ink);
+  font-size: 24rpx; color: var(--ink-2);
+  line-height: 1.65;
+}
+
+/* 存储说明：左标签右释义 */
+.kv {
+  display: flex;
+  align-items: flex-start;
+  padding: 13rpx 0;
+}
+.kv:first-child { padding-top: 4rpx; }
+.kv-k {
+  width: 132rpx; flex-shrink: 0;
+  font-size: 24rpx; color: var(--ink-3);
+}
+.kv-v {
+  flex: 1;
+  font-size: 25rpx; color: var(--ink);
   line-height: 1.7;
 }
 

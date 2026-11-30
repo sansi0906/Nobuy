@@ -47,7 +47,10 @@ Page(theme.mixin({
         this.setData({ avatar: res.savedFilePath });
         this.removeOldAvatar(prev, res.savedFilePath);
       },
-      fail: () => this.setData({ avatar: tempPath })
+      fail: () => {
+        // 存不了就别把临时路径写进库：重启后它会变成裂图，宁可留在旧头像上
+        wx.showToast({ title: '头像保存失败，稍后再试', icon: 'none' });
+      }
     });
   },
 

@@ -26,11 +26,24 @@ Page(theme.mixin({
     cardVisible: false, cardPath: '', cardReady: false
   },
 
-  onLoad(q) { this.setData({ id: q.id || '' }); },
+  onLoad(q) {
+    this.setData({ id: q.id || '' });
+    this._autoEdit = q.edit === '1';
+    this._fromListEdit = q.edit === '1';
+    this._autoCard = q.card === '1';
+  },
   onShow() {
-    this.load();
+    if (!this.data.editing) this.load();
+    if (this._autoEdit) { this._autoEdit = false; this.startEdit(); }
+    if (this._autoCard) {
+      this._autoCard = false;
+      setTimeout(() => this.makeCard(), 80);
+    }
     if (this.data.timer) clearInterval(this.data.timer);
-    const timer = setInterval(() => this.load(), 30000);
+    // 编辑态不刷新：轮询只为更新倒计时，编辑时重绘会让输入框闪、没必要
+    const timer = setInterval(() => {
+      if (!this.data.editing) this.load();
+    }, 30000);
     this.setData({ timer });
   },
   onHide() { if (this.data.timer) clearInterval(this.data.timer); },
@@ -70,7 +83,16 @@ Page(theme.mixin({
       extendPreview: ''
     });
   },
-  cancelEdit() { this.setData({ editing: false }); },
+  cancelEdit() {
+    this.setData({ editing: false });
+    // 从首页卡片「编辑」进来的，取消也立刻回列表，不留详情页
+    if (this._fromListEdit) {
+      this._fromListEdit = false;
+      wx.navigateBack({
+        fail: () => wx.switchTab({ url: '/pages/index/index' })
+      });
+    }
+  },
 
   // 冷静期按天顺延：在「原截止时间」和「现在」里取较晚的那个作为基准
   pickExtend(e) {
@@ -121,6 +143,20 @@ Page(theme.mixin({
     const ok = store.update(this.data.id, patch);
     if (!ok) { wx.showToast({ title: '保存失败，本地空间可能不足', icon: 'none' }); return; }
     this.setData({ editing: false, extendDays: 0, extendPreview: '' });
+    // 从首页卡片「编辑」进来的：立刻回列表，只在列表上留一个 toast，详情页不留影
+    if (this._fromListEdit) {
+      this._fromListEdit = false;
+      wx.navigateBack({
+        fail: () => {
+          wx.switchTab({
+            url: '/pages/index/index',
+            success: () => wx.showToast({ title: '已保存', icon: 'none' })
+          });
+        }
+      });
+      setTimeout(() => wx.showToast({ title: '已保存', icon: 'none' }), 120);
+      return;
+    }
     this.load();
     wx.showToast({ title: '已保存', icon: 'none' });
   },
@@ -222,20 +258,7 @@ Page(theme.mixin({
   },
 
   decideBuy() {
-    const qty = store.qtyOf(this.data.item);
-    const total = store.validPrice(this.data.item.price) * qty;
-    const go = () => wx.navigateTo({ url: '/pages/decide/decide?id=' + this.data.id + '&action=buy' });
-    // 大额记录误点一次就记成「买了」，加一道确认
-    if (total >= 500) {
-      wx.showModal({
-        title: '这条 ¥' + store.formatMoney(total) + '，确定买了？',
-        content: '确认后进四个问题，帮你看清这次购买',
-        confirmText: '确认买了',
-        success: (res) => { if (res.confirm) go(); }
-      });
-      return;
-    }
-    go();
+    wx.navigateTo({ url: '/pages/decide/decide?id=' + this.data.id + '&action=buy' });
   },
 
   // 点卡片本身不关闭，只拦冒泡

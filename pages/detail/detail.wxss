@@ -36,7 +36,11 @@
   font-size: 32rpx; font-weight: 600; color: var(--ink);
   border-bottom: 1rpx solid var(--line); padding-bottom: 12rpx
 }
-.d-edit-remark { font-size: 24rpx; color: var(--ink); min-height: 72rpx; width: 100%; }
+.d-edit-remark {
+  font-size: 28rpx; color: var(--ink);
+  line-height: 1.65;
+  min-height: 96rpx; width: 100%;
+}
 
 .edit-price-row { display: flex; align-items: center; }
 .edit-price {

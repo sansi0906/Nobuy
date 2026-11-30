@@ -2,14 +2,13 @@
 <view class="page {{themeClass}}">
 
   <view class="hero">
-    <view class="hero-row" bindtap="goMine">
+    <view class="hero-row">
       <image wx:if="{{profile.avatar}}" class="hero-avatar" src="{{profile.avatar}}" mode="aspectFill"></image>
       <image wx:else class="hero-avatar hero-avatar-default" src="/images/logo.png" mode="aspectFit"></image>
       <view class="hero-text">
         <view class="hero-name {{profile.nickname ? '' : 'hero-name-empty'}}">{{profile.nickname || '暂无昵称'}}</view>
         <view class="hero-sub">把想买的，先放一放。</view>
       </view>
-      <view class="hero-arrow">›</view>
     </view>
   </view>
 
@@ -37,73 +36,99 @@
     <view wx:for="{{tabs}}" wx:key="key"
           class="seg-item {{tab === item.key ? 'seg-active' : ''}}"
           data-tab="{{item.key}}" bindtap="switchTab">
-      {{item.label}}
-      <text class="seg-count" wx:if="{{counts[item.key] > 0}}">{{counts[item.key]}}</text>
+      <view class="seg-inner">{{item.label}}<text class="seg-count" wx:if="{{counts[item.key] > 0}}">{{counts[item.key]}}</text></view>
     </view>
   </view>
 
-  <!-- 冷静中 tab 顶部加记录按钮（空列表时交给空状态按钮，避免重复入口） -->
-  <view class="top-add" wx:if="{{tab === 'cooling' && list.length > 0}}" bindtap="goAdd">
-    ＋ 记下想买的
-  </view>
 
   <!-- 清单 -->
-  <view wx:if="{{list.length > 0}}">
-    <view class="card item item-{{item.phase}}" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
-      <view class="item-body">
-        <view class="item-top">
+  <view class="list-wrap" wx:if="{{list.length > 0}}">
+    <block wx:for="{{displayList}}" wx:key="id">
+    <view class="card item item-{{item.phase}}" data-id="{{item.id}}" bindtap="toggleActions">
+      <!-- 第一行：分类·名称 / 价格×数量 -->
+      <view class="item-row1">
+        <view class="item-title">
+          <view class="item-cat" wx:if="{{item.category}}">{{item.category}}</view>
           <view class="item-name">{{item.name}}</view>
-          <view class="item-price" wx:if="{{item.price}}">¥{{item.priceText}}<text wx:if="{{item.qtyText > 1}}" class="item-qty"> ×{{item.qtyText}}</text></view>
         </view>
-        <view class="item-cat" wx:if="{{item.category}}">{{item.category}}</view>
-        <view class="item-remark" wx:if="{{item.remark}}">{{item.remark}}</view>
-        <view class="cd-bar cd-bar-{{item.phase}}" wx:if="{{tab === 'cooling'}}">
-          <view class="cd-value">{{item.countdownText}}</view>
+        <view class="item-price" wx:if="{{item.price}}">¥{{item.priceText}}<text wx:if="{{item.qtyText > 1}}" class="item-qty"> ×{{item.qtyText}}</text></view>
+      </view>
+      <!-- 备注（有才显示） -->
+      <view class="item-remark" wx:if="{{item.remark}}">{{item.remark}}</view>
+      <!-- 第二行：剩余时间（过期多一个去决定入口）/ 删除 -->
+      <view class="item-row2">
+        <view class="item-row2-left" wx:if="{{tab === 'cooling'}}">
+          <view class="cd-value cd-value-{{item.phase}}">{{item.countdownText}}</view>
           <view class="cd-cta" wx:if="{{item.phase === 'expired'}}">去决定 ›</view>
         </view>
-        <view class="item-date" wx:if="{{tab !== 'cooling'}}">
-          {{item.state === 'skipped' ? '忍住了' : '没忍住'}} · {{item.createDate}}
+        <view class="item-date" wx:else>{{item.state === 'skipped' ? '忍住了' : '没忍住'}} · {{item.createDate}}</view>
+        <view class="item-del" data-id="{{item.id}}" catchtap="moveToTrash" aria-role="button" aria-label="移入回收站">
+          <image class="del-icon" src="/images/icon_delete.png" mode="aspectFit" />
         </view>
       </view>
-      <view class="item-del" data-id="{{item.id}}" catchtap="moveToTrash" aria-role="button" aria-label="移入回收站">
-        <image class="item-del-icon" src="/images/trash_white.png" mode="aspectFit"></image>
+      <!-- 展开才出现的操作条：编辑 / 我没买 / 我买了 -->
+      <view class="item-actions" wx:if="{{openId === item.id}}">
+        <block wx:if="{{tab === 'cooling'}}">
+          <view class="act act-edit" data-id="{{item.id}}" catchtap="editItem">编辑</view>
+          <view class="act act-no" data-id="{{item.id}}" catchtap="markSkip">我没买</view>
+          <view class="act act-yes" data-id="{{item.id}}" catchtap="markBuy">我买了</view>
+        </block>
+        <block wx:else>
+          <view class="act act-back" data-id="{{item.id}}" catchtap="restoreItem">回到冷静中</view>
+        </block>
       </view>
     </view>
+
+    </block>
   </view>
 
-  <!-- 空状态（只有冷静中 tab 显示新增按钮） -->
+  <!-- 空状态（列表为空时才出现，新增入口统一走右侧半月「+」） -->
   <view class="empty" wx:else>
     <image class="empty-logo" src="/images/logo.png" mode="aspectFit"></image>
     <view class="empty-title">{{emptyTitle}}</view>
-    <view class="empty-sub" wx:if="{{tab === 'cooling'}}">把想买的先记下来，过几天再看还想不想要</view>
+    <view class="empty-sub" wx:if="{{tab === 'cooling'}}">把想买的先记下来，过几天再看是不是真的需要</view>
     <view class="empty-sub" wx:elif="{{tab === 'skipped'}}">忍住的东西会收在这一栏</view>
     <view class="empty-sub" wx:else>买过的会留在这里，方便回头看</view>
-    <view class="btn btn-primary empty-btn" wx:if="{{tab === 'cooling'}}" bindtap="goAdd">＋ 记下想买的</view>
   </view>
 
-  <!-- FAB 只在冷静中显示（空状态已有按钮，不再叠一个） -->
-  <view class="fab" bindtap="goAdd" wx:if="{{tab === 'cooling' && list.length > 0}}">＋ 记一条</view>
+</view>
 
-  <!-- 首次引导 -->
-  <view class="onboard-mask" wx:if="{{showOnboard}}" catchtap="closeOnboard">
-    <view class="onboard-card" catchtap="noop">
-      <image class="onboard-logo" src="/images/logo.png" mode="aspectFit"></image>
-      <view class="onboard-title">三步就够</view>
-      <view class="onboard-step">
-        <text class="onboard-num">1</text>
-        <text class="onboard-txt">想买什么，先记下来，选一段冷静期</text>
-      </view>
-      <view class="onboard-step">
-        <text class="onboard-num">2</text>
-        <text class="onboard-txt">冷静期内先不买，到期会提醒你</text>
-      </view>
-      <view class="onboard-step">
-        <text class="onboard-num">3</text>
-        <text class="onboard-txt">到期再决定：忍住了，还是买了</text>
-      </view>
-      <view class="onboard-note">不联网、不登录，记录只存在本机</view>
-      <view class="btn btn-primary onboard-btn" catchtap="closeOnboard">开始用</view>
+<!-- 以下遮罩与悬浮层都写在 .page 之外：.page 有 page-in 动画的 transform，
+     放在里面会让 position: fixed 相对内容而不是屏幕，弹层就会跑偏、跟着列表滚动 -->
+
+<!-- 成果卡：画布放屏幕外只用来出图 -->
+<canvas type="2d" id="cardCanvas" class="card-canvas"></canvas>
+<view class="card-mask" wx:if="{{cardVisible}}" catchtap="closeCard">
+  <view class="card-box" catchtap="noop">
+    <view class="card-loading" wx:if="{{!cardReady}}">正在生成…</view>
+    <image wx:else class="card-img" src="{{cardPath}}" mode="widthFix" show-menu-by-longpress />
+    <view class="card-btns">
+      <view class="btn btn-ghost" bindtap="closeCard">不用了</view>
+      <view class="btn btn-primary" bindtap="shareCard">转发图片</view>
     </view>
+    <view wx:if="{{cardReady}}" class="card-hint">长按图片，也能保存或发给朋友</view>
   </view>
 </view>
 
+<!-- 首次引导 -->
+<view class="onboard-mask" wx:if="{{showOnboard}}" catchtap="closeOnboard">
+  <view class="onboard-card" catchtap="noop">
+    <image class="onboard-logo" src="/images/logo.png" mode="aspectFit"></image>
+    <view class="onboard-lead">想买，先记下。</view>
+    <view class="onboard-lead2">冷静期过后，只问一句：有用吗？</view>
+    <view class="onboard-lead3">它不催你，只把冲动往后挪一挪。</view>
+    <view class="onboard-note">不联网、不登录，记录只存在本机</view>
+    <view class="btn btn-primary onboard-btn" catchtap="closeOnboard">开始用</view>
+  </view>
+</view>
+
+<!-- 右下角两颗按钮：写在 .page 之外，fixed 才是相对屏幕，滚动不会带走 -->
+<view class="side-btns">
+  <view class="side-btn" wx:if="{{displayList.length > 5}}"
+        bindtap="scrollTop" aria-role="button" aria-label="回到顶部">
+    <image class="side-icon" src="/images/icon_top_gold.png" mode="aspectFit" />
+  </view>
+  <view class="side-btn" bindtap="goAdd" aria-role="button" aria-label="记一条">
+    <image class="side-icon" src="/images/icon_plus.png" mode="aspectFit" />
+  </view>
+</view>

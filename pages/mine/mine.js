@@ -43,12 +43,25 @@ Page(theme.mixin({
   exportBackup() { this.shareBackupFile(); },
   importBackup() { this.importFromFile(); },
 
+  // 导出前清掉旧备份，防止用户目录（配额约 10MB）被历次导出堆满。
+  // 只删自家 nobuy-backup- 前缀的文件，不碰其它任何文件；失败静默，不挡导出。
+  cleanOldBackups() {
+    const fs = wx.getFileSystemManager();
+    let files = [];
+    try { files = fs.readdirSync(wx.env.USER_DATA_PATH) || []; } catch (e) { return; }
+    files.forEach((name) => {
+      if (typeof name !== 'string' || name.indexOf('nobuy-backup-') !== 0) return;
+      try { fs.unlinkSync(`${wx.env.USER_DATA_PATH}/${name}`); } catch (e) { /* 单个失败不影响导出 */ }
+    });
+  },
+
   shareBackupFile() {
     // 文件里放纯 JSON（去掉 NOBUY1: 前缀），用别的工具打开也是一份合法 json
     const text = store.exportBackup().replace('NOBUY1:', '');
     const stamp = this.stampText();
     const fileName = `nobuy-backup-${stamp}.json`;
     const filePath = `${wx.env.USER_DATA_PATH}/${fileName}`;
+    this.cleanOldBackups();
     try {
       wx.getFileSystemManager().writeFileSync(filePath, text, 'utf8');
     } catch (e) {

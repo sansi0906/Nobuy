@@ -4,36 +4,34 @@
   <view class="card brand">
     <image class="logo" src="/images/logo.png" mode="aspectFit"></image>
     <view class="name">是不是可以不买</view>
-    <view class="slogan">一个冷静消费小工具</view>
+    <view class="slogan">把想买的，先放一放</view>
+  </view>
+
+  <view class="card intro">
+    <view class="sec-title">工具简介</view>
+    <view class="intro-lead">「想买」和「有用」常常是两回事，这正是它存在的全部理由。</view>
+    <view class="intro-body">把心动的东西先记下来，给它一段冷静期；时间到了，再问问自己：这件东西，是真的有用，还是只是想要？留下还是放手，由你亲手决定。</view>
+    <view class="intro-body">它不评价你的欲望，也不催你行动，只是把那个瞬间悄悄往后推一推，让冲动先过去。</view>
+    <view class="intro-sign">一个帮你减少冲动消费的小工具</view>
   </view>
 
   <view class="card">
-    <view class="sec-title">关于本小程序</view>
-    <view class="sec-body">这是一个帮助你把「想买」和「要买」分开的小工具。把想买的东西先记下来，设一段冷静期；时间到了，再决定买还是不买。它不替你做判断，只把决定往后挪一段，让冲动先过去。</view>
+    <view class="sec-title">功能简介</view>
+    <view class="feat"><text class="feat-no">01</text><text class="feat-key">记一条</text><text class="feat-desc">名称、价格、数量、分类、备注</text></view>
+    <view class="feat"><text class="feat-no">02</text><text class="feat-key">选冷静期</text><text class="feat-desc">24 小时到 15 天，自己挑一段</text></view>
+    <view class="feat"><text class="feat-no">03</text><text class="feat-key">到期决定</text><text class="feat-desc">我没买 / 我买了，买了先过四个问题，可跳过</text></view>
+    <view class="feat"><text class="feat-no">04</text><text class="feat-key">留下记录</text><text class="feat-desc">分类、回收站、连续天数与印章</text></view>
   </view>
 
   <view class="card">
-    <view class="sec-title">主要功能</view>
-    <view class="item"><text class="item-no">01</text><text class="item-text">想买的东西记一条：名称、价格、数量、分类、备注都行</text></view>
-    <view class="item"><text class="item-no">02</text><text class="item-text">每条记录可选 24 小时到 15 天的冷静期，到期提醒你做个决定</text></view>
-    <view class="item"><text class="item-no">03</text><text class="item-text">到期选「我没买」或「我买了」；选买了会先过四个问题</text></view>
-    <view class="item"><text class="item-no">04</text><text class="item-text">分类打标签、回收站、连续天数与印章，均来自本机记录</text></view>
-  </view>
-
-  <view class="card">
-    <view class="sec-title">数据与隐私</view>
-    <view class="sec-body">本小程序没有服务器，也没有账号体系。你填写的所有内容（名称、价格、备注、头像昵称）只保存在当前设备的本地缓存中，不会上传、不会同步、不会用于任何统计或推荐。</view>
-    <view class="sec-body">因此：清除小程序缓存、删除小程序或更换设备，记录都会随之消失。换设备前可以在「我的」页导出备份，把清单、回收站、分类、昵称和头像一起打包带走。</view>
-  </view>
-
-  <view class="card">
-    <view class="sec-title">我们不做什么</view>
-    <view class="sec-body">不售卖任何商品，不提供导购链接，不跳转电商平台，不接入支付，不投放广告，不做诱导分享，也不收集手机号、位置、通讯录等与功能无关的信息。</view>
+    <view class="sec-title">存储说明</view>
+    <view class="kv"><view class="kv-k">存在哪</view><view class="kv-v">只在这台设备的本地缓存里，没有服务器，也没有账号</view></view>
+    <view class="kv"><view class="kv-k">会丢吗</view><view class="kv-v">清理缓存、删除小程序或更换设备，记录会一并消失</view></view>
+    <view class="kv"><view class="kv-k">带得走</view><view class="kv-v">到「我的」页导出备份，清单、回收站、分类、昵称与头像打成一个文件</view></view>
   </view>
 
   <view class="card">
     <view class="row"><view class="row-label">版本</view><view class="row-value">{{versionText}}</view></view>
-    <view class="row"><view class="row-label">数据存储</view><view class="row-value">仅存在本机</view></view>
   </view>
 
   <view class="footer">本工具仅辅助你记录与延后决策，不构成任何消费建议。</view>
