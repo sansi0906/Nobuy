@@ -103,6 +103,11 @@
 .row-danger .row-label { color: var(--danger); font-weight: 600; }
 .row-danger .row-arrow { color: var(--danger); }
 .row-arrow { font-size: 32rpx; color: var(--ink-3); }
+/* 展开态：箭头由 › 转成向下 */
+.row-arrow-down { transform: rotate(90deg); }
+/* 展开出来的子项：左侧让出 24rpx，标签降一档，跟父项区分 */
+.row-sub { padding: 22rpx 0 22rpx 24rpx; }
+.row-sub .row-label { font-size: 26rpx; color: var(--ink-2); }
 
 /* 备份说明：跟在「数据」卡下面，一行小字，不抢眼 */
 .card-tip {

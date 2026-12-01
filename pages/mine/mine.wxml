@@ -19,12 +19,12 @@
     <view class="stats">
       <view class="stat">
         <view class="stat-num">{{stats.skipped}}</view>
-        <view class="stat-label">忍住了</view>
+        <view class="stat-label">忍住</view>
       </view>
       <view class="stat-div"></view>
       <view class="stat">
         <view class="stat-num">{{stats.bought}}</view>
-        <view class="stat-label">我买了</view>
+        <view class="stat-label">入手</view>
       </view>
     </view>
 
@@ -33,37 +33,41 @@
         <view class="ach-metric-num ach-metric-money">¥{{savedText}}</view>
         <view class="ach-metric-label">累计省下</view>
       </view>
-      <view class="ach-metric-div"></view>
-      <view class="ach-metric">
-        <view class="ach-metric-num">{{streak.longest}}<text class="ach-metric-unit"> 天</text></view>
-        <view class="ach-metric-label">最长连续忍住</view>
-      </view>
     </view>
 
     <view class="ach-more" bindtap="goAchievements">
-      <view class="ach-more-text">我的战绩</view>
+      <view class="ach-more-text">查看成就</view>
       <view class="ach-more-count">已解锁 {{unlockedCount}}/{{totalAchievements}}</view>
       <view class="ach-more-arrow">›</view>
     </view>
   </view>
 
-  <!-- 数据 -->
+  <!-- 数据管理：点开才展开三项，收起时只占一行 -->
   <view class="card">
-    <view class="row" bindtap="exportBackup">
-      <view class="row-label">导出备份</view>
-      <view class="row-arrow">›</view>
+    <view class="row" bindtap="toggleData">
+      <view class="row-label">数据管理</view>
+      <view class="row-right">
+        <view class="row-arrow row-arrow-down" wx:if="{{dataOpen}}">›</view>
+        <view class="row-arrow" wx:else>›</view>
+      </view>
     </view>
-    <view class="row" bindtap="importBackup">
-      <view class="row-label">导入备份</view>
-      <view class="row-arrow">›</view>
-    </view>
-    <view class="row row-danger" bindtap="clearAll">
-      <view class="row-label">清空所有数据</view>
-      <view class="row-arrow">›</view>
-    </view>
+    <block wx:if="{{dataOpen}}">
+      <view class="row row-sub" bindtap="exportBackup">
+        <view class="row-label">导出备份</view>
+        <view class="row-arrow">›</view>
+      </view>
+      <view class="row row-sub" bindtap="importBackup">
+        <view class="row-label">导入备份</view>
+        <view class="row-arrow">›</view>
+      </view>
+      <view class="row row-sub row-danger" bindtap="clearAll">
+        <view class="row-label">清空数据</view>
+        <view class="row-arrow">›</view>
+      </view>
+    </block>
   </view>
 
-  <view class="card-tip">备份里包括清单、回收站、分类、昵称和头像，换手机也能带走；导入会覆盖当前数据。</view>
+  <view class="card-tip" wx:if="{{dataOpen}}">备份里包括清单、回收站、分类、昵称和头像，换手机也能带走；导入会覆盖当前数据。</view>
 
   <!-- 其他 -->
   <view class="card">

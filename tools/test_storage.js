@@ -195,9 +195,8 @@ const saveGroup = groups.filter(g => g.key === 'save')[0];
 eq('省下组共 9 枚', saveGroup.total, 9);
 eq('省下 1200 点亮 100/300/500/1000', saveGroup.unlockedCount, 4);
 const streakGroup = groups.filter(g => g.key === 'streak')[0];
-eq('坚持组共 9 枚', streakGroup.total, 9);
-eq('730 天档显示为 2 年', streakGroup.items.filter(i => i.id === 'streak_730')[0].coinText, '2');
-eq('730 天档单位是年', streakGroup.items.filter(i => i.id === 'streak_730')[0].unitText, '年');
+eq('坚持组已隐藏', streakGroup, undefined);
+eq('730 天档配置仍在（未删数据）', store.ACHIEVEMENT_GROUPS.filter(g => g.key === 'streak')[0].targets.length, 9);
 
 // ================= 回收站与清空 =================
 console.log('回收站：移入 / 彻底删除 / 清空');
@@ -229,7 +228,7 @@ eq('createId 不重复', store.createId() !== store.createId(), true);
 eq('formatDateTime 长度', store.formatDateTime(now).length, 16);
 eq('倒计时 phase=计数中', store.formatCountdown(now + 2 * DAY, now).phase, 'counting');
 eq('倒计时 phase=已过期', store.formatCountdown(now - 1000, now).phase, 'expired');
-eq('成就共 27 枚', store.getAchievements().length, 27);
+eq('成就共 18 枚（坚持组隐藏）', store.getAchievements().length, 18);
 
 reset();
 store.add({ id: 'm1', name: 'm1', price: 50, state: 'skipped', createTime: now, endTime: now, decidedAt: now });

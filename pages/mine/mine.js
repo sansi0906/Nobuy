@@ -13,6 +13,7 @@ Page(theme.mixin({
     achievements: [],
     unlockedCount: 0,
     totalAchievements: 0,
+    dataOpen: false,
     qrVisible: false
   },
 
@@ -36,6 +37,10 @@ Page(theme.mixin({
   goEditProfile() {
     wx.navigateTo({ url: '/pages/profile/profile' });
   },
+
+  // ---- 数据管理 ----
+  // 收起时只占一行，点开才露出导出/导入/清空
+  toggleData() { this.setData({ dataOpen: !this.data.dataOpen }); },
 
   // ---- 备份与恢复 ----
   // 直接由这一行的点击触发：shareFileMessage / chooseMessageFile 都要求

@@ -310,6 +310,10 @@ const ACHIEVEMENT_LABELS = {
   streak_730: { coinText: '2', unitText: '年', name: '坚持 2 年' }
 };
 
+// 暂时隐藏的维度：成就页只讲「忍住多少件」「省下多少钱」。
+// 数据与插画都保留，改这里一行就能把「坚持」放回来。
+const HIDDEN_GROUPS = ['streak'];
+
 
 const METRIC_OF = { skip: 'skipped', save: 'saved', streak: 'streak' };
 
@@ -318,7 +322,7 @@ function buildAchievements() {
   const streak = getStreak();
   const values = { skipped: stats.skipped, saved: Math.round(stats.saved), streak: streak.longest };
 
-  return ACHIEVEMENT_GROUPS.map(group => {
+  return ACHIEVEMENT_GROUPS.filter(group => HIDDEN_GROUPS.indexOf(group.key) < 0).map(group => {
     const value = values[METRIC_OF[group.key]] || 0;
     const items = group.targets.map(target => {
       const unlocked = value >= target;

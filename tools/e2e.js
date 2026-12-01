@@ -282,10 +282,20 @@ async function main() {
 
     const moreText = await textOf(await mine.$('.ach-more-text'));
     const moreCount = await textOf(await mine.$('.ach-more-count'));
-    record('我的-战绩入口', moreText === '我的战绩' && /已解锁 \d+\/27/.test(moreCount),
+    record('我的-成就入口', moreText === '查看成就' && /已解锁 \d+\/18/.test(moreCount),
       moreText + ' / ' + moreCount);
 
     await clearLogs(mp);
+    // 数据管理默认收起，先点开再点清空
+    const dataRow = await waitEl(mine, '.row');
+    const rows = await mine.$$('.row');
+    let dataTap = null;
+    for (const r of rows) {
+      if (/数据管理/.test(await textOf(r))) { dataTap = r; break; }
+    }
+    if (!dataTap && dataRow) dataTap = dataRow;
+    await dataTap.tap();
+    await sleep(500);
     const clearRow = await waitEl(mine, '.row-danger');
     await clearRow.tap();
     await sleep(600);
@@ -298,10 +308,10 @@ async function main() {
   try {
     const ach = await openPage(mp, '/pages/achievements/achievements', '.coin-grid');
     const seals = await ach.$$('.seal');
-    record('成就-27 枚印章', seals.length === 27, '印章=' + seals.length);
+    record('成就-18 枚印章（坚持组已隐藏）', seals.length === 18, '印章=' + seals.length);
 
     const groups = await ach.$$('.group');
-    record('成就-三组维度', groups.length === 3, '分组=' + groups.length);
+    record('成就-两组维度', groups.length === 2, '分组=' + groups.length);
 
     const notes = await ach.$$('.group-note');
     record('成就-无解释性组说明', notes.length === 0, '说明=' + notes.length);
@@ -310,7 +320,10 @@ async function main() {
     record('成就-按数据点亮', lit.length >= 1, '点亮=' + lit.length);
 
     const headNum = await textOf(await ach.$('.head-num'));
-    record('成就-进度数字', /\d+\/27/.test(headNum), headNum);
+    record('成就-进度数字', /\d+\/18/.test(headNum), headNum);
+
+    const bar = await ach.$('.head-bar');
+    record('成就-顶部进度条已移除', bar === null, bar ? '仍有横线' : '无');
 
     const foot = await ach.$('.foot');
     const sealTexts = [];

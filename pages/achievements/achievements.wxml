@@ -7,20 +7,11 @@
     <view class="head-label">已点亮印章</view>
   </view>
 
-  <view class="head-bar">
-    <view class="head-bar-fill" style="width: {{headPercent}}%"></view>
-  </view>
-
-  <!-- 两个大数字 -->
+  <!-- 累计省下 -->
   <view class="metrics">
     <view class="metric">
       <view class="metric-num metric-money">¥{{savedText}}</view>
       <view class="metric-label">累计省下</view>
-    </view>
-    <view class="metric-div"></view>
-    <view class="metric">
-      <view class="metric-num">{{streak.longest}}<text class="metric-unit">天</text></view>
-      <view class="metric-label">最长连续忍住</view>
     </view>
   </view>
 
