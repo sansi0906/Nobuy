@@ -282,7 +282,7 @@ async function main() {
 
     const moreText = await textOf(await mine.$('.ach-more-text'));
     const moreCount = await textOf(await mine.$('.ach-more-count'));
-    record('我的-战绩入口', moreText === '我的战绩' && /已解锁 \d+\/18/.test(moreCount),
+    record('我的-战绩入口', moreText === '我的战绩' && /已解锁 \d+\/27/.test(moreCount),
       moreText + ' / ' + moreCount);
 
     await clearLogs(mp);
@@ -298,7 +298,7 @@ async function main() {
   try {
     const ach = await openPage(mp, '/pages/achievements/achievements', '.coin-grid');
     const seals = await ach.$$('.seal');
-    record('成就-18 枚印章', seals.length === 18, '印章=' + seals.length);
+    record('成就-27 枚印章', seals.length === 27, '印章=' + seals.length);
 
     const groups = await ach.$$('.group');
     record('成就-三组维度', groups.length === 3, '分组=' + groups.length);
@@ -310,7 +310,7 @@ async function main() {
     record('成就-按数据点亮', lit.length >= 1, '点亮=' + lit.length);
 
     const headNum = await textOf(await ach.$('.head-num'));
-    record('成就-进度数字', /\d+\/18/.test(headNum), headNum);
+    record('成就-进度数字', /\d+\/27/.test(headNum), headNum);
 
     const foot = await ach.$('.foot');
     const sealTexts = [];

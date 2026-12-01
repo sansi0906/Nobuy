@@ -300,10 +300,15 @@ function getMonthStats(now) {
 // 三个维度：忍住件数 / 省下金额 / 最长连续天数
 // glyph 是印在印章里的字，用来区分维度
 const ACHIEVEMENT_GROUPS = [
-  { key: 'skip',   name: '忍住', glyph: '忍', unit: '件', coinPrefix: '',  targets: [1, 10, 20, 30, 50, 100, 200] },
-  { key: 'save',   name: '省下', glyph: '省', unit: '元', coinPrefix: '',  targets: [100, 300, 500, 1000, 2000] },
-  { key: 'streak', name: '坚持', glyph: '恒', unit: '天', coinPrefix: '',  targets: [7, 14, 21, 28, 60, 90] }
+  { key: 'skip',   name: '忍住', glyph: '忍', unit: '件', coinPrefix: '',  targets: [1, 10, 20, 30, 50, 100, 200, 500, 1000] },
+  { key: 'save',   name: '省下', glyph: '省', unit: '元', coinPrefix: '',  targets: [100, 300, 500, 1000, 2000, 5000, 8000, 10000, 15000] },
+  { key: 'streak', name: '坚持', glyph: '恒', unit: '天', coinPrefix: '',  targets: [7, 14, 21, 28, 60, 90, 120, 365, 730] }
 ];
+
+// 个别档位不按「天」显示：730 天读作 2 年
+const ACHIEVEMENT_LABELS = {
+  streak_730: { coinText: '2', unitText: '年', name: '坚持 2 年' }
+};
 
 
 const METRIC_OF = { skip: 'skipped', save: 'saved', streak: 'streak' };
@@ -318,22 +323,24 @@ function buildAchievements() {
     const items = group.targets.map(target => {
       const unlocked = value >= target;
       const aid = group.key + '_' + target;
+      const label = ACHIEVEMENT_LABELS[aid] || {};
       return {
         id: aid,
         badge: '/images/badges/' + aid + '.png',
-        name: group.name + ' ' + target + ' ' + group.unit,
+        name: label.name || (group.name + ' ' + target + ' ' + group.unit),
         desc: group.key === 'streak'
           ? '连续 ' + target + ' 天都有忍住'
           : '累计' + group.name + ' ' + target + ' ' + group.unit,
-        coinText: group.coinPrefix + target,
+        coinText: label.coinText || (group.coinPrefix + target),
         compact: String(target).length >= 4,
         // 按字符数分档字号，避免 3、4 位数挤到印章外圈
         numClass: String(target).length >= 4 ? 'seal-num-4'
           : (String(target).length === 3 ? 'seal-num-3' : 'seal-num-2'),
         glyph: group.glyph,
-        unitText: group.unit,
+        unitText: label.unitText || group.unit,
         unlocked,
         percent: Math.max(0, Math.min(100, Math.round((value / target) * 100))),
+        // 5 位数进度（如 1200/15000）太长，只留分母
         progressText: unlocked ? '' : (value + '/' + target)
       };
     });
