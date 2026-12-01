@@ -61,8 +61,8 @@
 /* 三段切换：文字 + 橙下划线，不用胶囊底槽 */
 .seg {
   display: flex;
-  align-items: flex-end;
-  margin: 12rpx 0 28rpx;
+  align-items: center;
+  margin: 12rpx 0 24rpx;
   padding: 0;
 }
 /* 三段等分占满整行，文字各自居中 */
@@ -73,21 +73,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14rpx 0 20rpx;
+  padding: 8rpx 0;
   font-size: 30rpx; color: var(--ink-3);
 }
-/* 文字自身的盒子：宽度 = 字宽，下划线铺满它 */
+/* 选中项用圆角框高亮：软橙底 + 浅橙描边，未选中描边透明以占位不变形 */
 .seg-inner {
-  position: relative;
   display: inline-block;
-  padding-bottom: 12rpx;
+  padding: 10rpx 24rpx;
+  border: 1rpx solid transparent;
+  border-radius: 999rpx;
+  transition: background-color .16s ease, border-color .16s ease;
 }
 .seg-active { color: var(--ink); font-weight: 700; }
-.seg-active .seg-inner::after {
-  content: '';
-  position: absolute; left: 0; right: 0; bottom: 0;
-  height: 4rpx; border-radius: 2rpx;
-  background: var(--accent);
+.seg-active .seg-inner {
+  background: var(--a-50);
+  border-color: var(--a-100);
 }
 .seg-count {
   display: inline-block; margin-left: 8rpx;
