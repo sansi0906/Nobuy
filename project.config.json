@@ -8,7 +8,12 @@
       { "type": "file", "value": "package.json" },
       { "type": "file", "value": "package-lock.json" },
       { "type": "file", "value": "CHANGELOG.md" },
-      { "type": "file", "value": "README.md" }
+      { "type": "file", "value": "README.md" },
+      { "type": "file", "value": "itsme_code.txt" },
+      { "type": "file", "value": "e2e_out.txt" },
+      { "type": "suffix", "value": ".rar" },
+      { "type": "suffix", "value": ".zip" },
+      { "type": "suffix", "value": ".bak" }
     ],
     "include": []
   },

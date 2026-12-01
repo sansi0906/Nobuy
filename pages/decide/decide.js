@@ -24,7 +24,6 @@ const QUESTIONS = [
 Page(theme.mixin({
   data: {
     id: '',
-    action: 'buy',       // buy | skip
     item: null,
     qty: 1, totalText: '', hasTotal: false,
     priceText: '',
@@ -39,7 +38,6 @@ Page(theme.mixin({
     const total = store.validPrice(item.price) * qty;
     this.setData({
       id: q.id,
-      action: q.action || 'buy',
       item,
       priceText: store.formatMoney(item.price),
       qty,
@@ -56,10 +54,6 @@ Page(theme.mixin({
     this.setData({ answers });
   },
 
-  allAnswered() {
-    return this.data.answers.every(a => a !== null);
-  },
-
   confirm() {
     store.update(this.data.id, { state: 'bought', decidedAt: Date.now() });
     wx.showToast({ title: '已记下这次购买', icon: 'none' });
@@ -68,6 +62,7 @@ Page(theme.mixin({
     }, 800);
   },
 
+  // 四个问题不强制回答；跳过等于直接确认买了，文案已写明
   skipQuestions() {
     this.confirm();
   },

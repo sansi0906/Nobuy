@@ -65,8 +65,8 @@
   align-items: center;
 }
 .seal-img {
-  width: 112rpx;
-  height: 112rpx;
+  width: 100rpx;
+  height: 100rpx;
 }
 .seal-off .seal-img { opacity: 0.4 }
 

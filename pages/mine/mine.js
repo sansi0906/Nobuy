@@ -9,7 +9,6 @@ Page(theme.mixin({
     profile: { avatar: '', nickname: '', gender: '', defaultDuration: 1 },
     stats: { skipped: 0, bought: 0, saved: 0, total: 0 },
     savedText: '0',
-    streak: { current: 0, longest: 0 },
     achievements: [],
     unlockedCount: 0,
     totalAchievements: 0,
@@ -24,7 +23,6 @@ Page(theme.mixin({
       profile: store.getProfile(),
       stats,
       savedText: store.formatMoney(stats.saved),
-      streak: store.getStreak(),
       achievements,
       unlockedCount: achievements.filter(a => a.unlocked).length,
       totalAchievements: achievements.length

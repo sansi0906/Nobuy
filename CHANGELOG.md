@@ -598,3 +598,36 @@ v1.2.3 的雾蓝灰只做到「能读」，问题在于全站只有一种雾蓝�
 - 第二行仍是 **查看成就** + 「已解锁 x/18」+ 箭头。
 - 清掉随之无用的 `.stats / .stat / .stat-* / .ach-head / .ach-metric*` 样式。
 - `tools/e2e.js` 断言改为读 `.sum-num`，并新增「记录卡片只剩两行（旧大数字为 0）」一条；70 通过 / 0 失败。
+
+---
+
+## 二十五、五角度评审整改（2026-12-01，按用户选定方案）
+
+**发布阻断（1A）**
+
+- 根目录 21MB 的 `NoBuy_bak.rar` 与 `itsme_code.txt`、`e2e_out.txt` 会被打进主包，上传必超 2MB。三样均已移出项目目录（归到 `E:\itsme\`），并补进 `packOptions.ignore`（新增 `.rar/.zip/.bak` 后缀规则）与 `.gitignore`。打包目录 22.3MB → **460KB**。
+
+**文案统一（5A / 6 / 7）**
+
+- 首页结果条去掉「连续 N 天」，只留「本月忍住 X 件，省下 ¥Y」；`showResultBar` 改为看本月忍住件数，`data.streak` 与 `getStreak()` 调用一并删除。
+- 全站三个名字统一：入口「查看成就」、成就页导航标题「查看成就」、页内「已达成成就」、计数「已达成 x/18」（原「查看战绩 / 已点亮勋章 / 已点亮印章 / 已解锁」）。
+- 关于页功能简介 04 改「分类、回收站与成就」；存储说明「带得走」补上路径「我的 → 数据管理 → 导出备份」。
+
+**交互调整（3B / 8B / 9B）**
+
+- 决策页跳过文案改「不答了，直接确认买了」，让动作自解释；底部按钮简化为固定「确认买了 / 再想想」。
+- 数据管理展开改为 `.data-panel` 淡入上移 180ms（高度仍按内容撑开，不做高度过渡）。
+- 成就页印章图 112rpx → 100rpx。
+
+**死代码清理（10A）**
+
+- `achievements.js` 删除 `headPercent`、`streak`；`mine.js` 删除 `streak`；`decide.js` 删除 `allAnswered()`、`data.action` 与按钮三元；`index.js` / `detail.js` 去掉 `&action=buy` 参数。
+
+**资产清理（11B）**
+
+- 删除未引用的 `icon_add.png`、`icon_top.png`、`icon_top_light.png`、`trash_white.png`、`tab_list.png`、`tab_list_on.png`（约 55KB）。「坚持」组 9 张插画保留，随时可恢复维度。images 合计 216KB → **162KB**。
+
+**测试口径（12A）**
+
+- `tools/TEST_CASES.md` 新增「五、覆盖盲区」：导出/导入、成果卡像素排版、深色对比度三项标注为仅人工覆盖，并注明跑 e2e 会清空本地数据。
+- `tools/test_storage.js` 88 通过 / 0 失败；`tools/e2e.js` 71 通过 / 0 失败（新增「页内称已达成成就」一条）。

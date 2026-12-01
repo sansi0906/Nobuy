@@ -283,7 +283,7 @@ async function main() {
 
     const moreText = await textOf(await mine.$('.ach-more-text'));
     const moreCount = await textOf(await mine.$('.ach-more-count'));
-    record('我的-成就入口', moreText === '查看成就' && /已解锁 \d+\/18/.test(moreCount),
+    record('我的-成就入口', moreText === '查看成就' && /已达成 \d+\/18/.test(moreCount),
       moreText + ' / ' + moreCount);
 
     await clearLogs(mp);
@@ -329,9 +329,12 @@ async function main() {
     const foot = await ach.$('.foot');
     const sealTexts = [];
     for (const s of seals) sealTexts.push(await textOf(s));
-    record('成就-无底部提示且不显示「已点亮」',
-      foot === null && !sealTexts.join('|').includes('已点亮'),
+    record('成就-无底部提示且不显示「已达成」尾字',
+      foot === null && !sealTexts.join('|').includes('已达成'),
       'foot=' + (foot ? '有' : '无') + ' 印章文本=' + sealTexts.length);
+
+    const headLabel = await textOfFirst(ach, '.head-label');
+    record('成就-页内称已达成成就', headLabel === '已达成成就', headLabel);
   } catch (e) {
     record('成就-渲染', false, e.message);
   }

@@ -20,13 +20,11 @@
   </view>
   <view class="result-bar" wx:elif="{{showResultBar}}" bindtap="goAchievements">
     <view class="result-text">
-      <text wx:if="{{streak > 0}}" class="result-strong">连续 {{streak}} 天</text>
-      <text wx:if="{{streak > 0 && monthSkipped > 0}}" class="result-dot">·</text>
       <text wx:if="{{monthSkipped > 0}}">本月忍住 {{monthSkipped}} 件</text>
       <text wx:if="{{monthSavedText !== '0'}}">，省下 ¥{{monthSavedText}}</text>
     </view>
     <view class="result-right">
-      <text class="result-link">查看战绩</text>
+      <text class="result-link">查看成就</text>
       <view class="result-arrow">›</view>
     </view>
   </view>

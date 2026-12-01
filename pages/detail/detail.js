@@ -258,7 +258,7 @@ Page(theme.mixin({
   },
 
   decideBuy() {
-    wx.navigateTo({ url: '/pages/decide/decide?id=' + this.data.id + '&action=buy' });
+    wx.navigateTo({ url: '/pages/decide/decide?id=' + this.data.id });
   },
 
   // 点卡片本身不关闭，只拦冒泡

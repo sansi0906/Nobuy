@@ -6,3 +6,10 @@ Thumbs.db
 
 # 日志
 *.log
+
+# 本地备份与大文件，不进仓库也不进包
+*.rar
+*.zip
+*.bak
+itsme_code.txt
+e2e_out.txt

@@ -31,7 +31,7 @@
 
     <view class="ach-more" bindtap="goAchievements">
       <view class="ach-more-text">查看成就</view>
-      <view class="ach-more-count">已解锁 {{unlockedCount}}/{{totalAchievements}}</view>
+      <view class="ach-more-count">已达成 {{unlockedCount}}/{{totalAchievements}}</view>
       <view class="ach-more-arrow">›</view>
     </view>
   </view>
@@ -46,17 +46,19 @@
       </view>
     </view>
     <block wx:if="{{dataOpen}}">
-      <view class="row row-sub" bindtap="exportBackup">
-        <view class="row-label">导出备份</view>
-        <view class="row-arrow">›</view>
-      </view>
-      <view class="row row-sub" bindtap="importBackup">
-        <view class="row-label">导入备份</view>
-        <view class="row-arrow">›</view>
-      </view>
-      <view class="row row-sub row-danger" bindtap="clearAll">
-        <view class="row-label">清空数据</view>
-        <view class="row-arrow">›</view>
+      <view class="data-panel">
+        <view class="row row-sub" bindtap="exportBackup">
+          <view class="row-label">导出备份</view>
+          <view class="row-arrow">›</view>
+        </view>
+        <view class="row row-sub" bindtap="importBackup">
+          <view class="row-label">导入备份</view>
+          <view class="row-arrow">›</view>
+        </view>
+        <view class="row row-sub row-danger" bindtap="clearAll">
+          <view class="row-label">清空数据</view>
+          <view class="row-arrow">›</view>
+        </view>
       </view>
     </block>
   </view>

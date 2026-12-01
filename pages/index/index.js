@@ -32,7 +32,6 @@ Page(theme.mixin({
     pendingCount: 0,
     profile: { nickname: '' },
     emptyTitle: '',
-    streak: 0,
     monthSkipped: 0,
     monthSavedText: '0',
     showResultBar: false,
@@ -224,7 +223,7 @@ Page(theme.mixin({
   // 我买了：直接进四个问题页
   markBuy(e) {
     const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: '/pages/decide/decide?id=' + id + '&action=buy' });
+    wx.navigateTo({ url: '/pages/decide/decide?id=' + id });
   },
 
   refresh() {
@@ -267,7 +266,6 @@ Page(theme.mixin({
       bought:  '还没买过东西'
     };
 
-    const streak = store.getStreak();
     const month = store.getMonthStats(now);
 
     // 列表没变化时跳过 setData，30 秒一次的轮询不整表重绘
@@ -284,10 +282,9 @@ Page(theme.mixin({
     const payload = {
       counts, pendingCount, firstPendingId,
       emptyTitle: emptyTitles[this.data.tab],
-      streak: streak.current,
       monthSkipped: month.skipped,
       monthSavedText: store.formatMoney(month.saved),
-      showResultBar: streak.current > 0 || month.skipped > 0
+      showResultBar: month.skipped > 0
     };
     if (this.data.openId && !list.some((x) => x.id === this.data.openId)) payload.openId = '';
 

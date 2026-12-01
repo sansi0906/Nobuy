@@ -7,8 +7,6 @@ Page(theme.mixin({
     groups: [],
     unlockedCount: 0,
     total: 0,
-    headPercent: 0,
-    streak: { current: 0, longest: 0 },
     savedText: '0'
   },
 
@@ -20,8 +18,6 @@ Page(theme.mixin({
       groups,
       unlockedCount,
       total: all.length,
-      headPercent: all.length ? Math.round((unlockedCount / all.length) * 100) : 0,
-      streak: store.getStreak(),
       savedText: store.formatMoney(store.getStats().saved)
     });
   }
