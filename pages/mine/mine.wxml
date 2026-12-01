@@ -12,26 +12,20 @@
     <view class="me-arrow">›</view>
   </view>
 
-  <!-- 我的记录：战绩、累计省下、省钱战绩入口，合成一张卡 -->
+  <!-- 冷静记录：两行，忍住件数 + 累计省下 合成一行 -->
   <view class="card record-card">
-    <view class="rec-title">我的记录</view>
+    <view class="rec-title">冷静记录</view>
 
-    <view class="stats">
-      <view class="stat">
-        <view class="stat-num">{{stats.skipped}}</view>
-        <view class="stat-label">忍住</view>
+    <view class="sum-row">
+      <view class="sum-item">
+        <text class="sum-key">忍住</text>
+        <text class="sum-num">{{stats.skipped}}</text>
+        <text class="sum-unit">件</text>
       </view>
-      <view class="stat-div"></view>
-      <view class="stat">
-        <view class="stat-num">{{stats.bought}}</view>
-        <view class="stat-label">入手</view>
-      </view>
-    </view>
-
-    <view class="ach-head">
-      <view class="ach-metric">
-        <view class="ach-metric-num ach-metric-money">¥{{savedText}}</view>
-        <view class="ach-metric-label">累计省下</view>
+      <view class="sum-gap"></view>
+      <view class="sum-item sum-item-right">
+        <text class="sum-key">累计省下</text>
+        <text class="sum-num sum-money">¥{{savedText}}</text>
       </view>
     </view>
 

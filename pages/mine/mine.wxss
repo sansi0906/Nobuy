@@ -15,7 +15,7 @@
 .me-sub { margin-top: 8rpx; font-size: 24rpx; color: var(--ink-3); }
 .me-arrow { font-size: 40rpx; color: var(--ink-3); }
 
-/* 我的记录：一张卡里三段 */
+/* 冷静记录：一张卡两行 */
 .record-card { padding: 24rpx 32rpx 24rpx; margin-bottom: 24rpx }
 .rec-title {
   font-size: 26rpx; color: var(--ink); font-weight: 700;
@@ -23,40 +23,23 @@
   line-height: 1.2; margin-left: 0; letter-spacing: 1rpx;
 }
 
-/* 战绩 */
-.stats {
-  display: flex; align-items: center;
-  padding: 20rpx 0 28rpx
+/* 第一行：忍住 2 件 ｜ 累计省下 ¥248.88 */
+.sum-row {
+  display: flex; align-items: baseline;
+  padding: 4rpx 0 24rpx;
 }
-.stat { flex: 1; text-align: center; }
-.stat-num {
-  font-size: 52rpx; font-weight: 600; color: var(--ink);
+.sum-item { display: flex; align-items: baseline; min-width: 0; }
+.sum-item-right { flex: 1; justify-content: flex-end; }
+.sum-key { font-size: 24rpx; color: var(--ink-2); margin-right: 10rpx; }
+.sum-num {
+  font-size: 36rpx; font-weight: 600; color: var(--ink);
   font-family: "Songti SC", "Noto Serif CJK SC", "Times New Roman", serif;
-  line-height: 1.2;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
-.stat-money { color: var(--accent-deep); }
-.stat-unit { font-size: 22rpx; color: var(--ink-3); margin-left: 6rpx; }
-.stat-label { margin-top: 8rpx; font-size: 22rpx; color: var(--ink-2); }
-.stat-div {
-  width: 1rpx; height: 60rpx; background: var(--line);
-}
-
-/* 连续与成就 */
-.ach-head {
-  display: flex; align-items: center;
-  padding: 24rpx 0 24rpx;
-  border-top: 1rpx solid var(--line);
-}
-.ach-metric { flex: 1; min-width: 0; text-align: center; }
-.ach-metric-div { width: 1rpx; height: 72rpx; background: var(--line); flex-shrink: 0; }
-.ach-metric-num {
-  font-size: 48rpx; font-weight: 600; color: var(--ink); line-height: 1.2;
-  font-family: "Songti SC", "Noto Serif CJK SC", "Times New Roman", serif;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.ach-metric-money { color: var(--accent-deep); }
-.ach-metric-unit { font-size: 24rpx; font-weight: 400; color: var(--ink-2); }
-.ach-metric-label { margin-top: 8rpx; font-size: 22rpx; color: var(--ink-2); }
+.sum-money { color: var(--accent-deep); }
+.sum-unit { font-size: 22rpx; color: var(--ink-3); margin-left: 4rpx; }
+.sum-gap { width: 1rpx; height: 32rpx; background: var(--line); margin: 0 24rpx; flex-shrink: 0; align-self: center; }
 
 .ach-grid {
   display: flex; flex-wrap: wrap;

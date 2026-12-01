@@ -273,12 +273,13 @@ async function main() {
     const meName = await textOf(await mine.$('.me-name'));
     record('我的-无昵称占位文案', meName === '点这里设置昵称和头像', meName);
 
-    const stats = await mine.$$('.stat-num');
-    record('我的-战绩数字', (await textOf(stats[0])) === '1' && (await textOf(stats[1])) === '1',
-      '忍住=' + (await textOf(stats[0])) + ' 买了=' + (await textOf(stats[1])));
-
-    const saved = await textOf(await mine.$('.ach-metric-money'));
-    record('我的-累计省下', saved === '¥100', saved);
+    const nums = await mine.$$('.sum-num');
+    const dedupe = nums.length >= 2;
+    record('我的-冷静记录一整行',
+      dedupe && (await textOf(nums[0])) === '1' && /¥100/.test(await textOf(nums[1])),
+      '忍住=' + (nums[0] ? await textOf(nums[0]) : '-') + ' 省下=' + (nums[1] ? await textOf(nums[1]) : '-'));
+    record('我的-记录卡片只剩两行', (await mine.$$('.sum-row')).length === 1 && (await mine.$$('.stat-num')).length === 0,
+      'sum-row=1 / 旧大数字=' + (await mine.$$('.stat-num')).length);
 
     const moreText = await textOf(await mine.$('.ach-more-text'));
     const moreCount = await textOf(await mine.$('.ach-more-count'));
