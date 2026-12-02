@@ -147,7 +147,7 @@
 </view>
 
 <!-- 右下角两颗按钮：写在 .page 之外，fixed 才是相对屏幕，滚动不会带走 -->
-<view class="side-btns" wx:if="{{!deckVisible}}">
+<view class="side-btns">
   <view class="side-btn" wx:if="{{displayList.length > 5}}"
         bindtap="scrollTop" aria-role="button" aria-label="回到顶部">
     <image class="side-icon" src="/images/icon_top_gold.png" mode="aspectFit" />

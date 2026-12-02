@@ -53,7 +53,7 @@
     <view class="card">
       <view class="sec-head">
         <view class="sec-title">金额分布</view>
-        <view class="sec-sub">平均 ¥{{avgText}} · 最贵一件 ¥{{maxText}}</view>
+        <view class="sec-sub">平均 ¥{{avgText}} · 单笔最高 ¥{{maxText}}</view>
       </view>
       <view class="bar-row" wx:for="{{buckets}}" wx:key="label">
         <view class="bar-name bar-name-money">{{item.label}}</view>

@@ -668,7 +668,7 @@ function getInsights(now) {
     tags: [timeTag, catTag, moneyTag],
     line: enough
       ? '记下的 ' + total + ' 件里，' + (topCat ? topCat.name + ' 占了 ' + topCat.share + '%' : '分布比较均匀') +
-        '，平均每件 ¥' + formatMoney(avg) + '；最贵的一件 ¥' + formatMoney(max) + '。' +
+        '，平均每笔 ¥' + formatMoney(avg) + '；单笔最高 ¥' + formatMoney(max) + '。' +
         (weekendRatio >= 0.5 ? '周末是你最容易起念的时候。'
           : (nightRatio >= 0.4 ? '夜里是你最容易起念的时候。' : ''))
       : ''

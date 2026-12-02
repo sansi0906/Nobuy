@@ -328,7 +328,7 @@
 .deck {
   position: fixed;
   left: 48rpx; right: 48rpx;
-  bottom: calc(140rpx + env(safe-area-inset-bottom));
+  bottom: calc(176rpx + env(safe-area-inset-bottom));
   z-index: 40;
 }
 .deck-behind {
