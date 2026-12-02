@@ -345,16 +345,27 @@ Page(theme.mixin({
     try { wx.setStorageSync('expiredNoticeDate', today); } catch (e) { /* 存储满也不该拦住提示 */ }
     wx.showModal({
       title: pendingCount + ' 件到冷静期了',
-      content: '当时想买的，现在还想要吗？点开做个决定就好。',
-      confirmText: '去看看',
+      content: '当时想买的，现在还想要吗？看清单，一件件做个决定。',
+      confirmText: '看清单',
       cancelText: '待会儿',
       success: (res) => {
-        if (res.confirm) this.goPending();
+        if (res.confirm) this.goPendingList();
       }
     });
   },
 
-  // 「去看看」：直接打开最早到期的那条；没有就退回冷静中列表
+  // 「看清单」：回到冷静中栏并滚到清单，让到期的几件一次全看到（不只钻第一件）
+  goPendingList() {
+    if (this.data.tab !== 'cooling') {
+      this.setData({ tab: 'cooling', openId: '', shown: 5 });
+    }
+    wx.nextTick(() => {
+      const top = typeof this._listTop === 'number' ? this._listTop - 16 : 0;
+      wx.pageScrollTo({ scrollTop: Math.max(top, 0), duration: 220 });
+    });
+  },
+
+  // 到点卡点击：直接打开最早到期的那条；没有就退回冷静中列表
   goPending() {
     const id = this.data.firstPendingId;
     if (!id) {
