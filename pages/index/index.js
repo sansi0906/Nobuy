@@ -13,8 +13,6 @@ function dateText(ts) {
 }
 
 const ONBOARD_KEY = 'onboardDone';
-// 每次进入小程序只弹一次过期提示，避免反复打扰
-let expiredNoticeShown = false;
 
 Page(theme.mixin({
   data: {
@@ -31,6 +29,9 @@ Page(theme.mixin({
     counts: { cooling: 0, skipped: 0, bought: 0 },
     pendingCount: 0,
     overdueHint: '',
+    // 到期浮动卡：一件一张，左右滑动切换，操作完少一张
+    deck: [], deckCurrent: null, deckAt: 0,
+    deckVisible: false, deckX: 0, deckRot: 0,
     profile: { nickname: '' },
     emptyTitle: '',
     monthSkipped: 0,
@@ -292,13 +293,34 @@ Page(theme.mixin({
     const expiredItems = all
       .filter(it => (it.state || 'cooling') === 'cooling' && now > it.endTime)
       .sort((a, b) => a.endTime - b.endTime);
-    const firstPendingId = expiredItems.length ? expiredItems[0].id : '';
     // 到点提示只报一句「最久多久」，明细交给逐个决定的流程
     const maxOverdue = expiredItems.length
       ? Math.floor((now - expiredItems[0].endTime) / 86400000) : 0;
     const overdueHint = maxOverdue >= 1 ? '最久已过 ' + maxOverdue + ' 天' : '';
+    // 到期浮动卡：一件一张（「稍后决定」过的本次先不出现）
+    const dismissed = this._deckDismissed || {};
+    const deck = expiredItems
+      .filter(it => !dismissed[it.id])
+      .map(it => {
+        const qty = store.qtyOf(it);
+        return {
+          id: it.id,
+          name: it.name,
+          category: it.category || store.FALLBACK_CATEGORY,
+          hasPrice: store.validPrice(it.price) > 0,
+          priceText: store.formatMoney(it.price),
+          qtyText: qty > 1 ? '×' + qty : '',
+          overdueText: store.formatCountdown(it.endTime, now).text
+        };
+      });
+    const deckAt = Math.min(this.data.deckAt || 0, Math.max(deck.length - 1, 0));
+
     const payload = {
-      counts, pendingCount, firstPendingId, overdueHint,
+      counts, pendingCount, overdueHint,
+      deck, deckAt,
+      deckCurrent: deck[deckAt] || null,
+      deckVisible: deck.length > 0 && this.data.tab === 'cooling',
+      dueVisible: pendingCount > 0 && this.data.tab === 'cooling' && deck.length === 0,
       emptyTitle: emptyTitles[this.data.tab],
       monthSkipped: month.skipped,
       monthSavedText: store.formatMoney(month.saved),
@@ -320,7 +342,6 @@ Page(theme.mixin({
 
     wx.nextTick(() => this.measureListTop());
     this.syncBadge(pendingCount);
-    this.maybeNotifyExpired(pendingCount);
   },
 
   // tabBar 角标：有过期项时提示，做决定后自动消失
@@ -332,47 +353,84 @@ Page(theme.mixin({
     }
   },
 
-  // 启动时提示一次「有东西到期待决定」：同一天只弹一次，反复开关小程序不再打扰
-  maybeNotifyExpired(pendingCount) {
-    if (expiredNoticeShown || pendingCount <= 0) return;
-    if (this.data.showOnboard) return;   // 引导层还在的时候不要叠弹窗
-    const today = dateText(Date.now());
-    if (wx.getStorageSync('expiredNoticeDate') === today) {
-      expiredNoticeShown = true;
-      return;
-    }
-    expiredNoticeShown = true;
-    try { wx.setStorageSync('expiredNoticeDate', today); } catch (e) { /* 存储满也不该拦住提示 */ }
-    wx.showModal({
-      title: pendingCount + ' 件到冷静期了',
-      content: '当时想买的，现在还想要吗？看清单，一件件做个决定。',
-      confirmText: '看清单',
-      cancelText: '待会儿',
-      success: (res) => {
-        if (res.confirm) this.goPendingList();
-      }
+  // ---- 到期浮动卡 ----
+  // 左滑下一张 / 右滑上一张；卡片跟着手指走，松手不过阈值就弹回
+  deckStart(e) {
+    if (!e.touches || !e.touches.length) return;
+    this._deckX0 = e.touches[0].clientX;
+  },
+  deckMove(e) {
+    if (this._deckX0 == null || !e.touches || !e.touches.length) return;
+    const dx = e.touches[0].clientX - this._deckX0;
+    this.setData({
+      deckX: dx,
+      deckRot: Math.max(Math.min(dx / 22, 7), -7)
     });
   },
-
-  // 「看清单」：回到冷静中栏并滚到清单，让到期的几件一次全看到（不只钻第一件）
-  goPendingList() {
-    if (this.data.tab !== 'cooling') {
-      this.setData({ tab: 'cooling', openId: '', shown: 5 });
-    }
-    wx.nextTick(() => {
-      const top = typeof this._listTop === 'number' ? this._listTop - 16 : 0;
-      wx.pageScrollTo({ scrollTop: Math.max(top, 0), duration: 220 });
-    });
-  },
-
-  // 到点卡点击：直接打开最早到期的那条；没有就退回冷静中列表
-  goPending() {
-    const id = this.data.firstPendingId;
-    if (!id) {
-      this.setData({ tab: 'cooling' });
+  deckEnd() {
+    if (this._deckX0 == null) return;
+    this._deckX0 = null;
+    const dx = this.data.deckX || 0;
+    const deck = this.data.deck || [];
+    if (Math.abs(dx) > 64 && deck.length > 1) {
+      const step = dx < 0 ? 1 : -1;
+      const at = (this.data.deckAt + step + deck.length) % deck.length;
+      this.setData({ deckAt: at, deckCurrent: deck[at], deckX: 0, deckRot: 0 });
       return;
     }
-    wx.navigateTo({ url: '/pages/detail/detail?id=' + id });
+    this.setData({ deckX: 0, deckRot: 0 });
+  },
+
+  // 我没买：直接下判定，不问答、不出图
+  deckSkip() {
+    const it = this.data.deckCurrent;
+    if (!it) return;
+    store.update(it.id, { state: 'skipped', decidedAt: Date.now() });
+    wx.showToast({
+      title: it.hasPrice ? '又忍住一件 · 省下 ¥' + it.priceText : '又忍住一件，好样的',
+      icon: 'none', duration: 1200
+    });
+    this.dropDeckCard(it.id);
+  },
+
+  // 我买了：直接记下，不问四问、不出图
+  deckBought() {
+    const it = this.data.deckCurrent;
+    if (!it) return;
+    store.update(it.id, { state: 'bought', decidedAt: Date.now() });
+    wx.showToast({ title: '已记下这次购买', icon: 'none', duration: 1200 });
+    this.dropDeckCard(it.id);
+  },
+
+  // 稍后决定：本次不再出现这张，数据不动
+  deckLater() {
+    const it = this.data.deckCurrent;
+    if (!it) return;
+    this._deckDismissed = Object.assign({}, this._deckDismissed, { [it.id]: 1 });
+    this.dropDeckCard(it.id, true);
+  },
+
+  // 任意按钮都让这张消失，并同步列表与计数
+  dropDeckCard(id, silent) {
+    const deck = (this.data.deck || []).filter((x) => x.id !== id);
+    const at = Math.min(this.data.deckAt, Math.max(deck.length - 1, 0));
+    this.setData({
+      deck,
+      deckAt: at,
+      deckCurrent: deck[at] || null,
+      deckVisible: deck.length > 0 && this.data.tab === 'cooling',
+      dueVisible: deck.length === 0 && this.data.pendingCount > 0 && this.data.tab === 'cooling',
+      deckX: 0,
+      deckRot: 0
+    });
+    if (!silent) this.refresh();
+  },
+
+  // 顶部到点条点击：重新把浮动卡叫出来
+  deckReopen() {
+    this._deckDismissed = {};
+    this.setData({ deckAt: 0 });
+    this.refresh();
   },
 
   // ---- 首次引导 ----

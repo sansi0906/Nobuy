@@ -12,8 +12,8 @@
     </view>
   </view>
 
-  <!-- 到点提示：一行说清「有几件、最久多久」，点进去逐个决定 -->
-  <view class="due" wx:if="{{pendingCount > 0 && tab === 'cooling'}}" bindtap="goPending">
+  <!-- 到期提示：浮动卡收起后才露出来，点它把卡片重新叫出来 -->
+  <view class="due" wx:if="{{dueVisible}}" bindtap="deckReopen">
     <view class="due-dot"></view>
     <view class="due-title">{{pendingCount}} 件到点了</view>
     <view class="due-hint" wx:if="{{overdueHint}}">{{overdueHint}}</view>
@@ -95,6 +95,31 @@
 <!-- 以下遮罩与悬浮层都写在 .page 之外：.page 有 page-in 动画的 transform，
      放在里面会让 position: fixed 相对内容而不是屏幕，弹层就会跑偏、跟着列表滚动 -->
 
+<!-- 到期浮动卡：一件一张，左右滑动切换，任意操作完就少一张 -->
+<view class="deck" wx:if="{{deckVisible && deckCurrent}}">
+  <view class="deck-behind deck-behind-2" wx:if="{{deck.length > 2}}"></view>
+  <view class="deck-behind deck-behind-1" wx:if="{{deck.length > 1}}"></view>
+  <view class="deck-card" style="transform: translateX({{deckX}}px) rotate({{deckRot}}deg)"
+        catchtouchstart="deckStart" catchtouchmove="deckMove" catchtouchend="deckEnd">
+    <view class="deck-top">
+      <view class="deck-cat">{{deckCurrent.category}}</view>
+      <view class="deck-count">{{deckAt + 1}} / {{deck.length}}</view>
+    </view>
+    <view class="deck-name">{{deckCurrent.name}}</view>
+    <view class="deck-money">
+      <view class="deck-price" wx:if="{{deckCurrent.hasPrice}}">¥{{deckCurrent.priceText}}</view>
+      <view class="deck-qty" wx:if="{{deckCurrent.qtyText}}">{{deckCurrent.qtyText}}</view>
+    </view>
+    <view class="deck-meta">{{deckCurrent.overdueText}}</view>
+    <view class="deck-btns">
+      <view class="deck-btn deck-btn-buy" catchtap="deckBought">我买了</view>
+      <view class="deck-btn deck-btn-skip" catchtap="deckSkip">我没买</view>
+    </view>
+    <view class="deck-later" catchtap="deckLater">稍后决定</view>
+  </view>
+  <view class="deck-hint" wx:if="{{deck.length > 1}}">左右滑动 · 还有 {{deck.length - 1}} 件</view>
+</view>
+
 <!-- 成果卡：画布放屏幕外只用来出图 -->
 <canvas type="2d" id="cardCanvas" class="card-canvas"></canvas>
 <view class="card-mask" wx:if="{{cardVisible}}" catchtap="closeCard">
@@ -122,7 +147,7 @@
 </view>
 
 <!-- 右下角两颗按钮：写在 .page 之外，fixed 才是相对屏幕，滚动不会带走 -->
-<view class="side-btns">
+<view class="side-btns" wx:if="{{!deckVisible}}">
   <view class="side-btn" wx:if="{{displayList.length > 5}}"
         bindtap="scrollTop" aria-role="button" aria-label="回到顶部">
     <image class="side-icon" src="/images/icon_top_gold.png" mode="aspectFit" />

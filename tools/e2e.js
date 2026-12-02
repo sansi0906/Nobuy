@@ -228,15 +228,34 @@ async function main() {
 
   // ---------------- 首页 ----------------
   try {
-    const page = await openPage(mp, '/pages/index/index', '.due');
-    const dueTitle = await textOf(await page.$('.due-title'));
-    record('首页-到点提示标题', /1 件到点了/.test(dueTitle), dueTitle);
+    const page = await openPage(mp, '/pages/index/index', '.deck');
+    const deckName = await textOf(await page.$('.deck-name'));
+    record('首页-到期浮动卡名称', deckName === 'E2E 过期项', deckName);
 
-    const dueHint = await textOf(await page.$('.due-hint'));
-    record('首页-到点提示最久天数', /最久已过 3 天/.test(dueHint), dueHint);
+    const deckMeta = await textOf(await page.$('.deck-meta'));
+    record('首页-浮动卡到期文案', /冷静期已过 3 天/.test(deckMeta), deckMeta);
 
-    const dueGo = await textOf(await page.$('.due-go'));
-    record('首页-到点提示去决定', /去决定/.test(dueGo), dueGo);
+    const deckBtns = await page.$$('.deck-btn');
+    const deckLater = await textOf(await page.$('.deck-later'));
+    record('首页-浮动卡三个操作', deckBtns.length === 2 && /稍后决定/.test(deckLater),
+      '按钮=' + deckBtns.length + ' / ' + deckLater);
+
+    // 稍后决定：这张收起，顶部提示条接手
+    await (await page.$('.deck-later')).tap();
+    await sleep(600);
+    record('首页-稍后决定收起卡片', (await page.$$('.deck')).length === 0 &&
+      /1 件到点了/.test(await textOf(await page.$('.due-title'))),
+      '卡片=' + (await page.$$('.deck')).length + ' 提示条=' + (await page.$$('.due')).length);
+
+    // 点提示条把卡片重新叫出来
+    await (await page.$('.due')).tap();
+    await sleep(600);
+    record('首页-提示条可召回卡片', (await page.$$('.deck')).length === 1,
+      '卡片=' + (await page.$$('.deck')).length);
+
+    // 收起卡片，后面的用例不被浮层挡住
+    await (await page.$('.deck-later')).tap();
+    await sleep(600);
 
     const items = await page.$$('.item');
     record('首页-冷静中列表条数', items.length === 2, '条数=' + items.length);

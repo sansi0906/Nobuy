@@ -323,3 +323,78 @@
 .side-btn + .side-btn { margin-top: 14rpx; }
 .side-icon { width: 96rpx; height: 96rpx; display: block; }
 .side-btn:active { opacity: 0.82; }
+
+/* ---- 到期浮动卡：一件一张，底部浮起，可左右滑动 ---- */
+.deck {
+  position: fixed;
+  left: 48rpx; right: 48rpx;
+  bottom: calc(140rpx + env(safe-area-inset-bottom));
+  z-index: 40;
+}
+.deck-behind {
+  position: absolute;
+  background: var(--n-0);
+  border: 1rpx solid var(--n-100);
+  border-radius: 30rpx;
+}
+.deck-behind-1 {
+  left: 18rpx; right: 18rpx; top: -14rpx; bottom: 14rpx;
+  opacity: 0.9;
+}
+.deck-behind-2 {
+  left: 40rpx; right: 40rpx; top: -26rpx; bottom: 26rpx;
+  opacity: 0.6;
+}
+.deck-card {
+  position: relative;
+  background: var(--n-0);
+  border: 1rpx solid var(--n-100);
+  border-radius: 30rpx;
+  padding: 26rpx 30rpx 22rpx;
+  box-shadow: 0 18rpx 48rpx rgba(27, 35, 41, 0.14);
+}
+.deck-top { display: flex; align-items: center; justify-content: space-between; }
+.deck-cat {
+  font-size: 22rpx; color: var(--n-600);
+  background: var(--n-50);
+  border-radius: 8rpx; padding: 4rpx 12rpx;
+}
+.deck-count { font-size: 22rpx; color: var(--n-400); }
+.deck-name {
+  margin-top: 14rpx;
+  font-size: 36rpx; font-weight: 700; color: var(--n-900);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.deck-money { display: flex; align-items: baseline; margin-top: 6rpx; }
+.deck-price {
+  font-size: 40rpx; color: var(--n-900);
+  font-family: "Songti SC", "Noto Serif CJK SC", "Times New Roman", serif;
+  font-variant-numeric: tabular-nums;
+}
+.deck-qty { margin-left: 8rpx; font-size: 24rpx; color: var(--n-400); }
+.deck-meta { margin-top: 6rpx; font-size: 23rpx; color: var(--a-600); }
+.deck-btns { display: flex; margin-top: 22rpx; }
+.deck-btn {
+  flex: 1; height: 84rpx; border-radius: 20rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28rpx; font-weight: 600;
+}
+.deck-btn:active { opacity: 0.85; }
+.deck-btn-buy {
+  margin-right: 16rpx;
+  color: var(--n-900);
+  background: var(--n-50);
+  border: 1rpx solid var(--n-100);
+}
+.deck-btn-skip {
+  color: #FFFFFF;
+  background: var(--a-600);
+}
+.deck-later {
+  margin-top: 16rpx; text-align: center;
+  font-size: 23rpx; color: var(--n-400);
+}
+.deck-hint {
+  position: absolute; left: 0; right: 0; top: -48rpx;
+  text-align: center; font-size: 22rpx; color: var(--n-400);
+}
