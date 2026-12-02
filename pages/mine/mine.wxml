@@ -12,27 +12,14 @@
     <view class="me-arrow">›</view>
   </view>
 
-  <!-- 冷静记录：两行，忍住件数 + 累计省下 合成一行 -->
-  <view class="card record-card">
-    <view class="rec-title">冷静记录</view>
-
-    <view class="sum-row">
-      <view class="sum-item">
-        <text class="sum-key">忍住</text>
-        <text class="sum-num">{{stats.skipped}}</text>
-        <text class="sum-unit">件</text>
+  <!-- 成就入口：单独一行，记录数字挪去了「分析」 -->
+  <view class="card">
+    <view class="row" bindtap="goAchievements">
+      <view class="row-label">我的成就</view>
+      <view class="row-right">
+        <view class="row-value">已达成 {{unlockedCount}}/{{totalAchievements}}</view>
+        <view class="row-arrow">›</view>
       </view>
-      <view class="sum-gap"></view>
-      <view class="sum-item sum-item-right">
-        <text class="sum-key">累计省下</text>
-        <text class="sum-num sum-money">¥{{savedText}}</text>
-      </view>
-    </view>
-
-    <view class="ach-more" bindtap="goAchievements">
-      <view class="ach-more-text">查看成就</view>
-      <view class="ach-more-count">已达成 {{unlockedCount}}/{{totalAchievements}}</view>
-      <view class="ach-more-arrow">›</view>
     </view>
   </view>
 

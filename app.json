@@ -2,6 +2,7 @@
   "pages": [
     "pages/index/index",
     "pages/trash/trash",
+    "pages/analysis/analysis",
     "pages/mine/mine",
     "pages/add/add",
     "pages/detail/detail",
@@ -27,6 +28,8 @@
         "iconPath": "images/tab_home.png",  "selectedIconPath": "images/tab_home_on.png" },
       { "pagePath": "pages/trash/trash",   "text": "回收站",
         "iconPath": "images/tab_trash.png", "selectedIconPath": "images/tab_trash_on.png" },
+      { "pagePath": "pages/analysis/analysis", "text": "分析",
+        "iconPath": "images/tab_analysis.png", "selectedIconPath": "images/tab_analysis_on.png" },
       { "pagePath": "pages/mine/mine",     "text": "我的",
         "iconPath": "images/tab_mine.png",  "selectedIconPath": "images/tab_mine_on.png" }
     ]

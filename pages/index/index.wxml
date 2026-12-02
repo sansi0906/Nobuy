@@ -12,11 +12,21 @@
     </view>
   </view>
 
-  <!-- 待决定 banner 优先，其余时候显示结果条，首屏只占一条 -->
-  <view class="pending" wx:if="{{pendingCount > 0 && tab === 'cooling'}}" bindtap="goPending">
-    <view class="pending-dot"></view>
-    <view class="pending-text">{{pendingCount}} 件到冷静期了，等你决定</view>
-    <view class="pending-arrow">›</view>
+  <!-- 到点清单优先：直接把前几件列出来，比一条 banner 更拦得住 -->
+  <view class="due" wx:if="{{pendingCount > 0 && tab === 'cooling'}}">
+    <view class="due-head" bindtap="goPending">
+      <view class="due-dot"></view>
+      <view class="due-title">{{pendingCount}} 件到点了，先做个决定</view>
+      <view class="due-arrow">›</view>
+    </view>
+    <view class="due-item" wx:for="{{dueItems}}" wx:key="id" data-id="{{item.id}}" bindtap="openDue">
+      <view class="due-name">{{item.name}}</view>
+      <view class="due-price" wx:if="{{item.hasPrice}}">¥{{item.priceText}}</view>
+      <view class="due-meta">{{item.overdueText}}</view>
+    </view>
+    <view class="due-more" wx:if="{{pendingCount > dueItems.length}}" bindtap="goPending">
+      还有 {{pendingCount - dueItems.length}} 件，看全部 ›
+    </view>
   </view>
   <view class="result-bar" wx:elif="{{showResultBar}}" bindtap="goAchievements">
     <view class="result-text">
@@ -24,7 +34,7 @@
       <text wx:if="{{monthSavedText !== '0'}}">，省下 ¥{{monthSavedText}}</text>
     </view>
     <view class="result-right">
-      <text class="result-link">查看成就</text>
+      <text class="result-link">我的成就</text>
       <view class="result-arrow">›</view>
     </view>
   </view>

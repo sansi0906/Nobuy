@@ -69,7 +69,7 @@ async function connectIde() {
   throw lastErr;
 }
 
-const TAB_PAGES = ['/pages/index/index', '/pages/trash/trash', '/pages/mine/mine'];
+const TAB_PAGES = ['/pages/index/index', '/pages/trash/trash', '/pages/analysis/analysis', '/pages/mine/mine'];
 
 // 同一个 IDE 窗口里连续跑：能回退就 navigateBack，能切 tab 就 switchTab，
 // 只有目标与当前完全相同时才重新加载，避免每条用例都重新 launch 一遍应用
@@ -228,9 +228,15 @@ async function main() {
 
   // ---------------- 首页 ----------------
   try {
-    const page = await openPage(mp, '/pages/index/index', '.pending');
-    const pendingText = await textOf(await page.$('.pending-text'));
-    record('首页-过期提醒条', /1 件到冷静期了/.test(pendingText), pendingText);
+    const page = await openPage(mp, '/pages/index/index', '.due');
+    const dueTitle = await textOf(await page.$('.due-title'));
+    record('首页-到点清单标题', /1 件到点了/.test(dueTitle), dueTitle);
+
+    const dueItems = await page.$$('.due-item');
+    const dueFirst = await textOfFirst(page, '.due-name');
+    const dueMeta = await textOfFirst(page, '.due-meta');
+    record('首页-到点清单列出条目', dueItems.length === 1 && dueFirst === 'E2E 过期项' && /已过|今天到点/.test(dueMeta),
+      '条数=' + dueItems.length + ' 首条=' + dueFirst + ' ' + dueMeta);
 
     const items = await page.$$('.item');
     record('首页-冷静中列表条数', items.length === 2, '条数=' + items.length);
@@ -267,24 +273,43 @@ async function main() {
     record('首页-渲染', false, e.message);
   }
 
+  // ---------------- 分析 ----------------
+  try {
+    const an = await openPage(mp, '/pages/analysis/analysis', '.sum-card');
+    const savedMoney = await textOf(await an.$('.sum-money'));
+    record('分析-汇总累计省下', /¥100/.test(savedMoney), savedMoney);
+
+    const bars = await an.$$('.bar-row');
+    record('分析-分类与金额条形图', bars.length >= 4, '条形=' + bars.length);
+
+    const promoNum = await textOf(await an.$('.promo-num'));
+    const promoName = await textOf(await an.$('.promo-name'));
+    record('分析-下个大促倒计时', /\d+天/.test(promoNum) && /距离/.test(promoName), promoNum + ' ' + promoName);
+
+    const personaTitle = await textOf(await an.$('.persona-title'));
+    const tags = await an.$$('.persona-tag');
+    record('分析-画像与标签', !!personaTitle && tags.length === 3, personaTitle + ' / 标签=' + tags.length);
+
+    const footNote = await textOf(await an.$('.foot-note'));
+    record('分析-本地计算说明', /不上传/.test(footNote), footNote);
+  } catch (e) {
+    record('分析-渲染', false, e.message);
+  }
+
   // ---------------- 我的 ----------------
   try {
-    const mine = await openPage(mp, '/pages/mine/mine', '.record-card');
+    const mine = await openPage(mp, '/pages/mine/mine', '.me');
     const meName = await textOf(await mine.$('.me-name'));
     record('我的-无昵称占位文案', meName === '点这里设置昵称和头像', meName);
 
-    const nums = await mine.$$('.sum-num');
-    const dedupe = nums.length >= 2;
-    record('我的-冷静记录一整行',
-      dedupe && (await textOf(nums[0])) === '1' && /¥100/.test(await textOf(nums[1])),
-      '忍住=' + (nums[0] ? await textOf(nums[0]) : '-') + ' 省下=' + (nums[1] ? await textOf(nums[1]) : '-'));
-    record('我的-记录卡片只剩两行', (await mine.$$('.sum-row')).length === 1 && (await mine.$$('.stat-num')).length === 0,
-      'sum-row=1 / 旧大数字=' + (await mine.$$('.stat-num')).length);
+    record('我的-已无冷静记录卡',
+      (await mine.$$('.record-card')).length === 0 && (await mine.$$('.sum-num')).length === 0,
+      '卡=' + (await mine.$$('.record-card')).length + ' 数字=' + (await mine.$$('.sum-num')).length);
 
-    const moreText = await textOf(await mine.$('.ach-more-text'));
-    const moreCount = await textOf(await mine.$('.ach-more-count'));
-    record('我的-成就入口', moreText === '查看成就' && /已达成 \d+\/18/.test(moreCount),
-      moreText + ' / ' + moreCount);
+    const achLabel = await textOfFirst(mine, '.row-label');
+    const achValue = await textOfFirst(mine, '.row-value');
+    record('我的-成就入口', achLabel === '我的成就' && /已达成 \d+\/18/.test(achValue),
+      achLabel + ' / ' + achValue);
 
     await clearLogs(mp);
     // 数据管理默认收起，先点开再点清空
@@ -393,7 +418,12 @@ async function main() {
     record('我的-联系客服入口', /联系客服/.test(contactText) && hitBtn !== null,
       contactText + ' / 热区=' + (hitBtn ? '有' : '无'));
 
-    const themeVal = await mine2.$('.row-value');
+    // 「我的成就」行也有 .row-value，这里按标签定位到「外观」那一行再读档位
+    const themeRows = await mine2.$$('.row');
+    let themeVal = null;
+    for (const r of themeRows) {
+      if (/外观/.test(await textOf(r))) { themeVal = await r.$('.row-value'); break; }
+    }
     const themeValText = themeVal ? await textOf(themeVal) : '';
     record('我的-外观档位行', themeVal !== null && /跟随系统|始终浅色/.test(themeValText),
       '档位=' + themeValText);

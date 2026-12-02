@@ -235,5 +235,62 @@ store.add({ id: 'm1', name: 'm1', price: 50, state: 'skipped', createTime: now, 
 eq('本月忍住件数', store.getMonthStats(now).skipped, 1);
 eq('本月省下', store.getMonthStats(now).saved, 50);
 
+// ================= 消费分析 =================
+console.log('分析：分类偏好 / 金额分布 / 大促 / 画像');
+const WED = new Date(2026, 11, 2, 12, 0, 0).getTime();   // 2026-12-02 周三 12:00
+reset();
+store.add({ id: 'i1', name: '耳机', price: 500, qty: 1, category: '数码', state: 'skipped', createTime: WED, endTime: WED, decidedAt: WED });
+store.add({ id: 'i2', name: '键盘', price: 300, qty: 1, category: '数码', state: 'cooling', createTime: WED, endTime: WED + 7 * DAY });
+store.add({ id: 'i3', name: '衬衫', price: 80, qty: 2, category: '服饰', state: 'bought', createTime: WED, endTime: WED });
+store.add({ id: 'i4', name: '垃圾桶', price: 999, category: '家居', state: 'trashed', createTime: WED, endTime: WED });
+
+const ins = store.getInsights(WED);
+eq('分析-回收站不计入', ins.total, 3);
+eq('分析-分类数', ins.categories.length, 2);
+eq('分析-第一分类', ins.categories[0].name, '数码');
+eq('分析-第一分类件数', ins.categories[0].count, 2);
+eq('分析-第一分类占比', ins.categories[0].share, 67);
+eq('分析-分类金额累加', ins.categories[0].amount, 800);
+eq('分析-金额桶 0-100', ins.buckets[0].count, 0);
+eq('分析-金额桶 100-499', ins.buckets[1].count, 2);
+eq('分析-金额桶 500-999', ins.buckets[2].count, 1);
+eq('分析-平均每件', ins.avgText, '320');
+eq('分析-最贵一件', ins.maxText, '500');
+eq('分析-画像够料', ins.persona.enough, true);
+eq('分析-画像分类标签', ins.persona.tags[1], '数码偏好');
+eq('分析-画像金额档', ins.persona.tags[2], '中额为主');
+eq('分析-画像时间档', ins.persona.tags[0], '日常型');
+eq('分析-画像标题', ins.persona.title, '日常型 · 数码偏好');
+eq('分析-下个大促', ins.promo.name, '双 12');
+eq('分析-距大促天数', ins.promo.days, 10);
+eq('分析-上次大促名', ins.promo.last.name, '双 11');
+eq('分析-上次大促窗口内无记录', ins.promo.last.count, 0);
+
+// 上次大促窗口（双 11 前 2 天到大促次日）内的记录会被算进去
+reset();
+store.add({
+  id: 'p1', name: '冲动一件', price: 200, category: '数码', state: 'skipped',
+  createTime: new Date(2026, 10, 10, 15).getTime(),
+  endTime: new Date(2026, 10, 13, 15).getTime(),
+  decidedAt: new Date(2026, 10, 13, 15).getTime()
+});
+const ins2 = store.getInsights(WED);
+eq('分析-上次大促窗口件数', ins2.promo.last.count, 1);
+eq('分析-上次大促窗口金额', ins2.promo.last.amountText, '200');
+eq('分析-大促当天算 0 天', store.getPromoInfo(new Date(2026, 11, 12, 9).getTime()).next.days, 0);
+eq('分析-大促当天仍算双 12', store.getPromoInfo(new Date(2026, 11, 12, 9).getTime()).next.name, '双 12');
+
+// 少于 3 条不画像
+reset();
+store.add({ id: 's1', name: 'solo', price: 60, category: '数码', state: 'cooling', createTime: WED, endTime: WED + 3 * DAY });
+eq('分析-不足 3 条不画像', store.getInsights(WED).persona.enough, false);
+eq('分析-还差几条', store.getInsights(WED).persona.need, 2);
+
+reset();
+const emptyIns = store.getInsights(WED);
+eq('分析-空数据总数', emptyIns.total, 0);
+eq('分析-空数据分类为空', emptyIns.categories.length, 0);
+eq('分析-空数据画像不成立', emptyIns.persona.enough, false);
+
 console.log('\n' + (fail === 0 ? '全部通过' : fail + ' 项失败') + '：' + pass + ' 通过 / ' + fail + ' 失败');
 process.exit(fail === 0 ? 0 : 1);

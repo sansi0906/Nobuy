@@ -1,0 +1,104 @@
+/* pages/analysis/analysis.wxss */
+
+.card { margin-bottom: 24rpx; }
+
+/* ---- 汇总卡 ---- */
+.sum-card {
+  display: flex; align-items: center;
+  padding: 32rpx 24rpx;
+}
+.sum-cell { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0 }
+.sum-num {
+  font-size: 44rpx; font-weight: 600; color: var(--ink);
+  font-family: "Songti SC", "Noto Serif CJK SC", "Times New Roman", serif;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.sum-money { color: var(--accent-deep); font-size: 40rpx; }
+.sum-key { margin-top: 10rpx; font-size: 22rpx; color: var(--ink-3); }
+.sum-gap { width: 1rpx; height: 56rpx; background: var(--line); flex-shrink: 0; }
+
+/* ---- 小标题 ---- */
+.sec-head { margin-bottom: 24rpx; }
+.sec-title {
+  font-size: 28rpx; font-weight: 700; color: var(--ink);
+  padding-left: 16rpx; border-left: 6rpx solid var(--accent);
+  line-height: 1.2; letter-spacing: 1rpx;
+}
+.sec-sub { margin-top: 10rpx; padding-left: 22rpx; font-size: 22rpx; color: var(--ink-3); }
+.sec-note {
+  margin-top: 20rpx; font-size: 22rpx; line-height: 1.6; color: var(--ink-2);
+}
+
+/* ---- 条形排行 ---- */
+.bar-row {
+  display: flex; align-items: center;
+  padding: 10rpx 0;
+}
+.bar-name {
+  width: 148rpx; flex-shrink: 0;
+  font-size: 24rpx; color: var(--ink-2);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.bar-name-money { width: 168rpx; font-size: 22rpx; }
+.bar-track {
+  flex: 1; height: 14rpx; margin: 0 16rpx;
+  background: var(--n-25); border-radius: var(--r-full); overflow: hidden;
+}
+.bar-fill {
+  height: 100%; min-width: 6rpx;
+  background: var(--accent); border-radius: var(--r-full);
+  transition: width var(--dur-2) var(--ease-out);
+}
+.bar-val {
+  width: 52rpx; flex-shrink: 0; text-align: right;
+  font-size: 24rpx; color: var(--ink); font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 大促 ---- */
+.promo-card { }
+.promo-next { display: flex; align-items: center; }
+.promo-num {
+  font-size: 72rpx; font-weight: 600; color: var(--accent-deep); line-height: 1;
+  font-family: "Songti SC", "Noto Serif CJK SC", "Times New Roman", serif;
+  font-variant-numeric: tabular-nums;
+  min-width: 120rpx;
+}
+.promo-unit { font-size: 24rpx; margin-left: 6rpx; color: var(--ink-3); font-family: inherit; }
+.promo-body { flex: 1; margin-left: 16rpx; }
+.promo-name { font-size: 26rpx; color: var(--ink); font-weight: 600; }
+.promo-note { margin-top: 6rpx; font-size: 22rpx; color: var(--ink-3); line-height: 1.5; }
+.promo-last {
+  margin-top: 24rpx; padding-top: 20rpx;
+  border-top: 1rpx solid var(--line);
+  font-size: 22rpx; color: var(--ink-2); line-height: 1.6;
+}
+
+/* ---- 画像 ---- */
+.persona-title { font-size: 36rpx; font-weight: 700; color: var(--ink); letter-spacing: 1rpx; }
+.persona-tags { display: flex; flex-wrap: wrap; margin: 18rpx -6rpx 0; }
+.persona-tag {
+  margin: 6rpx; padding: 6rpx 18rpx;
+  border-radius: var(--r-full);
+  background: var(--accent-soft); color: var(--accent-deep);
+  font-size: 22rpx;
+}
+.persona-line { margin-top: 18rpx; font-size: 24rpx; color: var(--ink-2); line-height: 1.7; }
+
+/* ---- 空态 ---- */
+.empty { display: flex; flex-direction: column; align-items: center; padding: 72rpx 32rpx }
+.empty-logo { width: 132rpx; height: 132rpx; opacity: 0.9 }
+.empty-title { margin-top: 24rpx; font-size: 28rpx; font-weight: 600; color: var(--ink); }
+.empty-sub { margin-top: 10rpx; font-size: 24rpx; color: var(--ink-3); text-align: center; }
+.empty-btn {
+  margin-top: 40rpx; padding: 0 56rpx; min-height: 80rpx;
+  display: flex; align-items: center;
+  background: var(--accent); color: var(--on-accent);
+  border-radius: 12rpx; font-size: 28rpx; font-weight: 600;
+}
+
+.foot-note {
+  margin-top: 8rpx; text-align: center;
+  font-size: 22rpx; color: var(--ink-3);
+}

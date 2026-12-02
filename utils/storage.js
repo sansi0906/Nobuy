@@ -525,6 +525,178 @@ function importBackup(text) {
   return { ok: true, count: parsed.count };
 }
 
+// ---- 消费分析（v1.2.5）：全部在本地算，不上传 ----
+// 分类偏好、金额分布、大促临近、画像，四个维度都从这里出。
+
+// 一年里几个固定的消费节点，只用来算「还有几天」和「上次大促记了几件」
+const PROMOS = [
+  { name: '年货节',    month: 1,  day: 10 },
+  { name: '情人节',    month: 2,  day: 14 },
+  { name: '三八节',    month: 3,  day: 8 },
+  { name: '520',       month: 5,  day: 20 },
+  { name: '618',       month: 6,  day: 18 },
+  { name: '99 划算节', month: 9,  day: 9 },
+  { name: '双 11',     month: 11, day: 11 },
+  { name: '双 12',     month: 12, day: 12 }
+];
+
+// 冲动集中在大促前几天到大促当天，统计窗口按这个来
+const PROMO_BEFORE = 2;
+const PROMO_AFTER = 1;
+
+const AMOUNT_BUCKETS = [
+  { label: '100 以下',  min: 0,    max: 100 },
+  { label: '100–499',   min: 100,  max: 500 },
+  { label: '500–999',   min: 500,  max: 1000 },
+  { label: '1000–2999', min: 1000, max: 3000 },
+  { label: '3000 以上', min: 3000, max: Infinity }
+];
+
+// 少于 3 条不画像：样本太少，说什么都像瞎猜
+const PERSONA_MIN = 3;
+
+function startOfToday(now) {
+  const d = new Date(now);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
+function promoTime(p, year) {
+  return new Date(year, p.month - 1, p.day).getTime();
+}
+
+// 今天之后最近的一个大促，以及刚过去的那个
+function getPromoInfo(now) {
+  now = now || Date.now();
+  const today = startOfToday(now);
+  const year = new Date(today).getFullYear();
+  const pool = [];
+  [year - 1, year, year + 1].forEach(y => {
+    PROMOS.forEach(p => pool.push({ name: p.name, at: promoTime(p, y) }));
+  });
+  pool.sort((a, b) => a.at - b.at);
+
+  const next = pool.filter(p => p.at >= today)[0] || pool[pool.length - 1];
+  const passed = pool.filter(p => p.at < today);
+  const last = passed.length ? passed[passed.length - 1] : null;
+  const days = Math.max(0, Math.round((next.at - today) / DAY_MS));
+  return { next: { name: next.name, at: next.at, days }, last };
+}
+
+function promoNote(days) {
+  if (days <= 0) return '就是今天，想买的先记下来，别急着下单。';
+  if (days <= 7) return '大促就在眼前，让冷静期先替你等一等。';
+  if (days <= 30) return '大促不远了，提前想清楚到底要什么。';
+  return '离大促还早，正好把冲动放一放。';
+}
+
+function getInsights(now) {
+  now = now || Date.now();
+  const all = getAll().filter(it => it.state !== 'trashed');
+  const stats = getStats();
+  const monthStats = getMonthStats(now);
+  const total = all.length;
+
+  // 分类偏好：件数优先，件数相同看金额
+  const map = {};
+  let sum = 0, max = 0;
+  all.forEach(it => {
+    const name = it.category || FALLBACK_CATEGORY;
+    const amount = validPrice(it.price) * qtyOf(it);
+    const o = map[name] || (map[name] = { name, count: 0, amount: 0 });
+    o.count++;
+    o.amount += amount;
+    sum += amount;
+    if (amount > max) max = amount;
+  });
+  const categories = Object.keys(map).map(k => map[k]).sort((a, b) =>
+    (b.count - a.count) || (b.amount - a.amount)
+  );
+  categories.forEach(c => {
+    c.share = total ? Math.round((c.count / total) * 100) : 0;
+    c.amountText = formatMoney(c.amount);
+  });
+  const topCat = categories[0] || null;
+
+  // 金额分布
+  const buckets = AMOUNT_BUCKETS.map(b => ({ label: b.label, count: 0, share: 0 }));
+  all.forEach(it => {
+    const amount = validPrice(it.price) * qtyOf(it);
+    const idx = AMOUNT_BUCKETS.findIndex(b => amount >= b.min && amount < b.max);
+    if (idx >= 0) buckets[idx].count++;
+  });
+  buckets.forEach(b => { b.share = total ? Math.round((b.count / total) * 100) : 0; });
+
+  // 时间惯性：周末 / 深夜
+  let weekend = 0, night = 0;
+  all.forEach(it => {
+    if (!it.createTime) return;
+    const d = new Date(it.createTime);
+    const wd = d.getDay();
+    if (wd === 0 || wd === 6) weekend++;
+    const h = d.getHours();
+    if (h >= 22 || h < 3) night++;
+  });
+
+  // 大促：下一个还有几天 + 上一个窗口里记了几件
+  const promo = getPromoInfo(now);
+  let lastCount = 0, lastAmount = 0;
+  if (promo.last) {
+    const from = promo.last.at - PROMO_BEFORE * DAY_MS;
+    const to = promo.last.at + PROMO_AFTER * DAY_MS;
+    all.forEach(it => {
+      const ts = it.createTime || 0;
+      if (ts < from || ts > to) return;
+      lastCount++;
+      lastAmount += validPrice(it.price) * qtyOf(it);
+    });
+  }
+
+  // 画像：时间惯性 × 分类集中度 × 金额档
+  const enough = total >= PERSONA_MIN;
+  const avg = total ? sum / total : 0;
+  const weekendRatio = total ? weekend / total : 0;
+  const nightRatio = total ? night / total : 0;
+  const catTag = topCat && topCat.share >= 30 ? (topCat.name + '偏好') : '兴趣分散';
+  const moneyTag = avg < 100 ? '小额为主' : (avg < 500 ? '中额为主' : '大额为主');
+  const timeTag = weekendRatio >= 0.5 ? '周末型' : (nightRatio >= 0.4 ? '深夜型' : '日常型');
+  const monthStart = new Date(new Date(now).getFullYear(), new Date(now).getMonth(), 1).getTime();
+  const monthRecorded = all.filter(it => (it.createTime || 0) >= monthStart).length;
+  const persona = {
+    enough,
+    need: Math.max(0, PERSONA_MIN - total),
+    title: timeTag + ' · ' + catTag,
+    tags: [timeTag, catTag, moneyTag],
+    line: enough
+      ? '记下的 ' + total + ' 件里，' + (topCat ? topCat.name + ' 占了 ' + topCat.share + '%' : '分布比较均匀') +
+        '，平均每件 ¥' + formatMoney(avg) + '；最贵的一件 ¥' + formatMoney(max) + '。' +
+        (weekendRatio >= 0.5 ? '周末是你最容易起念的时候。'
+          : (nightRatio >= 0.4 ? '夜里是你最容易起念的时候。' : ''))
+      : ''
+  };
+
+  return {
+    total,
+    skipped: stats.skipped,
+    saved: stats.saved,
+    savedText: formatMoney(stats.saved),
+    avgText: formatMoney(avg),
+    maxText: formatMoney(max),
+    categories: categories.slice(0, 5),
+    totalCategories: categories.length,
+    buckets,
+    promo: {
+      name: promo.next.name,
+      days: promo.next.days,
+      note: promoNote(promo.next.days),
+      last: promo.last
+        ? { name: promo.last.name, count: lastCount, amountText: formatMoney(lastAmount) }
+        : null
+    },
+    persona,
+    month: { recorded: monthRecorded, skipped: monthStats.skipped, saved: monthStats.saved }
+  };
+}
+
 module.exports = {
   getAll, getById, add, update, trash, destroy, clearAll,
   getByState, getTrashed, getStats, clearTrashed,
@@ -536,6 +708,7 @@ module.exports = {
   getCategories, saveCategories, addCategory, renameCategory, deleteCategory, countByCategory,
   DEFAULT_CATEGORIES, FALLBACK_CATEGORY, MAX_CATEGORY_NAME, MAX_CATEGORIES,
   getStreak, getMonthStats, getAchievements, getAchievementGroups, ACHIEVEMENT_GROUPS,
+  getInsights, getPromoInfo, PROMOS, AMOUNT_BUCKETS,
   MAX_PRICE, MAX_QTY, qtyOf, sanitizeQty,
   cleanPriceInput, sanitizePrice, validPrice, formatMoney
 };

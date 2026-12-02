@@ -38,13 +38,15 @@
 .result-link { font-size: 24rpx; color: var(--accent-deep); font-weight: 600; margin-right: 4rpx; }
 
 /* 待决定：橙软底一条 */
-.pending {
-  display: flex; align-items: center;
+/* 到点清单：软橙底 + 浅橙边，直接列出前 3 件 */
+.due {
   background: var(--accent-soft);
-  border-radius: var(--r-2); padding: 20rpx 24rpx;
+  border: 1rpx solid var(--a-100);
+  border-radius: var(--r-2); padding: 20rpx 24rpx 16rpx;
   margin-bottom: 28rpx
 }
-.pending-dot {
+.due-head { display: flex; align-items: center; }
+.due-dot {
   width: 12rpx; height: 12rpx; border-radius: 50%;
   background: var(--accent);
   margin-right: 16rpx;
@@ -54,9 +56,26 @@
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.5; transform: scale(1.25); }
 }
-.pending-text { flex: 1; min-width: 0; font-size: 24rpx; color: var(--accent-deep); font-weight: 500; }
-.pending-arrow { font-size: 26rpx; color: var(--accent-deep); opacity: 0.7; margin-left: 8rpx }
-.pending:active { background: var(--a-100); }
+.due-title { flex: 1; min-width: 0; font-size: 26rpx; color: var(--accent-deep); font-weight: 700; }
+.due-arrow { font-size: 26rpx; color: var(--accent-deep); opacity: 0.7; margin-left: 8rpx }
+.due-item { display: flex; align-items: baseline; margin-top: 16rpx; }
+.due-item:active { opacity: 0.6; }
+.due-name {
+  flex: 1; min-width: 0; font-size: 26rpx; color: var(--ink);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.due-price {
+  margin-left: 12rpx; flex-shrink: 0;
+  font-size: 24rpx; color: var(--ink-2);
+  font-family: "Songti SC", "Noto Serif CJK SC", "Times New Roman", serif;
+  font-variant-numeric: tabular-nums;
+}
+.due-meta { margin-left: 16rpx; flex-shrink: 0; font-size: 22rpx; color: var(--accent-deep); }
+.due-more {
+  margin-top: 16rpx; padding-top: 14rpx;
+  border-top: 1rpx solid var(--a-100);
+  font-size: 22rpx; color: var(--accent-deep); text-align: right;
+}
 
 /* 三段切换：文字 + 橙下划线，不用胶囊底槽 */
 .seg {

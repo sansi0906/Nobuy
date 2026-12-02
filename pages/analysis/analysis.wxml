@@ -1,0 +1,102 @@
+<!--pages/analysis/analysis.wxml-->
+<view class="page {{themeClass}}">
+
+  <!-- 一条都没有：先让人去记 -->
+  <view class="card empty" wx:if="{{total === 0}}">
+    <image class="empty-logo" src="/images/logo.png" mode="aspectFit"></image>
+    <view class="empty-title">还没有可以分析的东西</view>
+    <view class="empty-sub">先记一条想买的，这里才慢慢有话可说</view>
+    <view class="empty-btn" bindtap="goRecord">去记一条</view>
+  </view>
+
+  <block wx:else>
+    <!-- 汇总：忍住 / 省下 / 记下，冷静记录从「我的」挪到这里 -->
+    <view class="card sum-card">
+      <view class="sum-cell">
+        <view class="sum-num">{{skipped}}</view>
+        <view class="sum-key">忍住 · 件</view>
+      </view>
+      <view class="sum-gap"></view>
+      <view class="sum-cell">
+        <view class="sum-num sum-money">¥{{savedText}}</view>
+        <view class="sum-key">累计省下</view>
+      </view>
+      <view class="sum-gap"></view>
+      <view class="sum-cell">
+        <view class="sum-num">{{total}}</view>
+        <view class="sum-key">记下 · 件</view>
+      </view>
+    </view>
+
+    <!-- 分类偏好 -->
+    <view class="card">
+      <view class="sec-head">
+        <view class="sec-title">分类偏好</view>
+        <view class="sec-sub">你最容易在哪儿心动</view>
+      </view>
+      <view class="bar-row" wx:for="{{categories}}" wx:key="name">
+        <view class="bar-name">{{item.name}}</view>
+        <view class="bar-track">
+          <view class="bar-fill" style="width:{{item.share}}%"></view>
+        </view>
+        <view class="bar-val">{{item.count}}</view>
+      </view>
+      <view class="sec-note" wx:if="{{categories.length > 0}}">
+        {{categories[0].name}}最多，占你记下的 {{categories[0].share}}%。
+      </view>
+    </view>
+
+    <!-- 金额分布 -->
+    <view class="card">
+      <view class="sec-head">
+        <view class="sec-title">金额分布</view>
+        <view class="sec-sub">平均 ¥{{avgText}} · 最贵一件 ¥{{maxText}}</view>
+      </view>
+      <view class="bar-row" wx:for="{{buckets}}" wx:key="label">
+        <view class="bar-name bar-name-money">{{item.label}}</view>
+        <view class="bar-track">
+          <view class="bar-fill" style="width:{{item.share}}%"></view>
+        </view>
+        <view class="bar-val">{{item.count}}</view>
+      </view>
+    </view>
+
+    <!-- 大促临近 -->
+    <view class="card promo-card">
+      <view class="sec-head">
+        <view class="sec-title">大促临近</view>
+        <view class="sec-sub">促销最容易把冲动放大</view>
+      </view>
+      <view class="promo-next">
+        <view class="promo-num">{{promo.days}}<text class="promo-unit">天</text></view>
+        <view class="promo-body">
+          <view class="promo-name">距离「{{promo.name}}」</view>
+          <view class="promo-note">{{promo.note}}</view>
+        </view>
+      </view>
+      <view class="promo-last" wx:if="{{promo.last}}">
+        <text wx:if="{{promo.last.count > 0}}">上次「{{promo.last.name}}」前后，你记下 {{promo.last.count}} 件，合计 ¥{{promo.last.amountText}}。</text>
+        <text wx:else>上次「{{promo.last.name}}」前后，你什么都没记。</text>
+      </view>
+    </view>
+
+    <!-- 画像 -->
+    <view class="card">
+      <view class="sec-head">
+        <view class="sec-title">你的画像</view>
+        <view class="sec-sub">只用你自己的记录算</view>
+      </view>
+
+      <block wx:if="{{persona.enough}}">
+        <view class="persona-title">{{persona.title}}</view>
+        <view class="persona-tags">
+          <view class="persona-tag" wx:for="{{persona.tags}}" wx:key="*this">{{item}}</view>
+        </view>
+        <view class="persona-line">{{persona.line}}</view>
+      </block>
+      <view class="persona-line" wx:else>再记 {{persona.need}} 条，就能算出一张画像。</view>
+    </view>
+
+    <view class="foot-note">所有分析都在你手机本地完成，数据不上传。</view>
+  </block>
+</view>

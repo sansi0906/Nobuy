@@ -30,6 +30,7 @@ Page(theme.mixin({
     showTopBtn: false, // 已翻过一页且不在顶部时才出现「回到顶部」
     counts: { cooling: 0, skipped: 0, bought: 0 },
     pendingCount: 0,
+    dueItems: [],
     profile: { nickname: '' },
     emptyTitle: '',
     monthSkipped: 0,
@@ -45,6 +46,14 @@ Page(theme.mixin({
   onShow() {
     this._scrollTop = 0;
     this.checkOnboard();     // 先定引导层状态，避免和过期提示叠在一起
+    // 开屏强提示：有过期件时先把人放回「冷静中」栏，到点清单就在第一屏
+    if (!this._dueJumpDone) {
+      this._dueJumpDone = true;
+      const now = Date.now();
+      const hasDue = store.getAll().some(it =>
+        (it.state || 'cooling') === 'cooling' && now > it.endTime);
+      if (hasDue && this.data.tab !== 'cooling') this.setData({ tab: 'cooling' });
+    }
     this.refresh();
     this.setData({ profile: store.getProfile() });
     if (this.data.timer) clearInterval(this.data.timer);
@@ -279,8 +288,19 @@ Page(theme.mixin({
       .filter(it => (it.state || 'cooling') === 'cooling' && now > it.endTime)
       .sort((a, b) => a.endTime - b.endTime);
     const firstPendingId = expiredItems.length ? expiredItems[0].id : '';
+    // 到点清单：首页直接列前 3 件，「冷静期已过 N 天」压成「已过 N 天」好放进一行
+    const dueItems = expiredItems.slice(0, 3).map(it => {
+      const days = Math.floor((now - it.endTime) / 86400000);
+      return {
+        id: it.id,
+        name: it.name,
+        hasPrice: store.validPrice(it.price) > 0,
+        priceText: store.formatMoney(it.price),
+        overdueText: days >= 1 ? '已过 ' + days + ' 天' : '今天到点'
+      };
+    });
     const payload = {
-      counts, pendingCount, firstPendingId,
+      counts, pendingCount, firstPendingId, dueItems,
       emptyTitle: emptyTitles[this.data.tab],
       monthSkipped: month.skipped,
       monthSavedText: store.formatMoney(month.saved),
@@ -344,6 +364,12 @@ Page(theme.mixin({
       return;
     }
     wx.navigateTo({ url: '/pages/detail/detail?id=' + id });
+  },
+
+  // 到点清单里点某一项：直接进那一件的详情去做决定
+  openDue(e) {
+    const id = e.currentTarget.dataset.id;
+    if (id) wx.navigateTo({ url: '/pages/detail/detail?id=' + id });
   },
 
   // ---- 首次引导 ----

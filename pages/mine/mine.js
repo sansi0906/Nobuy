@@ -7,8 +7,6 @@ Page(theme.mixin({
   data: {
     versionLine: 'v' + VERSION,
     profile: { avatar: '', nickname: '', gender: '', defaultDuration: 1 },
-    stats: { skipped: 0, bought: 0, saved: 0, total: 0 },
-    savedText: '0',
     achievements: [],
     unlockedCount: 0,
     totalAchievements: 0,
@@ -18,11 +16,8 @@ Page(theme.mixin({
 
   onShow() {
     const achievements = store.getAchievements();
-    const stats = store.getStats();
     this.setData({
       profile: store.getProfile(),
-      stats,
-      savedText: store.formatMoney(stats.saved),
       achievements,
       unlockedCount: achievements.filter(a => a.unlocked).length,
       totalAchievements: achievements.length
