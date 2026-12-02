@@ -219,6 +219,7 @@ async function main() {
   ]);
   await mp.callWxMethod('setStorageSync', 'onboardDone', 1);
   await mp.callWxMethod('setStorageSync', 'userProfile', {});
+  await mp.callWxMethod('setStorageSync', 'deckLater', ''); // 上一轮「稍后决定」会跨轮残留
   // 种子数据写完后必须整页重载：mp.launch 时首页已经用「上一次跑完留下的数据」
   // 渲染过一次，此时 currentPage 仍是 index，openPage 不会再导航 → 断言读到旧缓存
   // （曾表现为「有 2 件冷静期过了」，而种子只有 1 件过期）
@@ -247,15 +248,39 @@ async function main() {
       /1 件到点了/.test(await textOf(await page.$('.due-title'))),
       '卡片=' + (await page.$$('.deck')).length + ' 提示条=' + (await page.$$('.due')).length);
 
+    // 记录应该落在当天
+    const rec = await mp.callWxMethod('getStorageSync', 'deckLater');
+    const today = (() => { const d = new Date(); const p = n => (n < 10 ? '0' + n : '' + n); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); })();
+    record('首页-稍后决定写入当天记录', !!rec && rec.date === today && (rec.ids || []).length === 1,
+      JSON.stringify(rec));
+
+    // 切走再切回：今天不再弹卡片，但提示条还在
+    await mp.switchTab('/pages/trash/trash');
+    await sleep(700);
+    await mp.switchTab('/pages/index/index');
+    await sleep(900);
+    record('首页-稍后决定当天不再弹', (await page.$$('.deck')).length === 0 &&
+      (await page.$$('.due')).length === 1,
+      '卡片=' + (await page.$$('.deck')).length + ' 提示条=' + (await page.$$('.due')).length);
+
     // 点提示条把卡片重新叫出来
     await (await page.$('.due')).tap();
-    await sleep(600);
+    await sleep(700);
     record('首页-提示条可召回卡片', (await page.$$('.deck')).length === 1,
+      '卡片=' + (await page.$$('.deck')).length);
+
+    // 记录改成昨天：跨零点应自动失效，卡片重新出现
+    await mp.callWxMethod('setStorageSync', 'deckLater', { date: '2000-01-01', ids: rec.ids });
+    await mp.switchTab('/pages/trash/trash');
+    await sleep(700);
+    await mp.switchTab('/pages/index/index');
+    await sleep(900);
+    record('首页-跨零点旧记录失效', (await page.$$('.deck')).length === 1,
       '卡片=' + (await page.$$('.deck')).length);
 
     // 收起卡片，后面的用例不被浮层挡住
     await (await page.$('.deck-later')).tap();
-    await sleep(600);
+    await sleep(700);
 
     const items = await page.$$('.item');
     record('首页-冷静中列表条数', items.length === 2, '条数=' + items.length);

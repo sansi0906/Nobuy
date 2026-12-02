@@ -13,6 +13,30 @@ function dateText(ts) {
 }
 
 const ONBOARD_KEY = 'onboardDone';
+// 「稍后决定」过的到期件：只按自然日记一天，过零点自然失效
+const DECK_LATER_KEY = 'deckLater';
+
+function readDeckLater() {
+  const today = dateText(Date.now());
+  try {
+    const raw = wx.getStorageSync(DECK_LATER_KEY);
+    if (raw && raw.date === today && Array.isArray(raw.ids)) {
+      const map = {};
+      raw.ids.forEach((id) => { map[id] = 1; });
+      return map;
+    }
+  } catch (e) { /* 存储异常就当没记过 */ }
+  return {};
+}
+
+function writeDeckLater(map) {
+  try {
+    wx.setStorageSync(DECK_LATER_KEY, {
+      date: dateText(Date.now()),
+      ids: Object.keys(map || {})
+    });
+  } catch (e) { /* 写不进去也不该影响操作 */ }
+}
 
 Page(theme.mixin({
   data: {
@@ -46,6 +70,7 @@ Page(theme.mixin({
 
   onShow() {
     this._scrollTop = 0;
+    this._deckDismissed = null;   // 每次回到前台重新按「今天」读一次，跨零点自动作废
     this.checkOnboard();     // 先定引导层状态，避免和过期提示叠在一起
     // 开屏强提示：有过期件时先把人放回「冷静中」栏，到点清单就在第一屏
     if (!this._dueJumpDone) {
@@ -297,8 +322,8 @@ Page(theme.mixin({
     const maxOverdue = expiredItems.length
       ? Math.floor((now - expiredItems[0].endTime) / 86400000) : 0;
     const overdueHint = maxOverdue >= 1 ? '最久已过 ' + maxOverdue + ' 天' : '';
-    // 到期浮动卡：一件一张（「稍后决定」过的本次先不出现）
-    const dismissed = this._deckDismissed || {};
+    // 到期浮动卡：一件一张（今天「稍后决定」过的不再出现，过零点自动失效）
+    const dismissed = this._deckDismissed || readDeckLater();
     const deck = expiredItems
       .filter(it => !dismissed[it.id])
       .map(it => {
@@ -402,11 +427,12 @@ Page(theme.mixin({
     this.dropDeckCard(it.id);
   },
 
-  // 稍后决定：本次不再出现这张，数据不动
+  // 稍后决定：今天先不出现这张，数据不动
   deckLater() {
     const it = this.data.deckCurrent;
     if (!it) return;
-    this._deckDismissed = Object.assign({}, this._deckDismissed, { [it.id]: 1 });
+    this._deckDismissed = Object.assign({}, this._deckDismissed || readDeckLater(), { [it.id]: 1 });
+    writeDeckLater(this._deckDismissed);
     this.dropDeckCard(it.id, true);
   },
 
@@ -426,9 +452,10 @@ Page(theme.mixin({
     if (!silent) this.refresh();
   },
 
-  // 顶部到点条点击：重新把浮动卡叫出来
+  // 顶部到点条点击：重新把浮动卡叫出来（等于手动撤销「稍后决定」）
   deckReopen() {
     this._deckDismissed = {};
+    writeDeckLater({});
     this.setData({ deckAt: 0 });
     this.refresh();
   },
