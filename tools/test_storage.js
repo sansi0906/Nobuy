@@ -280,6 +280,28 @@ eq('分析-上次大促窗口金额', ins2.promo.last.amountText, '200');
 eq('分析-大促当天算 0 天', store.getPromoInfo(new Date(2026, 11, 12, 9).getTime()).next.days, 0);
 eq('分析-大促当天仍算双 12', store.getPromoInfo(new Date(2026, 11, 12, 9).getTime()).next.name, '双 12');
 
+// 没填价格的记录：计入件数，但不进金额平均 / 分桶
+reset();
+store.add({ id: 'n1', name: '有价', price: 300, category: '数码', state: 'cooling', createTime: WED, endTime: WED + 3 * DAY });
+store.add({ id: 'n2', name: '无价', price: 0, category: '数码', state: 'cooling', createTime: WED, endTime: WED + 3 * DAY });
+const noPriceIns = store.getInsights(WED);
+eq('分析-无价记录仍计件数', noPriceIns.total, 2);
+eq('分析-平均每笔只算有价', noPriceIns.avgText, '300');
+eq('分析-无价不进 0-100 桶', noPriceIns.buckets[0].count, 0);
+eq('分析-分桶占比按有价笔数', noPriceIns.buckets[1].share, 100);
+eq('分析-有价笔数', noPriceIns.priced, 1);
+eq('分析-有价时平均只按有价算', noPriceIns.persona.tags[2], '中额为主');
+
+// 全部没填价格：金额区与画像都不该报 ¥0
+reset();
+store.add({ id: 'z1', name: 'z1', price: 0, category: '数码', state: 'cooling', createTime: WED, endTime: WED + 3 * DAY });
+store.add({ id: 'z2', name: 'z2', price: 0, category: '数码', state: 'cooling', createTime: WED, endTime: WED + 3 * DAY });
+store.add({ id: 'z3', name: 'z3', price: 0, category: '服饰', state: 'cooling', createTime: WED, endTime: WED + 3 * DAY });
+const allFree = store.getInsights(WED);
+eq('分析-全无价 priced=0', allFree.priced, 0);
+eq('分析-全无价金额档', allFree.persona.tags[2], '未填价格');
+ok('分析-全无价画像不提金额', allFree.persona.line.indexOf('¥') < 0);
+
 // 少于 3 条不画像
 reset();
 store.add({ id: 's1', name: 'solo', price: 60, category: '数码', state: 'cooling', createTime: WED, endTime: WED + 3 * DAY });

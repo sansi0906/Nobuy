@@ -598,6 +598,9 @@ function getInsights(now) {
 
   // 分类偏好：件数优先，件数相同看金额
   const map = {};
+  // 没填价格的记录也计入「记下件数」，但金额类统计（平均/分桶）只算有价的那几笔，
+  // 否则一条 ¥0 会把「平均每笔」拉低、还会被算进「100 以下」桶
+  let pricedCount = 0;
   let sum = 0, max = 0;
   all.forEach(it => {
     const name = it.category || FALLBACK_CATEGORY;
@@ -606,6 +609,7 @@ function getInsights(now) {
     o.count++;
     o.amount += amount;
     sum += amount;
+    if (amount > 0) pricedCount++;
     if (amount > max) max = amount;
   });
   const categories = Object.keys(map).map(k => map[k]).sort((a, b) =>
@@ -617,14 +621,15 @@ function getInsights(now) {
   });
   const topCat = categories[0] || null;
 
-  // 金额分布
+  // 金额分布：只统计有价格的记录，占比也按有价笔数算，五档加起来正好 100%
   const buckets = AMOUNT_BUCKETS.map(b => ({ label: b.label, count: 0, share: 0 }));
   all.forEach(it => {
     const amount = validPrice(it.price) * qtyOf(it);
+    if (amount <= 0) return;
     const idx = AMOUNT_BUCKETS.findIndex(b => amount >= b.min && amount < b.max);
     if (idx >= 0) buckets[idx].count++;
   });
-  buckets.forEach(b => { b.share = total ? Math.round((b.count / total) * 100) : 0; });
+  buckets.forEach(b => { b.share = pricedCount ? Math.round((b.count / pricedCount) * 100) : 0; });
 
   // 时间惯性：周末 / 深夜
   let weekend = 0, night = 0;
@@ -653,11 +658,12 @@ function getInsights(now) {
 
   // 画像：时间惯性 × 分类集中度 × 金额档
   const enough = total >= PERSONA_MIN;
-  const avg = total ? sum / total : 0;
+  const avg = pricedCount ? sum / pricedCount : 0;
   const weekendRatio = total ? weekend / total : 0;
   const nightRatio = total ? night / total : 0;
   const catTag = topCat && topCat.share >= 30 ? (topCat.name + '偏好') : '兴趣分散';
-  const moneyTag = avg < 100 ? '小额为主' : (avg < 500 ? '中额为主' : '大额为主');
+  const moneyTag = !pricedCount ? '未填价格'
+    : (avg < 100 ? '小额为主' : (avg < 500 ? '中额为主' : '大额为主'));
   const timeTag = weekendRatio >= 0.5 ? '周末型' : (nightRatio >= 0.4 ? '深夜型' : '日常型');
   const monthStart = new Date(new Date(now).getFullYear(), new Date(now).getMonth(), 1).getTime();
   const monthRecorded = all.filter(it => (it.createTime || 0) >= monthStart).length;
@@ -667,8 +673,8 @@ function getInsights(now) {
     title: timeTag + ' · ' + catTag,
     tags: [timeTag, catTag, moneyTag],
     line: enough
-      ? '记下的 ' + total + ' 件里，' + (topCat ? topCat.name + ' 占了 ' + topCat.share + '%' : '分布比较均匀') +
-        '，平均每笔 ¥' + formatMoney(avg) + '；单笔最高 ¥' + formatMoney(max) + '。' +
+      ? '记下的 ' + total + ' 件里，' + (topCat ? topCat.name + ' 占了 ' + topCat.share + '%' : '分布比较均匀') + '。' +
+        (pricedCount ? '平均每笔 ¥' + formatMoney(avg) + '；单笔最高 ¥' + formatMoney(max) + '。' : '') +
         (weekendRatio >= 0.5 ? '周末是你最容易起念的时候。'
           : (nightRatio >= 0.4 ? '夜里是你最容易起念的时候。' : ''))
       : ''
@@ -683,6 +689,7 @@ function getInsights(now) {
     maxText: formatMoney(max),
     categories: categories.slice(0, 5),
     totalCategories: categories.length,
+    priced: pricedCount,
     buckets,
     promo: {
       name: promo.next.name,

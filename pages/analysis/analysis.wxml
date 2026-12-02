@@ -53,15 +53,19 @@
     <view class="card">
       <view class="sec-head">
         <view class="sec-title">金额分布</view>
-        <view class="sec-sub">平均 ¥{{avgText}} · 单笔最高 ¥{{maxText}}</view>
+        <view class="sec-sub" wx:if="{{priced > 0}}">平均 ¥{{avgText}} · 单笔最高 ¥{{maxText}}</view>
+        <view class="sec-sub" wx:else>还没填过价格</view>
       </view>
-      <view class="bar-row" wx:for="{{buckets}}" wx:key="label">
-        <view class="bar-name bar-name-money">{{item.label}}</view>
-        <view class="bar-track">
-          <view class="bar-fill" style="width:{{item.share}}%"></view>
+      <block wx:if="{{priced > 0}}">
+        <view class="bar-row" wx:for="{{buckets}}" wx:key="label">
+          <view class="bar-name bar-name-money">{{item.label}}</view>
+          <view class="bar-track">
+            <view class="bar-fill" style="width:{{item.share}}%"></view>
+          </view>
+          <view class="bar-val">{{item.count}}</view>
         </view>
-        <view class="bar-val">{{item.count}}</view>
-      </view>
+      </block>
+      <view class="sec-note" wx:else>记的时候顺手填个价格，这里就能看出你常花在哪个档位。</view>
     </view>
 
     <!-- 大促临近 -->
