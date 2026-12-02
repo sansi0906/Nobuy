@@ -81,21 +81,26 @@ Page(theme.mixin({
   syncTopBtn() {
     // 条件：加载超过 5 条，且清单本身已经向上滑过屏幕顶端（首屏那一段看不见了）
     const top = this._listTop;
-    const limit = typeof top === 'number' ? top - 8 : 200;
+    // 兜底：量距失败或时机不对时不要算出负数，否则回到顶部会常亮
+    const limit = Math.max(typeof top === 'number' ? top - 8 : 200, 80);
     const show = this.data.displayList.length > 5 && (this._scrollTop || 0) > limit;
     if (show !== this.data.showTopBtn) this.setData({ showTopBtn: show });
   },
 
   // 量一次清单相对页面顶端的位置，首屏高度各机型不同，不能写死
   measureListTop() {
-    wx.createSelectorQuery()
-      .select('.list-wrap')
-      .boundingClientRect((rect) => {
-        if (!rect) return;
-        this._listTop = rect.top + (this._scrollTop || 0);
-        this.syncTopBtn();
-      })
-      .exec();
+    const q = wx.createSelectorQuery();
+    q.select('.list-wrap').boundingClientRect();
+    q.selectViewport().scrollOffset();      // 和滚动位置同一次查询，避免拿到错位的基准
+    q.exec((res) => {
+      const rect = res && res[0];
+      const vp = res && res[1];
+      if (!rect) return;
+      const scroll = (vp && vp.scrollTop) || 0;
+      this._scrollTop = scroll;
+      this._listTop = rect.top + scroll;
+      this.syncTopBtn();
+    });
   },
   onUnload() { if (this.data.timer) clearInterval(this.data.timer); },
   onPullDownRefresh() {
