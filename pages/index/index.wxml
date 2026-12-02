@@ -41,7 +41,7 @@
 
 
   <!-- 清单 -->
-  <view class="list-wrap" wx:if="{{list.length > 0}}">
+  <view class="list-wrap {{deckVisible ? 'list-under-deck' : ''}}" wx:if="{{list.length > 0}}">
     <block wx:for="{{displayList}}" wx:key="id">
     <view class="card item item-{{item.phase}}" data-id="{{item.id}}" bindtap="toggleActions">
       <!-- 第一行：分类·名称 / 价格×数量 -->
@@ -148,7 +148,7 @@
 
 <!-- 右下角两颗按钮：写在 .page 之外，fixed 才是相对屏幕，滚动不会带走 -->
 <view class="side-btns">
-  <view class="side-btn" wx:if="{{displayList.length > 5}}"
+  <view class="side-btn" wx:if="{{displayList.length > 5 && !deckVisible}}"
         bindtap="scrollTop" aria-role="button" aria-label="回到顶部">
     <image class="side-icon" src="/images/icon_top_gold.png" mode="aspectFit" />
   </view>
