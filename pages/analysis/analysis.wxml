@@ -1,6 +1,9 @@
 <!--pages/analysis/analysis.wxml-->
 <view class="page {{themeClass}}">
 
+  <!-- 名字偏意象，先给一句话说明这里是干什么的 -->
+  <view class="page-lead" wx:if="{{total > 0}}">你什么时候最容易心动，都在这里。</view>
+
   <!-- 一条都没有：先让人去记 -->
   <view class="card empty" wx:if="{{total === 0}}">
     <image class="empty-logo" src="/images/logo.png" mode="aspectFit"></image>

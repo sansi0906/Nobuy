@@ -273,27 +273,30 @@ async function main() {
     record('首页-渲染', false, e.message);
   }
 
-  // ---------------- 分析 ----------------
+  // ---------------- 心动节奏 ----------------
   try {
     const an = await openPage(mp, '/pages/analysis/analysis', '.sum-card');
+    const lead = await textOfFirst(an, '.page-lead');
+    record('心动节奏-顶部说明', /最容易心动/.test(lead), lead);
+
     const savedMoney = await textOf(await an.$('.sum-money'));
-    record('分析-汇总累计省下', /¥100/.test(savedMoney), savedMoney);
+    record('心动节奏-汇总累计省下', /¥100/.test(savedMoney), savedMoney);
 
     const bars = await an.$$('.bar-row');
-    record('分析-分类与金额条形图', bars.length >= 4, '条形=' + bars.length);
+    record('心动节奏-分类与金额条形图', bars.length >= 4, '条形=' + bars.length);
 
     const promoNum = await textOf(await an.$('.promo-num'));
     const promoName = await textOf(await an.$('.promo-name'));
-    record('分析-下个大促倒计时', /\d+天/.test(promoNum) && /距离/.test(promoName), promoNum + ' ' + promoName);
+    record('心动节奏-下个大促倒计时', /\d+天/.test(promoNum) && /距离/.test(promoName), promoNum + ' ' + promoName);
 
     const personaTitle = await textOf(await an.$('.persona-title'));
     const tags = await an.$$('.persona-tag');
-    record('分析-画像与标签', !!personaTitle && tags.length === 3, personaTitle + ' / 标签=' + tags.length);
+    record('心动节奏-画像与标签', !!personaTitle && tags.length === 3, personaTitle + ' / 标签=' + tags.length);
 
     const footNote = await textOf(await an.$('.foot-note'));
-    record('分析-本地计算说明', /不上传/.test(footNote), footNote);
+    record('心动节奏-本地计算说明', /不上传/.test(footNote), footNote);
   } catch (e) {
-    record('分析-渲染', false, e.message);
+    record('心动节奏-渲染', false, e.message);
   }
 
   // ---------------- 我的 ----------------

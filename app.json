@@ -26,10 +26,10 @@
     "list": [
       { "pagePath": "pages/index/index",  "text": "首页",
         "iconPath": "images/tab_home.png",  "selectedIconPath": "images/tab_home_on.png" },
+      { "pagePath": "pages/analysis/analysis", "text": "心动节奏",
+        "iconPath": "images/tab_analysis.png", "selectedIconPath": "images/tab_analysis_on.png" },
       { "pagePath": "pages/trash/trash",   "text": "回收站",
         "iconPath": "images/tab_trash.png", "selectedIconPath": "images/tab_trash_on.png" },
-      { "pagePath": "pages/analysis/analysis", "text": "分析",
-        "iconPath": "images/tab_analysis.png", "selectedIconPath": "images/tab_analysis_on.png" },
       { "pagePath": "pages/mine/mine",     "text": "我的",
         "iconPath": "images/tab_mine.png",  "selectedIconPath": "images/tab_mine_on.png" }
     ]

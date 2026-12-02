@@ -2,6 +2,12 @@
 
 .card { margin-bottom: 24rpx; }
 
+/* 名字偏意象，顶部给一句说明 */
+.page-lead {
+  margin: -8rpx 8rpx 24rpx;
+  font-size: 24rpx; color: var(--ink-3);
+}
+
 /* ---- 汇总卡 ---- */
 .sum-card {
   display: flex; align-items: center;
