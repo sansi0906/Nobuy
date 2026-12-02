@@ -30,7 +30,7 @@ Page(theme.mixin({
     showTopBtn: false, // 已翻过一页且不在顶部时才出现「回到顶部」
     counts: { cooling: 0, skipped: 0, bought: 0 },
     pendingCount: 0,
-    dueItems: [],
+    overdueHint: '',
     profile: { nickname: '' },
     emptyTitle: '',
     monthSkipped: 0,
@@ -288,19 +288,12 @@ Page(theme.mixin({
       .filter(it => (it.state || 'cooling') === 'cooling' && now > it.endTime)
       .sort((a, b) => a.endTime - b.endTime);
     const firstPendingId = expiredItems.length ? expiredItems[0].id : '';
-    // 到点清单：首页直接列前 3 件，「冷静期已过 N 天」压成「已过 N 天」好放进一行
-    const dueItems = expiredItems.slice(0, 3).map(it => {
-      const days = Math.floor((now - it.endTime) / 86400000);
-      return {
-        id: it.id,
-        name: it.name,
-        hasPrice: store.validPrice(it.price) > 0,
-        priceText: store.formatMoney(it.price),
-        overdueText: days >= 1 ? '已过 ' + days + ' 天' : '今天到点'
-      };
-    });
+    // 到点提示只报一句「最久多久」，明细交给逐个决定的流程
+    const maxOverdue = expiredItems.length
+      ? Math.floor((now - expiredItems[0].endTime) / 86400000) : 0;
+    const overdueHint = maxOverdue >= 1 ? '最久已过 ' + maxOverdue + ' 天' : '';
     const payload = {
-      counts, pendingCount, firstPendingId, dueItems,
+      counts, pendingCount, firstPendingId, overdueHint,
       emptyTitle: emptyTitles[this.data.tab],
       monthSkipped: month.skipped,
       monthSavedText: store.formatMoney(month.saved),
@@ -364,12 +357,6 @@ Page(theme.mixin({
       return;
     }
     wx.navigateTo({ url: '/pages/detail/detail?id=' + id });
-  },
-
-  // 到点清单里点某一项：直接进那一件的详情去做决定
-  openDue(e) {
-    const id = e.currentTarget.dataset.id;
-    if (id) wx.navigateTo({ url: '/pages/detail/detail?id=' + id });
   },
 
   // ---- 首次引导 ----

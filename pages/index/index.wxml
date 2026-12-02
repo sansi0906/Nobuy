@@ -12,21 +12,12 @@
     </view>
   </view>
 
-  <!-- 到点清单优先：直接把前几件列出来，比一条 banner 更拦得住 -->
-  <view class="due" wx:if="{{pendingCount > 0 && tab === 'cooling'}}">
-    <view class="due-head" bindtap="goPending">
-      <view class="due-dot"></view>
-      <view class="due-title">{{pendingCount}} 件到点了，先做个决定</view>
-      <view class="due-arrow">›</view>
-    </view>
-    <view class="due-item" wx:for="{{dueItems}}" wx:key="id" data-id="{{item.id}}" bindtap="openDue">
-      <view class="due-name">{{item.name}}</view>
-      <view class="due-price" wx:if="{{item.hasPrice}}">¥{{item.priceText}}</view>
-      <view class="due-meta">{{item.overdueText}}</view>
-    </view>
-    <view class="due-more" wx:if="{{pendingCount > dueItems.length}}" bindtap="goPending">
-      还有 {{pendingCount - dueItems.length}} 件，看全部 ›
-    </view>
+  <!-- 到点提示：一行说清「有几件、最久多久」，点进去逐个决定 -->
+  <view class="due" wx:if="{{pendingCount > 0 && tab === 'cooling'}}" bindtap="goPending">
+    <view class="due-dot"></view>
+    <view class="due-title">{{pendingCount}} 件到点了</view>
+    <view class="due-hint" wx:if="{{overdueHint}}">{{overdueHint}}</view>
+    <view class="due-go">去决定 ›</view>
   </view>
   <view class="result-bar" wx:elif="{{showResultBar}}" bindtap="goAchievements">
     <view class="result-text">

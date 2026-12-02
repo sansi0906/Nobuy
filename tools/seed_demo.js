@@ -1,60 +1,49 @@
 /**
- * tools/seed_demo.js —— 往开发者工具里灌几条演示数据，方便肉眼验收首页卡片
- * 用法：先开 9420 端口，再 node tools/seed_demo.js
- * 会先把现有 wishList 备份到 tools/_wishlist_backup.json
+ * tools/seed_demo.js —— 往开发者工具的模拟器里写一批演示数据
+ * 目的：看首页「到点清单（打开即见）」「心动节奏」「我的成就」在真实数据下的样子。
+ * 用法：node tools/seed_demo.js   （前置：开发者工具已打开本项目，服务端口 9420 可用）
+ * 注意：会整体覆盖当前清单（先备份到 tools/_wishlist_backup.json）；跑 e2e 也会被清掉。
  */
 const automator = require('miniprogram-automator');
 const fs = require('fs');
 const path = require('path');
+const { buildDemoList, DEMO_CATEGORIES } = require('./demo_data');
 
-const DAY = 86400000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const list = buildDemoList(Date.now());
 
 (async () => {
   const mp = await automator.connect({ wsEndpoint: 'ws://127.0.0.1:9420' });
+
   const before = (await mp.callWxMethod('getStorageSync', 'wishList')) || [];
   fs.writeFileSync(path.join(__dirname, '_wishlist_backup.json'),
     JSON.stringify(before, null, 2), 'utf8');
-  console.log('已备份原 wishList 条数：' + before.length);
+  console.log('已备份原清单：' + before.length + ' 条');
 
-  const now = Date.now();
-  const demo = [
-    {
-      id: 'demo_1', name: '降噪耳机', price: 899, qty: 1,
-      category: '数码', remark: '看到同事戴，觉得地铁上能用上',
-      state: 'cooling', createTime: now - 3 * DAY, endTime: now - 2 * 3600000
-    },
-    {
-      id: 'demo_2', name: '露营椅', price: 329, qty: 2,
-      category: '家居', remark: '周末想带娃去公园，家里其实有小板凳',
-      state: 'cooling', createTime: now - DAY, endTime: now + 3 * DAY
-    },
-    {
-      id: 'demo_3', name: '手机壳', price: 39, qty: 1,
-      category: '其他', remark: '',
-      state: 'cooling', createTime: now - 6 * 3600000, endTime: now + 10 * DAY
-    },
-    {
-      id: 'demo_4', name: '第七个杯子', price: 68, qty: 1,
-      category: '家居', remark: '柜子里已经有六个了',
-      state: 'skipped', createTime: now - 5 * DAY, endTime: now - 3 * DAY, decidedAt: now - 3 * DAY
-    },
-    {
-      id: 'demo_5', name: '加湿器', price: 259, qty: 1,
-      category: '家居', remark: '',
-      state: 'bought', createTime: now - 4 * DAY, endTime: now - 2 * DAY, decidedAt: now - 2 * DAY
-    }
-  ];
-
-  await mp.callWxMethod('setStorageSync', 'wishList', demo);
-  await mp.callWxMethod('setStorageSync', 'onboardDone', 1);
+  await mp.callWxMethod('setStorageSync', 'wishList', list);
+  await mp.callWxMethod('setStorageSync', 'categories', DEMO_CATEGORIES);
+  await mp.callWxMethod('setStorageSync', 'onboardDone', 1);          // 跳过首次引导层
+  await mp.callWxMethod('removeStorageSync', 'expiredNoticeDate');    // 让到期弹窗今天也能弹
   await mp.callWxMethod('setStorageSync', 'userProfile', {
     avatar: '', nickname: '小满', gender: '', defaultDuration: 1
   });
 
-  await mp.switchTab('/pages/index/index');
-  await sleep(500);
-  try { await mp.reload(); } catch (e) { /* reload 不支持就靠 onShow 刷新 */ }
-  console.log('已写入 5 条演示数据，首页应能看到 3 条冷静中（1 条过期带「去决定」）');
+  await mp.reLaunch('/pages/index/index');
+  await sleep(2000);
+
+  const page = await mp.currentPage();
+  const dueTitle = await page.$('.due-title');
+  const dueItems = await page.$$('.due-item');
+  const dueMore = await page.$('.due-more');
+
+  console.log('已写入 ' + list.length + ' 条演示数据');
+  console.log('到点清单标题：' + (dueTitle ? (await dueTitle.text()).trim() : '未渲染'));
+  console.log('清单条目：' + dueItems.length + ' 条');
+  console.log('更多提示：' + (dueMore ? (await dueMore.text()).trim() : '无'));
+
+  await mp.disconnect();
   process.exit(0);
-})().catch((e) => { console.error('失败：' + e.message); process.exit(1); });
+})().catch((e) => {
+  console.error('失败：' + e.message);
+  process.exit(1);
+});

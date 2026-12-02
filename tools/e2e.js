@@ -198,7 +198,7 @@ async function main() {
   await mp.callWxMethod('setStorageSync', 'wishList', [
     {
       id: 'e2e_expired', name: 'E2E 过期项', price: 148.88, qty: 1, remark: '自动化', category: '数码',
-      state: 'cooling', createTime: now - 3 * DAY, endTime: now - 3 * 3600000
+      state: 'cooling', createTime: now - 5 * DAY, endTime: now - 3 * DAY
     },
     {
       id: 'e2e_counting', name: 'E2E 冷静中', price: 699, qty: 1, remark: '', category: '数码',
@@ -230,13 +230,13 @@ async function main() {
   try {
     const page = await openPage(mp, '/pages/index/index', '.due');
     const dueTitle = await textOf(await page.$('.due-title'));
-    record('首页-到点清单标题', /1 件到点了/.test(dueTitle), dueTitle);
+    record('首页-到点提示标题', /1 件到点了/.test(dueTitle), dueTitle);
 
-    const dueItems = await page.$$('.due-item');
-    const dueFirst = await textOfFirst(page, '.due-name');
-    const dueMeta = await textOfFirst(page, '.due-meta');
-    record('首页-到点清单列出条目', dueItems.length === 1 && dueFirst === 'E2E 过期项' && /已过|今天到点/.test(dueMeta),
-      '条数=' + dueItems.length + ' 首条=' + dueFirst + ' ' + dueMeta);
+    const dueHint = await textOf(await page.$('.due-hint'));
+    record('首页-到点提示最久天数', /最久已过 3 天/.test(dueHint), dueHint);
+
+    const dueGo = await textOf(await page.$('.due-go'));
+    record('首页-到点提示去决定', /去决定/.test(dueGo), dueGo);
 
     const items = await page.$$('.item');
     record('首页-冷静中列表条数', items.length === 2, '条数=' + items.length);
