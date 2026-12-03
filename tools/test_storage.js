@@ -315,5 +315,51 @@ eq('分析-空数据总数', emptyIns.total, 0);
 eq('分析-空数据分类为空', emptyIns.categories.length, 0);
 eq('分析-空数据画像不成立', emptyIns.persona.enough, false);
 
+console.log('\n演示数据（仅开发版写入）');
+reset();
+const demo = require(path.join(__dirname, '..', 'utils', 'demo.js')).getDemoList();
+const states = demo.reduce((m, it) => { m[it.state] = (m[it.state] || 0) + 1; return m; }, {});
+ok('演示-条数够铺满各栏', demo.length >= 12);
+ok('演示-冷静中与到期待决定都有', states.cooling >= 6);
+ok('演示-我没买有数据', states.skipped >= 3);
+ok('演示-我买了有数据', states.bought >= 2);
+ok('演示-回收站有数据', states.trashed >= 1);
+ok('演示-id 不重复', new Set(demo.map(i => i.id)).size === demo.length);
+ok('演示-分类铺开', new Set(demo.map(i => i.category)).size >= 5);
+ok('演示-至少一条没填价格', demo.some(i => !i.price));
+ok('演示-截止晚于创建', demo.every(i => i.endTime > i.createTime));
+ok('演示-价格与数量已清洗', demo.every(i =>
+  i.price === store.sanitizePrice(i.price) && i.qty === store.sanitizeQty(i.qty)));
+eq('演示-回收站不进统计', (function () {
+  wx.setStorageSync('wishList', demo);
+  return store.getInsights().total;
+})(), demo.filter(i => i.state !== 'trashed').length);
+
+// ---- 演示数据只写开发版 ----
+const demoApi = () => {
+  const bag = {};
+  return {
+    bag,
+    getStorageSync: (k) => (k in bag ? bag[k] : ''),
+    setStorageSync: (k, v) => { bag[k] = v; }
+  };
+};
+const demoLib = require(path.join(__dirname, '..', 'utils', 'demo.js'));
+let api = demoApi();
+eq('演示-正式版不写数据', demoLib.maybeSeedDemo('release', api), false);
+eq('演示-正式版存储为空', Object.keys(api.bag).length, 0);
+api = demoApi();
+eq('演示-体验版不写数据', demoLib.maybeSeedDemo('trial', api), false);
+eq('演示-体验版存储为空', Object.keys(api.bag).length, 0);
+api = demoApi();
+eq('演示-开发版写入数据', demoLib.maybeSeedDemo('develop', api), true);
+ok('演示-开发版清单非空', api.bag.wishList && api.bag.wishList.length >= 12);
+eq('演示-开发版打标记', api.bag.demoSeeded, 1);
+eq('演示-重复启动不再写', demoLib.maybeSeedDemo('develop', api), false);
+api = demoApi();
+api.setStorageSync('wishList', [{ id: 'mine', name: '我自己的', state: 'cooling' }]);
+eq('演示-已有清单不覆盖', demoLib.maybeSeedDemo('develop', api), false);
+eq('演示-已有清单原样保留', api.bag.wishList.length, 1);
+
 console.log('\n' + (fail === 0 ? '全部通过' : fail + ' 项失败') + '：' + pass + ' 通过 / ' + fail + ' 失败');
 process.exit(fail === 0 ? 0 : 1);

@@ -919,6 +919,8 @@ async function main() {
   // 清场
   await mp.callWxMethod('removeStorageSync', 'wishList');
   await mp.callWxMethod('removeStorageSync', 'onboardDone');
+  // 撤掉开发版演示数据的标记，下次手动打开开发者工具又会铺一批
+  await mp.callWxMethod('removeStorageSync', 'demoSeeded');
   await clearLogs(mp);
   await mp.restoreWxMethod('showModal');
   await mp.restoreWxMethod('showToast');
