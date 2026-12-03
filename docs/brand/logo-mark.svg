@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- 且慢 · 主标：一张纸，一块镇纸斜压着，右下角折起 -->
+  <g fill="none" stroke="#2A2A28" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 纸 -->
+    <path d="M330 330 L690 330 L690 640 Q690 666 662 674 Q512 718 330 700 Z"/>
+    <!-- 纸面上的字行 -->
+    <path d="M410 566 L620 566" stroke-width="15" stroke-opacity=".38"/>
+    <path d="M410 622 L620 622" stroke-width="15" stroke-opacity=".38"/>
+    <path d="M410 678 L552 678" stroke-width="15" stroke-opacity=".38"/>
+  </g>
+
+  <!-- 折角：露出的一小块纸背，全图唯一一处朱砂 -->
+  <path d="M682 632 L612 708 L624 652 Z" fill="#B23A2E"/>
+
+  <!-- 镇纸：一块厚石头，斜压在纸上，压过纸的左沿 -->
+  <g transform="rotate(-38 432 424)">
+    <rect x="266" y="372" width="332" height="104" rx="18" fill="#F5F1E8" stroke="#F5F1E8" stroke-width="26"/>
+    <rect x="266" y="372" width="332" height="104" rx="18" fill="#2A2A28"/>
+  </g>
+</svg>

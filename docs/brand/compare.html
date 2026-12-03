@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>且慢 · 标志方向对比</title>
+<style>
+  :root { --paper:#F5F1E8; --ink:#2A2A28; --red:#B23A2E; }
+  body { margin:0; background:#EFEBE1; font-family:"Songti SC",SimSun,serif; color:#2A2A28; }
+  .row { display:flex; gap:24px; padding:28px; align-items:flex-end; }
+  .cell { text-align:center; }
+  .box { background:var(--paper); border:1px solid #DDD6C6; display:flex; align-items:center; justify-content:center; }
+  .s256 { width:256px; height:256px; }
+  .s64 { width:64px; height:64px; }
+  .s32 { width:32px; height:32px; }
+  .t { font-size:13px; margin-top:8px; color:#6B6A64; font-family:system-ui,sans-serif; }
+</style>
+</head>
+<body>
+
+<div class="row">
+  <div class="cell">
+    <div class="box s256">
+      <!-- A：镇纸横卧，压住纸上沿，纸的轮廓被石头打断 -->
+      <svg width="200" height="200" viewBox="0 0 1024 1024">
+        <path d="M352 336 L672 336 L672 648 L600 722 Q486 758 352 742 Z" fill="none" stroke="#2A2A28" stroke-width="24" stroke-linejoin="round"/>
+        <path d="M408 552 L616 552" stroke="#2A2A28" stroke-width="14" opacity=".4"/>
+        <path d="M408 606 L616 606" stroke="#2A2A28" stroke-width="14" opacity=".4"/>
+        <path d="M408 660 L556 660" stroke="#2A2A28" stroke-width="14" opacity=".4"/>
+        <path d="M668 652 L600 720 L612 674 Z" fill="#B23A2E" stroke="#B23A2E" stroke-width="12" stroke-linejoin="round"/>
+        <g transform="rotate(-10 500 430)">
+          <rect x="336" y="380" width="330" height="72" rx="30" fill="#F5F1E8" stroke="#F5F1E8" stroke-width="26"/>
+          <rect x="336" y="380" width="330" height="72" rx="30" fill="#2A2A28"/>
+        </g>
+      </svg>
+    </div>
+    <div class="t">A 横压</div>
+  </div>
+
+  <div class="cell">
+    <div class="box s256">
+      <!-- B：圆窗（头像版） -->
+      <svg width="200" height="200" viewBox="0 0 1024 1024">
+        <clipPath id="cir"><circle cx="512" cy="512" r="512"/></clipPath>
+        <g clip-path="url(#cir)">
+          <path d="M352 300 L672 300 L672 620 L600 694 Q486 730 352 714 Z" fill="none" stroke="#2A2A28" stroke-width="24" stroke-linejoin="round"/>
+          <path d="M408 520 L616 520" stroke="#2A2A28" stroke-width="14" opacity=".4"/>
+          <path d="M408 574 L616 574" stroke="#2A2A28" stroke-width="14" opacity=".4"/>
+          <path d="M408 628 L556 628" stroke="#2A2A28" stroke-width="14" opacity=".4"/>
+          <path d="M668 624 L600 692 L612 646 Z" fill="#B23A2E" stroke="#B23A2E" stroke-width="12"/>
+          <g transform="rotate(-10 500 398)">
+            <rect x="336" y="348" width="330" height="72" rx="30" fill="#F5F1E8" stroke="#F5F1E8" stroke-width="26"/>
+            <rect x="336" y="348" width="330" height="72" rx="30" fill="#2A2A28"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="t">B 圆窗 · 头像</div>
+  </div>
+
+  <div class="cell">
+    <div class="box s256">
+      <!-- C：纯符号，一条粗横压住纸角 -->
+      <svg width="200" height="200" viewBox="0 0 1024 1024">
+        <path d="M300 340 L648 340 L648 700 Q648 724 620 730 Q500 760 334 738 Q300 733 300 704 Z" fill="none" stroke="#2A2A28" stroke-width="26" stroke-linejoin="round"/>
+        <path d="M660 640 L596 716 L610 660 Z" fill="#B23A2E" stroke="#B23A2E" stroke-width="12"/>
+        <rect x="250" y="286" width="524" height="96" rx="26" fill="#F5F1E8" stroke="#F5F1E8" stroke-width="30"/>
+        <rect x="250" y="286" width="524" height="96" rx="26" fill="#2A2A28"/>
+      </svg>
+    </div>
+    <div class="t">C 一条压住</div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="cell"><div class="box s64"><svg width="56" height="56" viewBox="0 0 1024 1024"><path d="M352 336 L672 336 L672 648 L600 722 Q486 758 352 742 Z" fill="none" stroke="#2A2A28" stroke-width="44" stroke-linejoin="round"/><path d="M668 652 L600 720 L612 674 Z" fill="#B23A2E"/><rect x="330" y="374" width="340" height="84" rx="32" fill="#2A2A28"/></svg></div><div class="t">A 64px</div></div>
+  <div class="cell"><div class="box s32"><svg width="28" height="28" viewBox="0 0 1024 1024"><path d="M352 336 L672 336 L672 648 L600 722 Q486 758 352 742 Z" fill="none" stroke="#2A2A28" stroke-width="60" stroke-linejoin="round"/><path d="M668 652 L600 720 L612 674 Z" fill="#B23A2E"/><rect x="320" y="366" width="360" height="92" rx="36" fill="#2A2A28"/></svg></div><div class="t">A 32px</div></div>
+  <div class="cell"><div class="box s64"><svg width="56" height="56" viewBox="0 0 1024 1024"><path d="M300 340 L648 340 L648 700 Q648 724 620 730 Q500 760 334 738 Q300 733 300 704 Z" fill="none" stroke="#2A2A28" stroke-width="46" stroke-linejoin="round"/><path d="M660 640 L596 716 L610 660 Z" fill="#B23A2E"/><rect x="244" y="282" width="536" height="104" rx="30" fill="#2A2A28"/></svg></div><div class="t">C 64px</div></div>
+  <div class="cell"><div class="box s32"><svg width="28" height="28" viewBox="0 0 1024 1024"><path d="M300 340 L648 340 L648 700 Q648 724 620 730 Q500 760 334 738 Q300 733 300 704 Z" fill="none" stroke="#2A2A28" stroke-width="64" stroke-linejoin="round"/><path d="M660 640 L596 716 L610 660 Z" fill="#B23A2E"/><rect x="238" y="276" width="548" height="116" rx="34" fill="#2A2A28"/></svg></div><div class="t">C 32px</div></div>
+</div>
+
+</body>
+</html>

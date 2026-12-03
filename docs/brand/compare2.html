@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><style>
+body{margin:0;background:#EFEBE1}
+.row{display:flex;gap:24px;padding:24px;align-items:flex-end}
+.box{background:#F5F1E8;border:1px solid #DDD6C6;display:flex;align-items:center;justify-content:center}
+.s256{width:256px;height:256px}.s64{width:64px;height:64px}.s32{width:32px;height:32px}
+.t{font-size:13px;margin-top:6px;color:#6B6A64;font-family:system-ui,sans-serif;text-align:center}
+</style></head><body>
+<div class="row">
+  <div><div class="box s256"><svg width="200" height="200" viewBox="0 0 1024 1024">
+    <path d="M330 330 L690 330 L690 640 Q690 664 664 672 Q510 716 330 700 Z" fill="none" stroke="#2A2A28" stroke-width="24" stroke-linejoin="round"/>
+    <path d="M410 560 L620 560" stroke="#2A2A28" stroke-width="14" opacity=".38"/>
+    <path d="M410 614 L620 614" stroke="#2A2A28" stroke-width="14" opacity=".38"/>
+    <path d="M410 668 L556 668" stroke="#2A2A28" stroke-width="14" opacity=".38"/>
+    <path d="M680 636 L614 706 L626 654 Z" fill="#B23A2E"/>
+    <g transform="rotate(-38 430 430)">
+      <rect x="270" y="386" width="320" height="86" rx="32" fill="#F5F1E8" stroke="#F5F1E8" stroke-width="26"/>
+      <rect x="270" y="386" width="320" height="86" rx="32" fill="#2A2A28"/>
+    </g>
+  </svg></div><div class="t">D 斜压 256</div></div>
+
+  <div><div class="box s64"><svg width="56" height="56" viewBox="0 0 1024 1024">
+    <path d="M330 330 L690 330 L690 640 Q690 664 664 672 Q510 716 330 700 Z" fill="none" stroke="#2A2A28" stroke-width="46" stroke-linejoin="round"/>
+    <path d="M680 636 L614 706 L626 654 Z" fill="#B23A2E"/>
+    <g transform="rotate(-38 430 430)"><rect x="262" y="378" width="336" height="98" rx="34" fill="#2A2A28"/></g>
+  </svg></div><div class="t">D 64</div></div>
+
+  <div><div class="box s32"><svg width="28" height="28" viewBox="0 0 1024 1024">
+    <path d="M330 330 L690 330 L690 640 Q690 664 664 672 Q510 716 330 700 Z" fill="none" stroke="#2A2A28" stroke-width="66" stroke-linejoin="round"/>
+    <path d="M680 636 L614 706 L626 654 Z" fill="#B23A2E"/>
+    <g transform="rotate(-38 430 430)"><rect x="252" y="368" width="356" height="110" rx="38" fill="#2A2A28"/></g>
+  </svg></div><div class="t">D 32</div></div>
+
+  <div><div class="box s64"><svg width="56" height="56" viewBox="0 0 1024 1024">
+    <circle cx="512" cy="512" r="470" fill="none" stroke="#2A2A28" stroke-width="26"/>
+    <path d="M400 380 L640 380 L640 600 Q640 620 616 628 Q500 660 400 648 Z" fill="none" stroke="#2A2A28" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M632 596 L580 656 L590 610 Z" fill="#B23A2E"/>
+    <g transform="rotate(-34 470 450)"><rect x="330" y="414" width="250" height="72" rx="28" fill="#2A2A28"/></g>
+  </svg></div><div class="t">E 圆洞+斜压 64</div></div>
+
+  <div><div class="box s256"><svg width="200" height="200" viewBox="0 0 1024 1024">
+    <circle cx="512" cy="512" r="470" fill="none" stroke="#2A2A28" stroke-width="26"/>
+    <path d="M400 380 L640 380 L640 600 Q640 620 616 628 Q500 660 400 648 Z" fill="none" stroke="#2A2A28" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M632 596 L580 656 L590 610 Z" fill="#B23A2E"/>
+    <g transform="rotate(-34 470 450)">
+      <rect x="330" y="414" width="250" height="72" rx="28" fill="#F5F1E8" stroke="#F5F1E8" stroke-width="24"/>
+      <rect x="330" y="414" width="250" height="72" rx="28" fill="#2A2A28"/>
+    </g>
+  </svg></div><div class="t">E 圆洞+斜压 256</div></div>
+</div>
+</body></html>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- 且慢 · 圆形头像 / 启动页：圆即月洞门，里面是那张被压住的纸 -->
+  <defs><clipPath id="door"><circle cx="512" cy="512" r="512"/></clipPath></defs>
+  <g clip-path="url(#door)">
+    <g fill="none" stroke="#2A2A28" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M366 352 L666 352 L666 626 Q666 650 640 658 Q508 700 366 684 Z"/>
+      <path d="M436 552 L618 552" stroke-width="15" stroke-opacity=".38"/>
+      <path d="M436 602 L618 602" stroke-width="15" stroke-opacity=".38"/>
+      <path d="M436 652 L552 652" stroke-width="15" stroke-opacity=".38"/>
+    </g>
+    <path d="M658 620 L598 690 L610 640 Z" fill="#B23A2E"/>
+    <g transform="rotate(-38 452 430)">
+      <rect x="310" y="384" width="286" height="92" rx="16" fill="#F5F1E8" stroke="#F5F1E8" stroke-width="24"/>
+      <rect x="310" y="384" width="286" height="92" rx="16" fill="#2A2A28"/>
+    </g>
+  </g>
+</svg>

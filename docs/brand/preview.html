@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>且慢 · 视觉稿 v1</title>
+<style>
+  :root{--paper:#F5F1E8;--ink:#2A2A28;--red:#B23A2E;--line:#DDD6C6;--mute:#6B6A64;}
+  body{margin:0;background:#EFEBE1;color:var(--ink);font-family:"Songti SC",SimSun,serif;}
+  .wrap{padding:28px 32px 40px;max-width:1080px;margin:0 auto;}
+  h2{font-size:15px;font-weight:400;letter-spacing:2px;color:var(--mute);margin:26px 0 12px;font-family:system-ui,sans-serif;}
+  .row{display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap;}
+  .box{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);}
+  .light{background:var(--paper);}
+  .dark{background:#15161A;border-color:#2E3036;}
+  .s320{width:320px;height:320px}.s160{width:160px;height:160px}
+  .s64{width:64px;height:64px}.s48{width:48px;height:48px}.s32{width:32px;height:32px}
+  .cap{font:12px/1.8 system-ui,sans-serif;color:var(--mute);margin-top:6px;text-align:center;}
+  .lock{display:flex;align-items:center;gap:26px;background:var(--paper);border:1px solid var(--line);padding:26px 30px;width:fit-content;}
+  .lock .word{font-size:64px;letter-spacing:.14em;line-height:1;}
+  .lock .sub{margin-top:12px;font-size:14px;letter-spacing:.2em;color:var(--mute);font-family:system-ui,sans-serif;}
+  .tabs{display:flex;background:var(--paper);border:1px solid var(--line);padding:14px 10px;gap:8px;}
+  .tab{width:88px;text-align:center;font:12px/1.9 system-ui,sans-serif;color:var(--mute);}
+  .tab.on{color:var(--red)}
+  .tab svg{display:block;margin:0 auto 2px}
+  .dtab{background:#15161A;}
+  .dtab .tab{color:#9A968C}
+  .dtab .tab.on{color:#C0453A}
+  .dtab svg path{stroke:#E8E4DA}
+  .dtab .tab.on svg path{stroke:#C0453A}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h2>主标 A · 斜压</h2>
+  <div class="row">
+    <div><div class="box light s320"><img src="logo-mark.svg" width="250"></div><div class="cap">256+ 浅底</div></div>
+    <div><div class="box light s64"><img src="logo-mark.svg" width="56"></div><div class="cap">64</div></div>
+    <div><div class="box light s32"><img src="logo-mark.svg" width="28"></div><div class="cap">32</div></div>
+  </div>
+
+  <h2>主标 B · 横压</h2>
+  <div class="row">
+    <div><div class="box light s320"><img src="logo-mark-b.svg" width="250"></div><div class="cap">256+ 浅底</div></div>
+    <div><div class="box light s64"><img src="logo-mark-b.svg" width="56"></div><div class="cap">64</div></div>
+    <div><div class="box light s32"><img src="logo-mark-b.svg" width="28"></div><div class="cap">32</div></div>
+  </div>
+
+  <h2>圆形头像 · 启动页</h2>
+  <div class="row">
+    <div><div class="box light s160" style="border-radius:50%"><img src="avatar-circle.svg" width="158"></div><div class="cap">圆形裁切</div></div>
+    <div><div class="box light s64" style="border-radius:50%"><img src="avatar-circle.svg" width="62"></div><div class="cap">64</div></div>
+    <div><div class="box dark s160" style="border-radius:50%"><div style="width:158px;height:158px;overflow:hidden;border-radius:50%;display:flex;align-items:center;justify-content:center;filter:invert(1) hue-rotate(180deg) saturate(.8)"><img src="avatar-circle.svg" width="158"></div></div><div class="cap">深色（试反转）</div></div>
+  </div>
+
+  <h2>字标</h2>
+  <div class="lock">
+    <img src="logo-mark.svg" width="150">
+    <div>
+      <div class="word">且慢</div>
+      <div class="sub">想买的，先拿镇纸压着</div>
+    </div>
+  </div>
+
+  <h2>底部导航</h2>
+  <div class="row">
+    <div class="tabs">
+      <div class="tab on"><img src="icon-anshang.svg" width="24"><br>案上</div>
+      <div class="tab"><img src="icon-xinji.svg" width="24"><br>心迹</div>
+      <div class="tab"><img src="icon-gezhi.svg" width="24"><br>搁置</div>
+      <div class="tab"><img src="icon-wu.svg" width="24"><br>吾</div>
+    </div>
+    <div class="tabs dtab" style="background:#15161A;border-color:#2E3036">
+      <div class="tab on"><img src="icon-anshang.svg" width="24"><br>案上</div>
+      <div class="tab"><img src="icon-xinji.svg" width="24"><br>心迹</div>
+      <div class="tab"><img src="icon-gezhi.svg" width="24"><br>搁置</div>
+      <div class="tab"><img src="icon-wu.svg" width="24"><br>吾</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- 且慢 · 主标 B：镇纸横卧压住纸上沿，比纸略窄 -->
+  <g fill="none" stroke="#2A2A28" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M330 342 L690 342 L690 640 Q690 666 662 674 Q512 718 330 700 Z"/>
+    <path d="M410 566 L620 566" stroke-width="15" stroke-opacity=".38"/>
+    <path d="M410 622 L620 622" stroke-width="15" stroke-opacity=".38"/>
+    <path d="M410 678 L552 678" stroke-width="15" stroke-opacity=".38"/>
+  </g>
+  <path d="M682 632 L612 708 L624 652 Z" fill="#B23A2E"/>
+  <g transform="rotate(-11 510 392)">
+    <rect x="352" y="344" width="316" height="96" rx="16" fill="#F5F1E8" stroke="#F5F1E8" stroke-width="22"/>
+    <rect x="352" y="344" width="316" height="96" rx="16" fill="#2A2A28"/>
+  </g>
+</svg>
