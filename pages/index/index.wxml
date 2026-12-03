@@ -99,8 +99,8 @@
 <view class="deck" wx:if="{{deckVisible && deckCurrent}}">
   <view class="deck-behind deck-behind-2" wx:if="{{deck.length > 2}}"></view>
   <view class="deck-behind deck-behind-1" wx:if="{{deck.length > 1}}"></view>
-  <view class="deck-card" style="transform: translateX({{deckX}}px) rotate({{deckRot}}deg)"
-        catchtouchstart="deckStart" catchtouchmove="deckMove" catchtouchend="deckEnd">
+  <view class="deck-card {{deckDragging ? '' : 'deck-snap'}}" style="transform: translateX({{deckX}}px) rotate({{deckRot}}deg)"
+        catchtouchstart="deckStart" catchtouchmove="deckMove" catchtouchend="deckEnd" catchtouchcancel="deckCancel">
     <view class="deck-top">
       <view class="deck-cat">{{deckCurrent.category}}</view>
       <view class="deck-count">{{deckAt + 1}} / {{deck.length}}</view>

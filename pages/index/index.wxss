@@ -353,6 +353,8 @@
   padding: 26rpx 30rpx 22rpx;
   box-shadow: 0 18rpx 48rpx rgba(27, 35, 41, 0.14);
 }
+/* 拖动时跟手、不加过渡；松手后靠它平滑归位 */
+.deck-snap { transition: transform .2s cubic-bezier(.22, .61, .36, 1); }
 .deck-top { display: flex; align-items: center; justify-content: space-between; }
 .deck-cat {
   font-size: 22rpx; color: var(--n-600);

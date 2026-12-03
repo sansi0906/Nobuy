@@ -55,7 +55,7 @@ Page(theme.mixin({
     overdueHint: '',
     // 到期浮动卡：一件一张，左右滑动切换，操作完少一张
     deck: [], deckCurrent: null, deckAt: 0,
-    deckVisible: false, deckX: 0, deckRot: 0,
+    deckVisible: false, deckX: 0, deckRot: 0, deckDragging: false,
     profile: { nickname: '' },
     emptyTitle: '',
     monthSkipped: 0,
@@ -71,6 +71,8 @@ Page(theme.mixin({
   onShow() {
     this._scrollTop = 0;
     this._deckDismissed = null;   // 每次回到前台重新按「今天」读一次，跨零点自动作废
+    // 手势可能在后台被中断，回前台先把浮卡归位
+    this.setData({ deckX: 0, deckRot: 0, deckDragging: false });
     this.checkOnboard();     // 先定引导层状态，避免和过期提示叠在一起
     // 开屏强提示：有过期件时先把人放回「冷静中」栏，到点清单就在第一屏
     if (!this._dueJumpDone) {
@@ -380,30 +382,48 @@ Page(theme.mixin({
 
   // ---- 到期浮动卡 ----
   // 左滑下一张 / 右滑上一张；卡片跟着手指走，松手不过阈值就弹回
+  // 位移做了上限：卡片最远只走 120px，再多就“拽不动”（带一点回弹），
+  // 这样即使松手事件丢了，也不会把卡片留在屏幕外
   deckStart(e) {
     if (!e.touches || !e.touches.length) return;
     this._deckX0 = e.touches[0].clientX;
+    this._deckDx = 0;
+    if (this.data.deckDragging) return;
+    this.setData({ deckDragging: true });
   },
   deckMove(e) {
     if (this._deckX0 == null || !e.touches || !e.touches.length) return;
-    const dx = e.touches[0].clientX - this._deckX0;
+    const raw = e.touches[0].clientX - this._deckX0;
+    const LIMIT = 120;
+    let dx = raw;
+    if (dx > LIMIT) dx = LIMIT + (dx - LIMIT) * 0.3;
+    if (dx < -LIMIT) dx = -LIMIT + (dx + LIMIT) * 0.3;
+    this._deckDx = Math.max(-160, Math.min(160, raw));
     this.setData({
-      deckX: dx,
+      deckX: Math.round(dx),
       deckRot: Math.max(Math.min(dx / 22, 7), -7)
     });
   },
   deckEnd() {
     if (this._deckX0 == null) return;
+    const dx = this._deckDx || 0;
     this._deckX0 = null;
-    const dx = this.data.deckX || 0;
+    this._deckDx = 0;
     const deck = this.data.deck || [];
     if (Math.abs(dx) > 64 && deck.length > 1) {
       const step = dx < 0 ? 1 : -1;
       const at = (this.data.deckAt + step + deck.length) % deck.length;
-      this.setData({ deckAt: at, deckCurrent: deck[at], deckX: 0, deckRot: 0 });
+      this.setData({ deckAt: at, deckCurrent: deck[at], deckX: 0, deckRot: 0, deckDragging: false });
       return;
     }
-    this.setData({ deckX: 0, deckRot: 0 });
+    this.setData({ deckX: 0, deckRot: 0, deckDragging: false });
+  },
+  // 手势被打断（来电、切后台、鼠标移出卡片再松开）时也要归位，
+  // 否则卡片会停在被拖走的位置，看着像“界面坏了”
+  deckCancel() {
+    this._deckX0 = null;
+    this._deckDx = 0;
+    this.setData({ deckX: 0, deckRot: 0, deckDragging: false });
   },
 
   // 我没买：直接下判定，不问答、不出图

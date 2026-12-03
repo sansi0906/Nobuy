@@ -241,6 +241,18 @@ async function main() {
     record('首页-浮动卡三个操作', deckBtns.length === 2 && /稍后决定/.test(deckLater),
       '按钮=' + deckBtns.length + ' / ' + deckLater);
 
+    // 拖拽限位：拖到很远且不松手，卡片也不能被拽出屏幕（曾把卡片留在屏幕外像界面坏了）
+    const tp = (x, y) => [{ identifier: 0, pageX: x, pageY: y, clientX: x, clientY: y }];
+    await (await page.$('.deck-card')).touchstart({ touches: tp(300, 500) });
+    await (await page.$('.deck-card')).touchmove({ touches: tp(20, 500) });
+    await sleep(200);
+    const dragged = (await page.data()).deckX;
+    record('首页-浮卡拖动有限位', Math.abs(dragged) <= 170, 'deckX=' + Math.round(dragged));
+    await (await page.$('.deck-card')).touchend({ touches: [], changeTouches: tp(20, 500) });
+    await sleep(300);
+    const afterDrag = (await page.data()).deckX;
+    record('首页-浮卡松手归位', Math.abs(afterDrag) < 1, 'deckX=' + Math.round(afterDrag));
+
     // 稍后决定：这张收起，顶部提示条接手
     await (await page.$('.deck-later')).tap();
     await sleep(600);
