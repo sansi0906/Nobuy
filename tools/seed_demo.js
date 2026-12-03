@@ -29,19 +29,26 @@ const list = buildDemoList(Date.now());
   });
 
   await mp.reLaunch('/pages/index/index');
-  await sleep(2000);
-
-  const page = await mp.currentPage();
-  const dueTitle = await page.$('.due-title');
-  const dueItems = await page.$$('.due-item');
-  const dueMore = await page.$('.due-more');
+  await sleep(1500);
 
   console.log('已写入 ' + list.length + ' 条演示数据');
-  console.log('到点清单标题：' + (dueTitle ? (await dueTitle.text()).trim() : '未渲染'));
-  console.log('清单条目：' + dueItems.length + ' 条');
-  console.log('更多提示：' + (dueMore ? (await dueMore.text()).trim() : '无'));
 
-  await mp.disconnect();
+  // 到点提示与「到期弹窗」同时出现时，同步 showModal 会挡住自动化，这里只做容错读取
+  try {
+    const read = async () => {
+      const page = await mp.currentPage();
+      const dueTitle = await page.$('.due-title');
+      const dueHint = await page.$('.due-hint');
+      return (dueTitle ? (await dueTitle.text()).trim() : '未渲染') +
+        (dueHint ? ' · ' + (await dueHint.text()).trim() : '');
+    };
+    const text = await Promise.race([read(), sleep(4000).then(() => '(读取超时，弹窗可能已弹出)')]);
+    console.log('到点提示：' + text);
+  } catch (e) {
+    console.log('到点提示读取跳过：' + e.message);
+  }
+
+  try { await mp.disconnect(); } catch (e) { /* 已断开就忽略 */ }
   process.exit(0);
 })().catch((e) => {
   console.error('失败：' + e.message);

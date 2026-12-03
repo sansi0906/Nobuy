@@ -13,3 +13,4 @@ Thumbs.db
 *.bak
 itsme_code.txt
 e2e_out.txt
+tools/_wishlist_backup*.json
