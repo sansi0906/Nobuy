@@ -190,19 +190,23 @@ function portOpen() {
 
 // 连上已有会话优先；连不上才重启一次工具。
 // forceFresh 用于「刚改过源码、怕工具里是旧包」的场合（node tools/e2e.js --fresh）
+// 返回值带 startedByUs：只有自己拉起来的窗口才在跑完关掉，别去关用户正在开的窗口。
 async function openSession(forceFresh) {
+  let startedByUs = false;
   if (forceFresh) {
     if (await portOpen()) await restartIde();
+    startedByUs = true;
   } else if (await portOpen()) {
     console.log('自动化端口 ' + AUTO_PORT + ' 已在，复用当前会话（不重启工具）');
   }
   if (!await portOpen()) {
     console.log('启用开发者工具自动化端口…');
     startIde();
+    startedByUs = true;
     if (!await waitPort(90000)) throw new Error('自动化端口 ' + AUTO_PORT + ' 未就绪');
   }
   console.log('连接端口 ' + AUTO_PORT + '…');
-  return connectIde();
+  return { mp: await connectIde(), startedByUs };
 }
 
 async function suite(mp) {
@@ -1019,10 +1023,25 @@ function summarize() {
   if (passed !== results.length) process.exitCode = 1;
 }
 
+// 跑完把工具退出。实测（tools/ide_trace.ps1）：
+//   - 一个项目窗口会拉起 12–21 个进程，常驻内存 690 MB（就在项目列表页）到 3.5 GB（开着项目）；
+//   - `cli quit` 0.2 秒退干净，回收站 0 条，只往磁盘写 12 个配置文件 / 1 MB；
+//   - 不退出就一直占着，下一轮也不必重启，但内存和后台写入都留着。
+// 所以只退出「本轮自己拉起来的」窗口：用户本来就开着的，不替他关。
+function quitIde() {
+  const { spawnSync } = require('child_process');
+  const t0 = Date.now();
+  spawnSync('cmd.exe', ['/c', '.\\cli.bat quit'],
+    { cwd: IDE_DIR, stdio: 'ignore', windowsHide: true, timeout: 20000 });
+  console.log('已退出开发者工具（' + ((Date.now() - t0) / 1000).toFixed(1) + ' 秒）');
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   const forceFresh = argv.indexOf('--fresh') >= 0;
-  let mp = await openSession(forceFresh);
+  const keepOpen = argv.indexOf('--keep') >= 0;
+  const session = await openSession(forceFresh);
+  let mp = session.mp;
   try {
     await suite(mp);
   } catch (e) {
@@ -1031,11 +1050,16 @@ async function main() {
     console.log('首轮中断：' + e.message + '，重启工具后重跑一次');
     try { await mp.close(); } catch (e2) { /* 连接可能已断 */ }
     await restartIde();
+    session.startedByUs = true;
     results.length = 0;
     mp = await connectIde();
     await suite(mp);
   }
   summarize();
+
+  if (!keepOpen && session.startedByUs) quitIde();
+  else if (keepOpen) console.log('按 --keep 保留开发者工具窗口');
+  else console.log('工具是本轮之前就开着的，保留原窗口不动');
 }
 
 main().catch((e) => {

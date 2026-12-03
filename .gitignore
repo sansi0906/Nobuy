@@ -18,3 +18,4 @@ tools/disk_log.jsonl
 tools/recycle_report.txt
 tools/recycle_preview.txt
 tools/e2e_last.log
+tools/ide_trace_log.jsonl
