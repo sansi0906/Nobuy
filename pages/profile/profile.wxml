@@ -26,6 +26,7 @@
             class="pill {{gender === item.key ? 'pill-active' : ''}}"
             data-g="{{item.key}}" bindtap="pickGender">{{item.label}}</view>
     </view>
+    <view class="card-tip">只决定下面推荐的昵称，不参与任何统计和判断。</view>
   </view>
 
   <!-- 昵称 -->

@@ -126,3 +126,10 @@
 
 /* 兼容老客户端：不用 flex 的 gap，改用相邻按钮外边距 */
 .btn + .btn { margin-left: 24rpx; }
+
+/* 性别只影响昵称推荐，说清楚，免得让人以为画像也按性别算 */
+.card-tip {
+  margin: 8rpx 16rpx 0;
+  font-size: 22rpx; line-height: 1.6;
+  color: var(--ink-3);
+}
