@@ -17,6 +17,8 @@ const IDE_DIR = 'D:\\微信web开发者工具';
 const AUTO_PORT = 9420;
 
 const DAY = 86400000;
+// 过期种子统一用这个天数，断言从它生成，改种子不会再连带动文案断言
+const OVERDUE_DAYS = 3;
 const results = [];
 
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
@@ -198,7 +200,7 @@ async function main() {
   await mp.callWxMethod('setStorageSync', 'wishList', [
     {
       id: 'e2e_expired', name: 'E2E 过期项', price: 148.88, qty: 1, remark: '自动化', category: '数码',
-      state: 'cooling', createTime: now - 5 * DAY, endTime: now - 3 * DAY
+      state: 'cooling', createTime: now - (OVERDUE_DAYS + 2) * DAY, endTime: now - OVERDUE_DAYS * DAY
     },
     {
       id: 'e2e_counting', name: 'E2E 冷静中', price: 699, qty: 1, remark: '', category: '数码',
@@ -234,12 +236,22 @@ async function main() {
     record('首页-到期浮动卡名称', deckName === 'E2E 过期项', deckName);
 
     const deckMeta = await textOf(await page.$('.deck-meta'));
-    record('首页-浮动卡到期文案', /冷静期已过 3 天/.test(deckMeta), deckMeta);
+    record('首页-浮动卡到期文案', new RegExp('冷静期已过 ' + OVERDUE_DAYS + ' 天').test(deckMeta), deckMeta);
 
     const deckBtns = await page.$$('.deck-btn');
     const deckLater = await textOf(await page.$('.deck-later'));
     record('首页-浮动卡三个操作', deckBtns.length === 2 && /稍后决定/.test(deckLater),
       '按钮=' + deckBtns.length + ' / ' + deckLater);
+
+    // 价格位常显：没填价格的走 ¥0，不再整块消失（曾只剩一个 ×N 让人摸不着头脑）
+    const deckPrice = await page.$('.deck-price');
+    const priceText = await textOf(deckPrice);
+    record('首页-浮卡价格位常显', /^¥/.test(priceText), priceText);
+    const ariaOk = [];
+    for (const btn of deckBtns) ariaOk.push(await btn.attribute('aria-label'));
+    record('首页-浮卡按钮有读屏文案',
+      ariaOk.every(t => !!t) && (await page.$('.deck-later')).attribute('aria-label') !== null,
+      ariaOk.join(' / '));
 
     // 拖拽限位：拖到很远且不松手，卡片也不能被拽出屏幕（曾把卡片留在屏幕外像界面坏了）
     const tp = (x, y) => [{ identifier: 0, pageX: x, pageY: y, clientX: x, clientY: y }];
@@ -341,6 +353,12 @@ async function main() {
     const bars = await an.$$('.bar-row');
     record('心动节奏-分类与金额条形图', bars.length >= 4, '条形=' + bars.length);
 
+    const barMoneys = await an.$$('.bar-money');
+    const catCount = ((await an.data()).categories || []).length;
+    const firstMoney = barMoneys.length ? await textOf(barMoneys[0]) : '';
+    record('心动节奏-分类行并列显示金额', catCount > 0 && barMoneys.length === catCount && /^¥/.test(firstMoney),
+      '分类=' + catCount + ' 金额=' + barMoneys.length + ' 首行=' + firstMoney);
+
     const promoNum = await textOf(await an.$('.promo-num'));
     const promoName = await textOf(await an.$('.promo-name'));
     record('心动节奏-下个大促倒计时', /\d+天/.test(promoNum) && /距离/.test(promoName), promoNum + ' ' + promoName);
@@ -348,6 +366,10 @@ async function main() {
     const personaTitle = await textOf(await an.$('.persona-title'));
     const tags = await an.$$('.persona-tag');
     record('心动节奏-画像与标签', !!personaTitle && tags.length === 3, personaTitle + ' / 标签=' + tags.length);
+    const titleOk = ['周末最容易心动', '深夜最容易心动', '心动没有固定时间'].indexOf(personaTitle) >= 0;
+    const firstTag = tags.length ? await textOf(tags[0]) : '';
+    record('心动节奏-标题与标签不重复', titleOk && !/型$/.test(firstTag) && /(%|个分类)$/.test(firstTag),
+      personaTitle + ' / ' + firstTag);
 
     const footNote = await textOf(await an.$('.foot-note'));
     record('心动节奏-本地计算说明', /不上传/.test(footNote), footNote);

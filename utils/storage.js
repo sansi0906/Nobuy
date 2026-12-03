@@ -661,17 +661,19 @@ function getInsights(now) {
   const avg = pricedCount ? sum / pricedCount : 0;
   const weekendRatio = total ? weekend / total : 0;
   const nightRatio = total ? night / total : 0;
-  const catTag = topCat && topCat.share >= 30 ? (topCat.name + '偏好') : '兴趣分散';
+  const catTag = topCat && topCat.share >= 30 ? (topCat.name + ' ' + topCat.share + '%') : (categories.length + ' 个分类');
   const moneyTag = !pricedCount ? '未填价格'
     : (avg < 100 ? '小额为主' : (avg < 500 ? '中额为主' : '大额为主'));
-  const timeTag = weekendRatio >= 0.5 ? '周末型' : (nightRatio >= 0.4 ? '深夜型' : '日常型');
+  // 标题只说时间，标签说分类/金额/件数，避免同一句话说两遍
+  const personaTitle = weekendRatio >= 0.5 ? '周末最容易心动'
+    : (nightRatio >= 0.4 ? '深夜最容易心动' : '心动没有固定时间');
   const monthStart = new Date(new Date(now).getFullYear(), new Date(now).getMonth(), 1).getTime();
   const monthRecorded = all.filter(it => (it.createTime || 0) >= monthStart).length;
   const persona = {
     enough,
     need: Math.max(0, PERSONA_MIN - total),
-    title: timeTag + ' · ' + catTag,
-    tags: [timeTag, catTag, moneyTag],
+    title: personaTitle,
+    tags: [catTag, moneyTag, '共 ' + total + ' 件'],
     line: enough
       ? '记下的 ' + total + ' 件里，' + (topCat ? topCat.name + ' 占了 ' + topCat.share + '%' : '分布比较均匀') + '。' +
         (pricedCount ? '平均每笔 ¥' + formatMoney(avg) + '；单笔最高 ¥' + formatMoney(max) + '。' : '') +

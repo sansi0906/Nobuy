@@ -107,15 +107,18 @@
     </view>
     <view class="deck-name">{{deckCurrent.name}}</view>
     <view class="deck-money">
-      <view class="deck-price" wx:if="{{deckCurrent.hasPrice}}">¥{{deckCurrent.priceText}}</view>
+      <view class="deck-price {{deckCurrent.hasPrice ? '' : 'deck-price-zero'}}">¥{{deckCurrent.priceText}}</view>
       <view class="deck-qty" wx:if="{{deckCurrent.qtyText}}">{{deckCurrent.qtyText}}</view>
     </view>
     <view class="deck-meta">{{deckCurrent.overdueText}}</view>
     <view class="deck-btns">
-      <view class="deck-btn deck-btn-buy" catchtap="deckBought">我买了</view>
-      <view class="deck-btn deck-btn-skip" catchtap="deckSkip">我没买</view>
+      <view class="deck-btn deck-btn-buy" catchtap="deckBought"
+            aria-role="button" aria-label="这件我买了">我买了</view>
+      <view class="deck-btn deck-btn-skip" catchtap="deckSkip"
+            aria-role="button" aria-label="这件我没买">我没买</view>
     </view>
-    <view class="deck-later" catchtap="deckLater">稍后决定</view>
+    <view class="deck-later" catchtap="deckLater"
+          aria-role="button" aria-label="稍后决定，今天不再提醒">稍后决定</view>
   </view>
   <view class="deck-hint" wx:if="{{deck.length > 1}}">左右滑动 · 还有 {{deck.length - 1}} 件</view>
 </view>

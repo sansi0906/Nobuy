@@ -42,7 +42,10 @@
         <view class="bar-track">
           <view class="bar-fill" style="width:{{item.share}}%"></view>
         </view>
-        <view class="bar-val">{{item.count}}</view>
+        <view class="bar-num">
+          <view class="bar-val">{{item.count}}</view>
+          <view class="bar-money">¥{{item.amountText}}</view>
+        </view>
       </view>
       <view class="sec-note" wx:if="{{categories.length > 0}}">
         {{categories[0].name}}最多，占你记下的 {{categories[0].share}}%。

@@ -374,6 +374,8 @@
   font-variant-numeric: tabular-nums;
 }
 .deck-qty { margin-left: 8rpx; font-size: 24rpx; color: var(--n-400); }
+/* 没填价格的按 ¥0 展示，压暗一点，不和真实价格抢眼 */
+.deck-price-zero { color: var(--n-400); font-size: 32rpx; }
 .deck-meta { margin-top: 6rpx; font-size: 23rpx; color: var(--a-600); }
 .deck-btns { display: flex; margin-top: 22rpx; }
 .deck-btn {

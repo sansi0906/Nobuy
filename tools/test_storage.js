@@ -251,16 +251,17 @@ eq('分析-第一分类', ins.categories[0].name, '数码');
 eq('分析-第一分类件数', ins.categories[0].count, 2);
 eq('分析-第一分类占比', ins.categories[0].share, 67);
 eq('分析-分类金额累加', ins.categories[0].amount, 800);
+eq('分析-分类金额展示', ins.categories[0].amountText, '800');
 eq('分析-金额桶 0-100', ins.buckets[0].count, 0);
 eq('分析-金额桶 100-499', ins.buckets[1].count, 2);
 eq('分析-金额桶 500-999', ins.buckets[2].count, 1);
 eq('分析-平均每件', ins.avgText, '320');
 eq('分析-最贵一件', ins.maxText, '500');
 eq('分析-画像够料', ins.persona.enough, true);
-eq('分析-画像分类标签', ins.persona.tags[1], '数码偏好');
-eq('分析-画像金额档', ins.persona.tags[2], '中额为主');
-eq('分析-画像时间档', ins.persona.tags[0], '日常型');
-eq('分析-画像标题', ins.persona.title, '日常型 · 数码偏好');
+eq('分析-画像分类占比', ins.persona.tags[0], '数码 67%');
+eq('分析-画像金额档', ins.persona.tags[1], '中额为主');
+eq('分析-画像件数', ins.persona.tags[2], '共 3 件');
+eq('分析-画像标题', ins.persona.title, '心动没有固定时间');
 eq('分析-下个大促', ins.promo.name, '双 12');
 eq('分析-距大促天数', ins.promo.days, 10);
 eq('分析-上次大促名', ins.promo.last.name, '双 11');
@@ -290,7 +291,7 @@ eq('分析-平均每笔只算有价', noPriceIns.avgText, '300');
 eq('分析-无价不进 0-100 桶', noPriceIns.buckets[0].count, 0);
 eq('分析-分桶占比按有价笔数', noPriceIns.buckets[1].share, 100);
 eq('分析-有价笔数', noPriceIns.priced, 1);
-eq('分析-有价时平均只按有价算', noPriceIns.persona.tags[2], '中额为主');
+eq('分析-有价时平均只按有价算', noPriceIns.persona.tags[1], '中额为主');
 
 // 全部没填价格：金额区与画像都不该报 ¥0
 reset();
@@ -299,7 +300,7 @@ store.add({ id: 'z2', name: 'z2', price: 0, category: '数码', state: 'cooling'
 store.add({ id: 'z3', name: 'z3', price: 0, category: '服饰', state: 'cooling', createTime: WED, endTime: WED + 3 * DAY });
 const allFree = store.getInsights(WED);
 eq('分析-全无价 priced=0', allFree.priced, 0);
-eq('分析-全无价金额档', allFree.persona.tags[2], '未填价格');
+eq('分析-全无价金额档', allFree.persona.tags[1], '未填价格');
 ok('分析-全无价画像不提金额', allFree.persona.line.indexOf('¥') < 0);
 
 // 少于 3 条不画像

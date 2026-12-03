@@ -61,6 +61,13 @@
   font-size: 24rpx; color: var(--ink); font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+/* 分类行右侧：上面件数、下面金额，一个数也不用拆成两句 */
+.bar-num { width: 128rpx; flex-shrink: 0; text-align: right; }
+.bar-num .bar-val { width: auto; }
+.bar-money {
+  margin-top: 2rpx; font-size: 20rpx; color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
 
 /* ---- 大促 ---- */
 .promo-card { }
