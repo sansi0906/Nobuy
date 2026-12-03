@@ -255,15 +255,39 @@ async function main() {
 
     // 拖拽限位：拖到很远且不松手，卡片也不能被拽出屏幕（曾把卡片留在屏幕外像界面坏了）
     const tp = (x, y) => [{ identifier: 0, pageX: x, pageY: y, clientX: x, clientY: y }];
-    await (await page.$('.deck-card')).touchstart({ touches: tp(300, 500) });
-    await (await page.$('.deck-card')).touchmove({ touches: tp(20, 500) });
+    const card = async () => page.$('.deck-card');
+    await (await card()).touchstart({ touches: tp(300, 500) });
+    await (await card()).touchmove({ touches: tp(20, 500) });
     await sleep(200);
     const dragged = (await page.data()).deckX;
     record('首页-浮卡拖动有限位', Math.abs(dragged) <= 170, 'deckX=' + Math.round(dragged));
-    await (await page.$('.deck-card')).touchend({ touches: [], changeTouches: tp(20, 500) });
-    await sleep(300);
-    const afterDrag = (await page.data()).deckX;
-    record('首页-浮卡松手归位', Math.abs(afterDrag) < 1, 'deckX=' + Math.round(afterDrag));
+    // 拖出去再拖回来松手：回弹到原位，卡片留着
+    await (await card()).touchmove({ touches: tp(296, 500) });
+    await sleep(80);
+    await (await card()).touchend({ touches: [], changeTouches: tp(296, 500) });
+    await sleep(400);
+    const afterBack = await page.data();
+    record('首页-浮卡拖回后松手归位', Math.abs(afterBack.deckX) < 1 && afterBack.deck.length === 1,
+      'deckX=' + Math.round(afterBack.deckX) + ' 卡片=' + afterBack.deck.length);
+
+    // 左右甩出去 = 稍后决定：卡片离场、写当天记录、顶部条接手
+    await (await card()).touchstart({ touches: tp(300, 500) });
+    await (await card()).touchmove({ touches: tp(170, 500) });
+    await sleep(80);
+    await (await card()).touchend({ touches: [], changeTouches: tp(170, 500) });
+    await sleep(700);
+    const afterSwipe = await page.data();
+    const swipeRec = await mp.callWxMethod('getStorageSync', 'deckLater');
+    record('首页-左右滑动等同稍后决定',
+      afterSwipe.deck.length === 0 && (await page.$$('.due')).length === 1 &&
+      ((swipeRec && swipeRec.ids) || []).length === 1,
+      '卡片=' + afterSwipe.deck.length + ' 记录=' + JSON.stringify(swipeRec));
+
+    // 叫回来，接着验按钮路径
+    await (await page.$('.due')).tap();
+    await sleep(700);
+    record('首页-甩动后可从提示条召回', (await page.$$('.deck')).length === 1,
+      '卡片=' + (await page.$$('.deck')).length);
 
     // 稍后决定：这张收起，顶部提示条接手
     await (await page.$('.deck-later')).tap();

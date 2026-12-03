@@ -71,6 +71,7 @@ Page(theme.mixin({
   onShow() {
     this._scrollTop = 0;
     this._deckDismissed = null;   // 每次回到前台重新按「今天」读一次，跨零点自动作废
+    this._deckExit = false;       // 甩出动画没走完就切后台，回来别再补一次「稍后决定」
     // 手势可能在后台被中断，回前台先把浮卡归位
     this.setData({ deckX: 0, deckRot: 0, deckDragging: false });
     this.checkOnboard();     // 先定引导层状态，避免和过期提示叠在一起
@@ -416,11 +417,20 @@ Page(theme.mixin({
     this._deckX0 = null;
     this._deckDx = 0;
     this._deckTap = null;
-    const deck = this.data.deck || [];
-    if (Math.abs(dx) > 64 && deck.length > 1) {
-      const step = dx < 0 ? 1 : -1;
-      const at = (this.data.deckAt + step + deck.length) % deck.length;
-      this.setData({ deckAt: at, deckCurrent: deck[at], deckX: 0, deckRot: 0, deckDragging: false });
+    // 往左或往右甩出去 = 稍后决定：卡片顺着甩的方向离场，今天不再出现
+    if (Math.abs(dx) > 64) {
+      const dir = dx < 0 ? -1 : 1;
+      // 先摘掉「拖动中」，等缓动生效再设终点，否则会直接跳过去
+      this.setData({ deckDragging: false });
+      wx.nextTick(() => {
+        this.setData({ deckX: dir * 520, deckRot: dir * 10 });
+      });
+      this._deckExit = true;
+      setTimeout(() => {
+        if (!this._deckExit) return;
+        this._deckExit = false;
+        this.deckLater();
+      }, 210);
       return;
     }
     this.setData({ deckX: 0, deckRot: 0, deckDragging: false });
@@ -433,6 +443,7 @@ Page(theme.mixin({
     this._deckX0 = null;
     this._deckDx = 0;
     this._deckTap = null;
+    this._deckExit = false;
     this.setData({ deckX: 0, deckRot: 0, deckDragging: false });
   },
 
