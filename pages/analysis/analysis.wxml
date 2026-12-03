@@ -113,7 +113,7 @@
         </view>
         <view class="persona-line">{{persona.line}}</view>
       </block>
-      <view class="persona-line" wx:else>再记 {{persona.need}} 条，就能算出一张画像。</view>
+      <view class="persona-line" wx:else>再记 {{persona.need}} 件，就能算出一张画像。</view>
       <view class="sec-note">记一条、做一次决定、删一条，这里都会跟着重算。</view>
     </view>
 
