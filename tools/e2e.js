@@ -20,6 +20,7 @@ const DAY = 86400000;
 // 过期种子统一用这个天数，断言从它生成，改种子不会再连带动文案断言
 const OVERDUE_DAYS = 3;
 const results = [];
+let restarts = 0;
 
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
@@ -34,10 +35,25 @@ function startIde() {
   const { spawn } = require('child_process');
   const child = spawn(
     'cmd.exe',
-    ['/c', '.\\cli.bat auto --project "' + PROJECT_PATH + '" --auto-port ' + AUTO_PORT],
+    ['/c', 'echo y| .\\cli.bat auto --project "' + PROJECT_PATH + '" --auto-port ' + AUTO_PORT],
     { cwd: IDE_DIR, detached: true, stdio: 'ignore', windowsHide: true }
   );
   child.unref();
+}
+
+// 只有会话真的废了（连接不上 / 卡住不回包）才走这里。
+// 每次重启工具，Electron 都会把一批缓存与配置换进回收站（单条 0–7 KB，
+// 一次几百条），所以重启次数要省着用：正常跑完不重启，留着窗口给下一轮。
+function restartIde() {
+  const { spawnSync } = require('child_process');
+  restarts++;
+  console.log('重启开发者工具（第 ' + restarts + ' 次）…');
+  spawnSync('cmd.exe', ['/c', '.\\cli.bat close --project "' + PROJECT_PATH + '"'],
+    { cwd: IDE_DIR, stdio: 'ignore', windowsHide: true, timeout: 30000 });
+  return sleep(5000).then(() => {
+    startIde();
+    return waitPort(90000);
+  });
 }
 
 async function waitPort(ms) {
@@ -172,16 +188,24 @@ function portOpen() {
   });
 }
 
-async function main() {
-  if (await portOpen()) {
-    console.log('自动化端口 ' + AUTO_PORT + ' 已在，跳过拉起工具');
-  } else {
+// 连上已有会话优先；连不上才重启一次工具。
+// forceFresh 用于「刚改过源码、怕工具里是旧包」的场合（node tools/e2e.js --fresh）
+async function openSession(forceFresh) {
+  if (forceFresh) {
+    if (await portOpen()) await restartIde();
+  } else if (await portOpen()) {
+    console.log('自动化端口 ' + AUTO_PORT + ' 已在，复用当前会话（不重启工具）');
+  }
+  if (!await portOpen()) {
     console.log('启用开发者工具自动化端口…');
     startIde();
     if (!await waitPort(90000)) throw new Error('自动化端口 ' + AUTO_PORT + ' 未就绪');
   }
   console.log('连接端口 ' + AUTO_PORT + '…');
-  const mp = await connectIde();
+  return connectIde();
+}
+
+async function suite(mp) {
 
   await mp.mockWxMethod('showModal', function (opts) {
     try { wx.setStorageSync('e2e_modal', (opts && opts.title) || 'no-title'); } catch (e) { /* 忽略 */ }
@@ -986,10 +1010,32 @@ async function main() {
   await mp.restoreWxMethod('showToast');
   await mp.restoreWxMethod('showActionSheet');
   await mp.close();
+}
 
+function summarize() {
   const passed = results.filter((r) => r.ok).length;
-  console.log('\n' + passed + ' 通过 / ' + (results.length - passed) + ' 失败');
+  console.log('\n' + passed + ' 通过 / ' + (results.length - passed) + ' 失败'
+    + '（本轮重启工具 ' + restarts + ' 次）');
   if (passed !== results.length) process.exitCode = 1;
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  const forceFresh = argv.indexOf('--fresh') >= 0;
+  let mp = await openSession(forceFresh);
+  try {
+    await suite(mp);
+  } catch (e) {
+    // 会话卡死（典型是改源码触发重编译后 automator 不回包）：
+    // 重启一次工具再整轮重跑，把「下一轮手动重启」合并进脚本里
+    console.log('首轮中断：' + e.message + '，重启工具后重跑一次');
+    try { await mp.close(); } catch (e2) { /* 连接可能已断 */ }
+    await restartIde();
+    results.length = 0;
+    mp = await connectIde();
+    await suite(mp);
+  }
+  summarize();
 }
 
 main().catch((e) => {
