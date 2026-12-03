@@ -369,7 +369,7 @@ async function main() {
   try {
     const tabs = [
       ['/pages/trash/trash', '回收站'],
-      ['/pages/analysis/analysis', '心动节奏'],
+      ['/pages/analysis/analysis', '心迹'],
       ['/pages/mine/mine', '我的']
     ];
     for (const pair of tabs) {
@@ -394,40 +394,40 @@ async function main() {
     record('到期条-其他 tab 展示', false, e.message);
   }
 
-  // ---------------- 心动节奏 ----------------
+  // ---------------- 心迹 ----------------
   try {
     const an = await openPage(mp, '/pages/analysis/analysis', '.sum-card');
     const lead = await textOfFirst(an, '.page-lead');
-    record('心动节奏-顶部说明', /最容易心动/.test(lead), lead);
+    record('心迹-顶部说明', /最容易心动/.test(lead), lead);
 
     const savedMoney = await textOf(await an.$('.sum-money'));
-    record('心动节奏-汇总累计省下', /¥100/.test(savedMoney), savedMoney);
+    record('心迹-汇总累计省下', /¥100/.test(savedMoney), savedMoney);
 
     const bars = await an.$$('.bar-row');
-    record('心动节奏-分类与金额条形图', bars.length >= 4, '条形=' + bars.length);
+    record('心迹-分类与金额条形图', bars.length >= 4, '条形=' + bars.length);
 
     const barMoneys = await an.$$('.bar-money');
     const catCount = ((await an.data()).categories || []).length;
     const firstMoney = barMoneys.length ? await textOf(barMoneys[0]) : '';
-    record('心动节奏-分类行并列显示金额', catCount > 0 && barMoneys.length === catCount && /^¥/.test(firstMoney),
+    record('心迹-分类行并列显示金额', catCount > 0 && barMoneys.length === catCount && /^¥/.test(firstMoney),
       '分类=' + catCount + ' 金额=' + barMoneys.length + ' 首行=' + firstMoney);
 
     const promoNum = await textOf(await an.$('.promo-num'));
     const promoName = await textOf(await an.$('.promo-name'));
-    record('心动节奏-下个大促倒计时', /\d+天/.test(promoNum) && /距离/.test(promoName), promoNum + ' ' + promoName);
+    record('心迹-下个大促倒计时', /\d+天/.test(promoNum) && /距离/.test(promoName), promoNum + ' ' + promoName);
 
     const personaTitle = await textOf(await an.$('.persona-title'));
     const tags = await an.$$('.persona-tag');
-    record('心动节奏-画像与标签', !!personaTitle && tags.length === 3, personaTitle + ' / 标签=' + tags.length);
+    record('心迹-画像与标签', !!personaTitle && tags.length === 3, personaTitle + ' / 标签=' + tags.length);
     const titleOk = ['周末最容易心动', '深夜最容易心动', '心动没有固定时间'].indexOf(personaTitle) >= 0;
     const firstTag = tags.length ? await textOf(tags[0]) : '';
-    record('心动节奏-标题与标签不重复', titleOk && !/型$/.test(firstTag) && /(%|个分类)$/.test(firstTag),
+    record('心迹-标题与标签不重复', titleOk && !/型$/.test(firstTag) && /(%|个分类)$/.test(firstTag),
       personaTitle + ' / ' + firstTag);
 
     const footNote = await textOf(await an.$('.foot-note'));
-    record('心动节奏-本地计算说明', /不上传/.test(footNote), footNote);
+    record('心迹-本地计算说明', /不上传/.test(footNote), footNote);
   } catch (e) {
-    record('心动节奏-渲染', false, e.message);
+    record('心迹-渲染', false, e.message);
   }
 
   // ---------------- 我的 ----------------

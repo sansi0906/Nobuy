@@ -44,7 +44,7 @@ function buildDemoList(now) {
     item({ name: '手冲咖啡豆', price: 128, category: '食品',
       createTime: now - 2 * HOUR, endTime: now + 4 * DAY }),
 
-    // ---- 我没买：撑起心动节奏的分类与时间分布 ----
+    // ---- 我没买：撑起心迹的分类与时间分布 ----
     item({ name: '蓝牙音箱', price: 599, category: '数码', state: 'skipped',
       createTime: at(7, 21), endTime: at(4, 21), decidedAt: at(4, 21) }),
     item({ name: '跑鞋', price: 499, category: '服饰', state: 'skipped',
