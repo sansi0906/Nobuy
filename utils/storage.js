@@ -669,17 +669,21 @@ function getInsights(now) {
     : (nightRatio >= 0.4 ? '深夜最容易心动' : '心动没有固定时间');
   const monthStart = new Date(new Date(now).getFullYear(), new Date(now).getMonth(), 1).getTime();
   const monthRecorded = all.filter(it => (it.createTime || 0) >= monthStart).length;
+  // 画像的正文按「分类 → 金额 → 时间」三句说，短句、不带分号，别读成报表
+  const catLine = topCat
+    ? '你记下的 ' + total + ' 件里，' + topCat.name + '有 ' + topCat.count + ' 件，占 ' + topCat.share + '%。'
+    : '你记下的 ' + total + ' 件分布得比较平均。';
+  const moneyLine = pricedCount
+    ? '平均一件 ¥' + formatMoney(avg) + '，最贵的一件 ¥' + formatMoney(max) + '。'
+    : '';
+  const timeLine = weekendRatio >= 0.5 ? '周末是你最容易起念头的时候。'
+    : (nightRatio >= 0.4 ? '夜里是你最容易起念头的时候。' : '');
   const persona = {
     enough,
     need: Math.max(0, PERSONA_MIN - total),
     title: personaTitle,
     tags: [catTag, moneyTag, '共 ' + total + ' 件'],
-    line: enough
-      ? '记下的 ' + total + ' 件里，' + (topCat ? topCat.name + ' 占了 ' + topCat.share + '%' : '分布比较均匀') + '。' +
-        (pricedCount ? '平均每笔 ¥' + formatMoney(avg) + '；单笔最高 ¥' + formatMoney(max) + '。' : '') +
-        (weekendRatio >= 0.5 ? '周末是你最容易起念的时候。'
-          : (nightRatio >= 0.4 ? '夜里是你最容易起念的时候。' : ''))
-      : ''
+    line: enough ? catLine + moneyLine + timeLine : ''
   };
 
   return {

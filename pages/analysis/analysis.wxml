@@ -26,7 +26,7 @@
     <view class="card sum-card">
       <view class="sum-cell">
         <view class="sum-num">{{skipped}}</view>
-        <view class="sum-key">忍住 · 件</view>
+        <view class="sum-key">忍住没买</view>
       </view>
       <view class="sum-gap"></view>
       <view class="sum-cell">
@@ -36,7 +36,7 @@
       <view class="sum-gap"></view>
       <view class="sum-cell">
         <view class="sum-num">{{total}}</view>
-        <view class="sum-key">记下 · 件</view>
+        <view class="sum-key">记下的</view>
       </view>
     </view>
 
