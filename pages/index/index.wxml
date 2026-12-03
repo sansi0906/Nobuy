@@ -96,7 +96,7 @@
      放在里面会让 position: fixed 相对内容而不是屏幕，弹层就会跑偏、跟着列表滚动 -->
 
 <!-- 到期浮动卡：一件一张，左右滑动切换，任意操作完就少一张 -->
-<view class="deck" wx:if="{{deckVisible && deckCurrent}}">
+<view class="deck {{themeClass}}" wx:if="{{deckVisible && deckCurrent}}">
   <view class="deck-behind deck-behind-2" wx:if="{{deck.length > 2}}"></view>
   <view class="deck-behind deck-behind-1" wx:if="{{deck.length > 1}}"></view>
   <view class="deck-card {{deckDragging ? '' : 'deck-snap'}}" style="transform: translateX({{deckX}}px) rotate({{deckRot}}deg)"
