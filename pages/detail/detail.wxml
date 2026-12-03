@@ -38,7 +38,10 @@
       </view>
 
       <view class="edit-block" wx:if="{{(item.state || 'cooling') === 'cooling'}}">
-        <view class="edit-label">冷静期至</view>
+        <view class="edit-label edit-label-row">
+          <text>冷静期至</text>
+          <text class="edit-label-val">{{extendDays > 0 ? extendPreview : endTimeText}}</text>
+        </view>
         <view class="edit-cats">
           <view class="edit-cat {{extendDays === 0 ? 'edit-cat-active' : ''}}"
                 data-d="0" bindtap="pickExtend">不变</view>
@@ -49,7 +52,6 @@
           <view class="edit-cat {{extendDays === 15 ? 'edit-cat-active' : ''}}"
                 data-d="15" bindtap="pickExtend">+15 天</view>
         </view>
-        <view class="extend-tip" wx:if="{{extendDays > 0}}">保存后截止：{{extendPreview}}</view>
       </view>
 
       <view class="edit-block">
@@ -74,9 +76,7 @@
   </view>
 
   <view class="card meta">
-    <view class="meta-row"><text class="k">分类</text><text class="v">{{item.category}}</text></view>
     <view class="meta-row"><text class="k">记录于</text><text class="v">{{createTimeText}}</text></view>
-    <view class="meta-row"><text class="k">冷静期至</text><text class="v">{{endTimeText}}</text></view>
   </view>
 
   <!-- 编辑态 -->

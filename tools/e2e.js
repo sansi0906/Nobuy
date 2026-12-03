@@ -583,7 +583,9 @@ async function main() {
     record('详情-倒计时文案', /还剩/.test(cdText), cdText);
 
     const metaRows = await detail.$$('.meta-row');
-    record('详情-信息卡三行', metaRows.length === 3, '行数=' + metaRows.length);
+    const metaText = metaRows.length ? await textOf(metaRows[0]) : '';
+    record('详情-信息卡只留记录于', metaRows.length === 1 && /记录于/.test(metaText),
+      '行数=' + metaRows.length + ' / ' + metaText);
   } catch (e) {
     record('详情-冷静中渲染', false, e.message);
   }
@@ -663,10 +665,15 @@ async function main() {
       if (/\+3\s*天/.test(await textOf(el))) { plus3 = el; break; }
     }
     if (!plus3) throw new Error('未找到 +3 天胶囊');
+    const beforeText = await textOf(await detail.$('.edit-label-val'));
     await plus3.tap();
     await sleep(300);
-    const tip = await textOf(await detail.$('.extend-tip'));
-    record('详情-延长预览文案', /保存后截止/.test(tip), tip);
+    const preview = await textOf(await detail.$('.edit-label-val'));
+    record('详情-冷静期至就地显示新时间',
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(preview) && preview !== beforeText,
+      beforeText + ' → ' + preview);
+    record('详情-不再有保存后截止提示', (await detail.$$('.extend-tip')).length === 0,
+      '提示条=' + (await detail.$$('.extend-tip')).length);
     await (await detail.$('.btn-primary')).tap();
     await sleep(700);
     const delta = Math.round(((await getItem(mp, 'e2e_counting')).endTime - before) / DAY);

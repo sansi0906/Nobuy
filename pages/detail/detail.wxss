@@ -14,7 +14,13 @@
 }
 .edit-chip:active { background: var(--a-100); }
 
-.extend-tip { margin-top: 12rpx; font-size: 22rpx; color: var(--ink-3); }
+/* 冷静期至：标签右边直接给日期时间，选了 +N 天就地变成新时间，不再另起一行说明 */
+.edit-label-row {
+  display: flex; align-items: baseline; justify-content: space-between;
+}
+.edit-label-val {
+  font-size: 26rpx; color: var(--ink); font-variant-numeric: tabular-nums;
+}
 
 .tag-lg { font-size: 24rpx; padding: 8rpx 24rpx }
 .tag-cooling   { background: var(--cooling-bg); color: var(--cooling-text); }
