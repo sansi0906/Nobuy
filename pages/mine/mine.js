@@ -11,17 +11,28 @@ Page(theme.mixin({
     unlockedCount: 0,
     totalAchievements: 0,
     dataOpen: false,
-    qrVisible: false
+    qrVisible: false,
+    dueCount: 0, dueHint: ''
   },
 
   onShow() {
     const achievements = store.getAchievements();
+    const due = store.getDueInfo();
     this.setData({
       profile: store.getProfile(),
       achievements,
       unlockedCount: achievements.filter(a => a.unlocked).length,
-      totalAchievements: achievements.length
+      totalAchievements: achievements.length,
+      dueCount: due.count,
+      dueHint: due.days >= 1 ? '最久已过 ' + due.days + ' 天' : ''
     });
+  },
+
+  // 到期条：其他 tab 也显示，点它回首页把浮卡叫出来
+  goDue() {
+    const app = getApp();
+    if (app && app.globalData) app.globalData.deckReopen = true;
+    wx.switchTab({ url: '/pages/index/index' });
   },
 
   goAchievements() {    wx.navigateTo({ url: '/pages/achievements/achievements' });

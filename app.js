@@ -25,5 +25,5 @@ App({
       demo.maybeSeedDemo(env);
     } catch (e) { /* 取不到环境信息就当正式版处理，宁可不写 */ }
   },
-  globalData: {}
+  globalData: { deckReopen: false }
 })

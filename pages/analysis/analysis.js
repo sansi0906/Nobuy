@@ -14,12 +14,16 @@ Page(theme.mixin({
     categories: [],
     buckets: [],
     promo: { name: '', days: 0, note: '', last: null },
-    persona: { enough: false, need: 0, title: '', tags: [], line: '' }
+    persona: { enough: false, need: 0, title: '', tags: [], line: '' },
+    dueCount: 0, dueHint: ''
   },
 
   onShow() {
     const ins = store.getInsights();
+    const due = store.getDueInfo();
     this.setData({
+      dueCount: due.count,
+      dueHint: due.days >= 1 ? '最久已过 ' + due.days + ' 天' : '',
       total: ins.total,
       skipped: ins.skipped,
       savedText: ins.savedText,
@@ -34,6 +38,13 @@ Page(theme.mixin({
   },
 
   goRecord() {
+    wx.switchTab({ url: '/pages/index/index' });
+  },
+
+  // 到期条：其他 tab 也显示，点它回首页把浮卡叫出来
+  goDue() {
+    const app = getApp();
+    if (app && app.globalData) app.globalData.deckReopen = true;
     wx.switchTab({ url: '/pages/index/index' });
   }
 }));

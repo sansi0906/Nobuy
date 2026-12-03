@@ -84,6 +84,12 @@ Page(theme.mixin({
       if (hasDue && this.data.tab !== 'cooling') this.setData({ tab: 'cooling' });
     }
     this.refresh();
+    // 从其他 tab 的到期条点过来：把浮卡重新叫出来（等同点首页那条橙条）
+    const app = getApp();
+    if (app && app.globalData && app.globalData.deckReopen) {
+      app.globalData.deckReopen = false;
+      this.deckReopen();
+    }
     this.setData({ profile: store.getProfile() });
     if (this.data.timer) clearInterval(this.data.timer);
     const timer = setInterval(() => this.refresh(), 30000);

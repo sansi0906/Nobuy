@@ -706,9 +706,20 @@ function getInsights(now) {
   };
 }
 
+// 到期待决定：几件、最久过了几天。首页浮卡和各 tab 的提示条共用这个口径
+function getDueInfo(now) {
+  now = now || Date.now();
+  const expired = getAll()
+    .filter(it => (it.state || 'cooling') === 'cooling' && now > it.endTime)
+    .sort((a, b) => a.endTime - b.endTime);
+  const days = expired.length ? Math.floor((now - expired[0].endTime) / DAY_MS) : 0;
+  return { count: expired.length, days };
+}
+
 module.exports = {
   getAll, getById, add, update, trash, destroy, clearAll,
   getByState, getTrashed, getStats, clearTrashed,
+  getDueInfo,
   createId, DURATIONS,
   formatCountdown, formatDateTime,
   getProfile, saveProfile,

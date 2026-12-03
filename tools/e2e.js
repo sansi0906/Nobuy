@@ -365,6 +365,35 @@ async function main() {
     record('首页-渲染', false, e.message);
   }
 
+  // ---------------- 其他 tab 的到期条（与首页同一条） ----------------
+  try {
+    const tabs = [
+      ['/pages/trash/trash', '回收站'],
+      ['/pages/analysis/analysis', '心动节奏'],
+      ['/pages/mine/mine', '我的']
+    ];
+    for (const pair of tabs) {
+      await mp.switchTab(pair[0]);
+      await sleep(800);
+      const p = await mp.currentPage();
+      const bar = await p.$('.due');
+      const title = bar ? await textOf(await p.$('.due-title')) : '';
+      record('到期条-' + pair[1], !!bar && /1 件到点了/.test(title), title || '未出现');
+    }
+
+    // 从其他 tab 点条：回首页并把浮卡叫出来
+    await mp.switchTab('/pages/mine/mine');
+    await sleep(700);
+    await (await (await mp.currentPage()).$('.due')).tap();
+    await sleep(1100);
+    const home = await mp.currentPage();
+    record('到期条-点击回首页叫出浮卡',
+      /index/.test(home.path) && (await home.$$('.deck')).length === 1,
+      '页=' + home.path + ' 卡片=' + (await home.$$('.deck')).length);
+  } catch (e) {
+    record('到期条-其他 tab 展示', false, e.message);
+  }
+
   // ---------------- 心动节奏 ----------------
   try {
     const an = await openPage(mp, '/pages/analysis/analysis', '.sum-card');

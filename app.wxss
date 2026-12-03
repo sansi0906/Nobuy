@@ -109,6 +109,37 @@ page {
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* 到期提示条：首页与其余三个 tab 共用一套样式，保证同一条提示长一个样 */
+.due {
+  display: flex; align-items: center;
+  background: var(--accent-soft);
+  border: 1rpx solid var(--a-100);
+  border-radius: var(--r-2);
+  padding: 22rpx 24rpx;
+  margin-bottom: 24rpx;
+}
+.due:active { opacity: 0.85 }
+.due-dot {
+  width: 12rpx; height: 12rpx; border-radius: 50%;
+  background: var(--accent);
+  margin-right: 14rpx; flex-shrink: 0;
+  animation: due-pulse 1.6s infinite;
+}
+@keyframes due-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.25); }
+}
+.due-title { flex-shrink: 0; font-size: 27rpx; color: var(--accent-deep); font-weight: 700; }
+.due-hint {
+  flex: 1; min-width: 0; margin-left: 12rpx;
+  font-size: 23rpx; color: var(--accent-deep); opacity: 0.75;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.due-go {
+  flex-shrink: 0; margin-left: 16rpx;
+  font-size: 24rpx; color: var(--accent-deep); font-weight: 600;
+}
+
 /* 卡片依次上浮：靠 --i 变量错开，最多错开 5 档 */
 .card {
   background: var(--n-0);

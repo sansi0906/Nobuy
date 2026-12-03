@@ -1,5 +1,12 @@
 <!--pages/trash/trash.wxml-->
 <view class="page {{themeClass}}">
+  <view class="due" wx:if="{{dueCount > 0}}" bindtap="goDue"
+        aria-role="button" aria-label="{{dueCount}} 件到点了，去决定">
+    <view class="due-dot"></view>
+    <view class="due-title">{{dueCount}} 件到点了</view>
+    <view class="due-hint" wx:if="{{dueHint}}">{{dueHint}}</view>
+    <view class="due-go">去决定 ›</view>
+  </view>
   <view class="tip" wx:if="{{list.length > 0}}">删掉的想法先放在这里，随时可以还原。</view>
 
   <block wx:if="{{list.length > 0}}">
