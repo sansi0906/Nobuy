@@ -37,36 +37,6 @@
 .result-right { display: flex; align-items: center; flex-shrink: 0; margin-left: 16rpx; }
 .result-link { font-size: 24rpx; color: var(--accent-deep); font-weight: 600; margin-right: 4rpx; }
 
-/* 到点提示：软橙底一行，只报件数与最久多久，点进去逐个决定 */
-.due {
-  display: flex; align-items: center;
-  background: var(--accent-soft);
-  border: 1rpx solid var(--a-100);
-  border-radius: var(--r-2); padding: 22rpx 24rpx;
-  margin-bottom: 28rpx
-}
-.due:active { opacity: 0.85 }
-.due-dot {
-  width: 12rpx; height: 12rpx; border-radius: 50%;
-  background: var(--accent);
-  margin-right: 14rpx; flex-shrink: 0;
-  animation: pulse 1.6s infinite;
-}
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(1.25); }
-}
-.due-title { flex-shrink: 0; font-size: 27rpx; color: var(--accent-deep); font-weight: 700; }
-.due-hint {
-  flex: 1; min-width: 0; margin-left: 12rpx;
-  font-size: 23rpx; color: var(--accent-deep); opacity: 0.75;
-  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-}
-.due-go {
-  flex-shrink: 0; margin-left: 16rpx;
-  font-size: 24rpx; color: var(--accent-deep); font-weight: 600;
-}
-
 /* 三段切换：文字 + 橙下划线，不用胶囊底槽 */
 .seg {
   display: flex;
