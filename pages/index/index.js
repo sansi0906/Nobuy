@@ -388,6 +388,10 @@ Page(theme.mixin({
     if (!e.touches || !e.touches.length) return;
     this._deckX0 = e.touches[0].clientX;
     this._deckDx = 0;
+    // 手指落点若在按钮上，先记住是哪个动作：轻点时手指难免抖一两像素，
+    // 抖一下框架就不再补发 tap，按钮就会「点不动」，所以点击在 touchend 里自己判
+    this._deckTap = (e.target && e.target.dataset && e.target.dataset.act) || null;
+    this._deckT0 = Date.now();
     if (this.data.deckDragging) return;
     this.setData({ deckDragging: true });
   },
@@ -407,8 +411,11 @@ Page(theme.mixin({
   deckEnd() {
     if (this._deckX0 == null) return;
     const dx = this._deckDx || 0;
+    const tapAct = this._deckTap;
+    const tapMs = Date.now() - (this._deckT0 || 0);
     this._deckX0 = null;
     this._deckDx = 0;
+    this._deckTap = null;
     const deck = this.data.deck || [];
     if (Math.abs(dx) > 64 && deck.length > 1) {
       const step = dx < 0 ? 1 : -1;
@@ -417,13 +424,32 @@ Page(theme.mixin({
       return;
     }
     this.setData({ deckX: 0, deckRot: 0, deckDragging: false });
+    // 位移很小且按在按钮上、按下时间不长 → 当成一次点击
+    if (tapAct && Math.abs(dx) <= 8 && tapMs < 700) this.runDeckAct(tapAct);
   },
   // 手势被打断（来电、切后台、鼠标移出卡片再松开）时也要归位，
   // 否则卡片会停在被拖走的位置，看着像“界面坏了”
   deckCancel() {
     this._deckX0 = null;
     this._deckDx = 0;
+    this._deckTap = null;
     this.setData({ deckX: 0, deckRot: 0, deckDragging: false });
+  },
+
+  // 浮卡按钮的 tap 兜底（键盘/读屏、自动化 tap 都走这里），
+  // 与 touchend 里的判定共用 400ms 去重，避免同一指两遍
+  deckTap(e) {
+    const act = e && e.currentTarget && e.currentTarget.dataset
+      ? e.currentTarget.dataset.act : '';
+    if (act) this.runDeckAct(act);
+  },
+  runDeckAct(act) {
+    const t = Date.now();
+    if (t - (this._deckActAt || 0) < 400) return;
+    this._deckActAt = t;
+    if (act === 'buy') this.deckBought();
+    else if (act === 'skip') this.deckSkip();
+    else if (act === 'later') this.deckLater();
   },
 
   // 我没买：直接下判定，不问答、不出图

@@ -112,12 +112,12 @@
     </view>
     <view class="deck-meta">{{deckCurrent.overdueText}}</view>
     <view class="deck-btns">
-      <view class="deck-btn deck-btn-buy" catchtap="deckBought"
+      <view class="deck-btn deck-btn-buy" data-act="buy" catchtap="deckTap"
             aria-role="button" aria-label="这件我买了">我买了</view>
-      <view class="deck-btn deck-btn-skip" catchtap="deckSkip"
+      <view class="deck-btn deck-btn-skip" data-act="skip" catchtap="deckTap"
             aria-role="button" aria-label="这件我没买">我没买</view>
     </view>
-    <view class="deck-later" catchtap="deckLater"
+    <view class="deck-later" data-act="later" catchtap="deckTap"
           aria-role="button" aria-label="稍后决定，今天不再提醒">稍后决定</view>
   </view>
   <view class="deck-hint" wx:if="{{deck.length > 1}}">左右滑动 · 还有 {{deck.length - 1}} 件</view>

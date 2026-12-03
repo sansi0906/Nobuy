@@ -882,6 +882,40 @@ async function main() {
     record('首页-首次引导出现', false, e.message);
   }
 
+  // ---------------- 浮卡按钮轻点（手指抖动容错） ----------------
+  // 真机上点按钮时手指常带一两像素位移，框架就不再补发 tap；
+  // 浮卡的点击判定必须自己从 touchstart/touchend 里算，否则按钮「点不动」。
+  try {
+    await mp.callWxMethod('setStorageSync', 'wishList', [
+      { id: 'e2e_tap_1', name: '轻点甲', price: 88, qty: 1, remark: '', category: '数码',
+        state: 'cooling', createTime: now - 5 * DAY, endTime: now - 3 * DAY },
+      { id: 'e2e_tap_2', name: '轻点乙', price: 66, qty: 1, remark: '', category: '家居',
+        state: 'cooling', createTime: now - 4 * DAY, endTime: now - 2 * DAY }
+    ]);
+    await mp.callWxMethod('setStorageSync', 'deckLater', '');
+    await mp.reLaunch('/pages/index/index');
+    await sleep(1200);
+    const page = await mp.currentPage();
+    const btn = await page.$('.deck-btn-skip');
+    const size = await btn.size();
+    const off = await btn.offset();
+    const cx = off.left + size.width / 2;
+    const cy = off.top + size.height / 2;
+    const tp = (x, y) => [{ identifier: 0, pageX: x, pageY: y, clientX: x, clientY: y }];
+    await btn.touchstart({ touches: tp(cx, cy) });
+    await sleep(40);
+    await btn.touchmove({ touches: tp(cx + 3, cy + 1) });
+    await sleep(40);
+    await btn.touchend({ touches: [], changeTouches: tp(cx + 3, cy + 1) });
+    await sleep(900);
+    const d = await page.data();
+    record('首页-浮卡按钮轻点可用（带 3px 抖动）',
+      d.deck.length === 1 && d.deckCurrent && d.deckCurrent.name === '轻点乙',
+      'deck=' + d.deck.length + ' 当前=' + (d.deckCurrent && d.deckCurrent.name));
+  } catch (e) {
+    record('首页-浮卡按钮轻点可用（带 3px 抖动）', false, e.message);
+  }
+
   // 清场
   await mp.callWxMethod('removeStorageSync', 'wishList');
   await mp.callWxMethod('removeStorageSync', 'onboardDone');
