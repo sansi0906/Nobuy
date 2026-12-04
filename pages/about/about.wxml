@@ -2,7 +2,7 @@
 <view class="page {{themeClass}}">
 
   <view class="card brand">
-    <image class="logo" src="/images/logo.png" mode="aspectFit"></image>
+    <image class="logo" src="{{logoPath}}" mode="aspectFit"></image>
     <view class="name">念起且缓</view>
     <view class="slogan">把想买的，先放一放</view>
   </view>
@@ -36,3 +36,4 @@
 
   <view class="footer">本工具仅辅助你记录与延后决策，不构成任何消费建议。</view>
 </view>
+

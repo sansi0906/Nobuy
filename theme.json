@@ -1,20 +1,20 @@
 {
   "light": {
-    "navigationBarBackgroundColor": "#EEF1F3",
+    "navigationBarBackgroundColor": "#FBF8F2",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#EEF1F3",
+    "backgroundColor": "#FBF8F2",
     "backgroundTextStyle": "dark",
-    "tabBarColor": "#5D6B74",
-    "tabBarSelectedColor": "#CC5E3A",
-    "tabBarBackgroundColor": "#FFFFFF"
+    "tabBarColor": "#8C857A",
+    "tabBarSelectedColor": "#BF5330",
+    "tabBarBackgroundColor": "#FDFBF6"
   },
   "dark": {
-    "navigationBarBackgroundColor": "#1A2126",
+    "navigationBarBackgroundColor": "#16130F",
     "navigationBarTextStyle": "white",
-    "backgroundColor": "#1A2126",
+    "backgroundColor": "#16130F",
     "backgroundTextStyle": "light",
-    "tabBarColor": "#8C9AA4",
-    "tabBarSelectedColor": "#DE7B4F",
-    "tabBarBackgroundColor": "#202931"
+    "tabBarColor": "#8E877A",
+    "tabBarSelectedColor": "#CC7A5A",
+    "tabBarBackgroundColor": "#1C1812"
   }
 }

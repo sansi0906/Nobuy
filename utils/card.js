@@ -49,8 +49,8 @@ async function paint(canvas, ctx, opt) {
   ctx.fillStyle = COLORS.bg;
   ctx.fillRect(0, 0, W, H);
 
-  // 顶部：左 logo，右日期
-  const logo = await loadImage(canvas, opt.logoPath || '/images/logo.png');
+  // 顶部：左 logo，右日期（分享卡只有 96px，用单颗墨滴，涟漪在这个尺寸会糊）
+  const logo = await loadImage(canvas, opt.logoPath || '/images/logo_drop.png');
   if (logo) ctx.drawImage(logo, PAD, 100, 96, 96);
   ctx.textAlign = 'right';
   ctx.textBaseline = 'alphabetic';

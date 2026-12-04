@@ -8,7 +8,7 @@
 .me-avatar {
   width: 100rpx; height: 100rpx; border-radius: 50%;
   flex-shrink: 0; background: var(--accent-soft);
-  padding: 12rpx; box-sizing: border-box;
+  padding: 4rpx; box-sizing: border-box;
 }
 .me-info { flex: 1; margin-left: 24rpx }
 .me-name { font-size: 32rpx; font-weight: 700; color: var(--ink); }
@@ -122,3 +122,4 @@
   margin-top: 32rpx; text-align: center;
   font-size: 22rpx; color: var(--ink-3);
 }
+

@@ -47,7 +47,8 @@
   .card { background: var(--n-0); border: 0.5px solid var(--n-100); border-radius: 12px;
     padding: 16px; box-shadow: var(--sh-1); }
   .row { display: flex; align-items: center; }
-  .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--a-50); flex-shrink: 0; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--a-50); flex-shrink: 0; overflow: hidden; }
+  .avatar img { width: 100%; height: 100%; object-fit: contain; }
   .hero-name { font-family: var(--kai); font-size: 17px; letter-spacing: .5px; }
   .hero-sub { font-size: 12px; color: var(--n-600); margin-top: 3px; }
   .bar { margin-bottom: 14px; padding: 12px 14px; font-size: 12px; color: var(--n-600); }
@@ -130,6 +131,7 @@
   .nl em { font-style: normal; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--n-900); }
   .nl em.money { color: var(--a-700); }
   .nl.dim { color: var(--n-600); }
+  .brandlogo { width: 112px; height: 112px; margin: 0 auto 12px; display: block; }
 </style>
 </head>
 <body>
@@ -139,7 +141,7 @@
   <div class="nav">首页</div>
   <div class="body">
     <div class="row" style="padding:4px 4px 14px">
-      <div class="avatar"></div>
+      <div class="avatar"><img src="../images/logo_drop.png" alt=""></div>
       <div style="margin-left:12px">
         <div class="hero-name">阿澈</div>
         <div class="hero-sub">冷静中 · 还有 3 件在等</div>
@@ -248,7 +250,7 @@
   <div class="nav">关于</div>
   <div class="body">
     <div class="card brand">
-      <div class="mark"><div class="drop"></div><div class="line"></div></div>
+      <img class="brandlogo" src="../images/logo.png" alt="">
       <div class="name">念起且缓</div>
       <div class="slogan">把想买的，先放一放</div>
     </div>
@@ -273,5 +275,7 @@
 
 </body>
 </html>
+
+
 
 

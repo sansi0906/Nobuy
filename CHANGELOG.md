@@ -841,3 +841,23 @@ v1.2.4 之后确认不走云端：不引入云开发、不做订阅消息。产�
 - 对照图 `docs/logo-preview/tab-line-sheet.png`（162/81/40/27 四档 × 两种状态）。
 - 预览页 `docs/preview-paper*.html` 底栏图标由灰方块换成真实 png，浅/深两张预览已重渲染。
 - 踩坑：PowerShell 变量大小写不敏感，`$N` 被 `foreach ($n in $names)` 覆盖成字符串，`New-Object Bitmap($N,$N,…)` 报 Cannot convert "home"；改用 `$SZ`。
+
+## 四十一、接入定稿 Logo（墨滴版）与设计稿全套资产
+
+**资产**（全部来自 `念起且缓_设计图`，代码里用相对路径，不依赖桌面目录）
+- `images/logo.png`：`Logo_透明底_彩色_1024` → 192px（关于页品牌位，滴 + 涟漪）
+- `images/logo_dark.png`：`Logo_深色底_1024` 逐像素转 alpha（黑底消失，朱砂滴留下）→ 192px
+- `images/logo_drop.png` / `logo_drop_dark.png`：从上面两张裁出墨滴（实测框 x335 y255 360×360）→ 192px，给头像 / 空态 / 引导 / 分享卡这些小尺寸场景，涟漪在 70px 以下会糊成灰影
+- `images/logo_256.png`：完整版 256px 备用
+- 8 张 tab 图标直接换成 `04_小程序四个图标` 的 96px 成品，文件名与 `app.json` 不变
+- `icon_plus.png` / `icon_top_gold.png`：原来那对金黄 3D 圆钮与纸感冲突，重画成朱砂实心圆 + 纸白十字 / 上箭头（`tools/draw_side_icons.ps1`）
+
+**代码**
+- `utils/theme.js` 新增 `logoPath()` / `dropPath()`，随浅深两态切换图片，`mixin` 与 `refreshPages` 一并注入，所有页面 `src="{{logoPath}}"` / `{{dropPath}}`，不再硬编码 png（深色下黑墨滴本会看不见）
+- `applyNav()` 底色 `#141A1E / #EFF1F2` → `#16130F / #FBF8F2`
+- `theme.json` 与 `app.json` 的导航栏、页面底色、tabBar 三色全部改暖：浅色底 `#FDFBF6`、未选 `#8C857A`、选中 `#BF5330`；深色底 `#1C1812`、选中 `#CC7A5A`。**原生 tabBar 本来就能跟深色走（走 theme.json），之前说法作废**
+- 头像位 padding 收紧（`hero-avatar 12→4rpx`、`me-avatar 12→4rpx`、`avatar 24→10rpx`），否则墨滴在圆里太小
+- 关于页 `.logo` 144 → 168rpx
+- 分享卡 canvas 默认图改 `logo_drop.png`（96px 尺寸下涟漪无意义）
+
+**验证**：WXML 正常；单测 148 / 0；e2e 98 / 0；真机截图三页（`docs/shots/*-4x.png`）；浅深两版预览重渲染。

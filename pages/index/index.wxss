@@ -8,7 +8,7 @@
   width: 88rpx; height: 88rpx; border-radius: 50%;
   flex-shrink: 0; background: var(--n-0); box-sizing: border-box;
 }
-.hero-avatar-default { padding: 12rpx; background: var(--accent-soft); }
+.hero-avatar-default { padding: 4rpx; background: var(--accent-soft); }
 .hero-text { flex: 1; margin-left: 24rpx }
 .hero-name { font-size: 34rpx; font-weight: 700; color: var(--ink); letter-spacing: 1rpx; }
 .hero-name-empty { font-weight: 400; color: var(--ink-3); }
@@ -278,9 +278,9 @@
   position: fixed; right: 20rpx; bottom: 32rpx;
   display: flex; flex-direction: column;
   padding: 14rpx;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(253, 251, 246, 0.95);
   border-radius: 28rpx;
-  box-shadow: 0 10rpx 30rpx rgba(27, 35, 41, 0.10);
+  box-shadow: 0 10rpx 30rpx rgba(92, 78, 55, 0.12);
   z-index: 30;
 }
 .side-btn {
@@ -430,3 +430,6 @@
 .deck.theme-light .deck-later { color: var(--n-400); }
 .deck.theme-light .deck-price-zero { color: var(--n-400); }
 .deck.theme-light .deck-hint { color: var(--n-400); }
+
+
+

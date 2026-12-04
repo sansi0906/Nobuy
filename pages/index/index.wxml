@@ -4,7 +4,7 @@
   <view class="hero">
     <view class="hero-row">
       <image wx:if="{{profile.avatar}}" class="hero-avatar" src="{{profile.avatar}}" mode="aspectFill"></image>
-      <image wx:else class="hero-avatar hero-avatar-default" src="/images/logo.png" mode="aspectFit"></image>
+      <image wx:else class="hero-avatar hero-avatar-default" src="{{dropPath}}" mode="aspectFit"></image>
       <view class="hero-text">
         <view class="hero-name {{profile.nickname ? '' : 'hero-name-empty'}}">{{profile.nickname || '暂无昵称'}}</view>
         <view class="hero-sub">把想买的，先放一放。</view>
@@ -83,7 +83,7 @@
 
   <!-- 空状态（列表为空时才出现，新增入口统一走右侧半月「+」） -->
   <view class="empty" wx:else>
-    <image class="empty-logo" src="/images/logo.png" mode="aspectFit"></image>
+    <image class="empty-logo" src="{{dropPath}}" mode="aspectFit"></image>
     <view class="empty-title">{{emptyTitle}}</view>
     <view class="empty-sub" wx:if="{{tab === 'cooling'}}">把想买的先记下来，过几天再看是不是真的需要</view>
     <view class="empty-sub" wx:elif="{{tab === 'skipped'}}">忍住的东西会收在这一栏</view>
@@ -140,7 +140,7 @@
 <!-- 首次引导 -->
 <view class="onboard-mask" wx:if="{{showOnboard}}" catchtap="closeOnboard">
   <view class="onboard-card" catchtap="noop">
-    <image class="onboard-logo" src="/images/logo.png" mode="aspectFit"></image>
+    <image class="onboard-logo" src="{{dropPath}}" mode="aspectFit"></image>
     <view class="onboard-lead">想买，先记下。</view>
     <view class="onboard-lead2">冷静期过后，只问一句：有用吗？</view>
     <view class="onboard-lead3">它不催你，只把冲动往后挪一挪。</view>
@@ -159,3 +159,5 @@
     <image class="side-icon" src="/images/icon_plus.png" mode="aspectFit" />
   </view>
 </view>
+
+

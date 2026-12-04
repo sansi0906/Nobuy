@@ -13,7 +13,7 @@
   <!-- 头像昵称 -->
   <view class="card me" bindtap="goEditProfile">
     <image wx:if="{{profile.avatar}}" class="me-avatar" src="{{profile.avatar}}" mode="aspectFill"></image>
-    <image wx:else class="me-avatar me-avatar-default" src="/images/logo.png" mode="aspectFit"></image>
+    <image wx:else class="me-avatar me-avatar-default" src="{{dropPath}}" mode="aspectFit"></image>
     <view class="me-info">
       <view class="me-name">{{profile.nickname || '点这里设置昵称和头像'}}</view>
       <view class="me-sub" wx:if="{{profile.nickname}}">修改头像与昵称</view>
@@ -96,3 +96,5 @@
     <view class="qr-tip">只分享给需要的人，不换取任何奖励</view>
   </view>
 </view>
+
+

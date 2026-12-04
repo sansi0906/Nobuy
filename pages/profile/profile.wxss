@@ -27,7 +27,7 @@
   background: var(--accent-soft);
 }
 .avatar-default {
-  padding: 24rpx;
+  padding: 10rpx;
   box-sizing: border-box;
   background: var(--accent-soft);
   border: 2rpx solid var(--n-100);
@@ -133,3 +133,4 @@
   font-size: 22rpx; line-height: 1.6;
   color: var(--ink-3);
 }
+

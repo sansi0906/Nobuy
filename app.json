@@ -12,10 +12,10 @@
     "pages/about/about"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#EEF1F3",
+    "navigationBarBackgroundColor": "#FBF8F2",
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "念起且缓",
-    "backgroundColor": "#EEF1F3",
+    "backgroundColor": "#FBF8F2",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
@@ -41,3 +41,4 @@
   "darkmode": true,
   "themeLocation": "theme.json"
 }
+

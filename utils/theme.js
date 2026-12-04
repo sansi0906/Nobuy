@@ -32,14 +32,24 @@ function themeClass() {
   return 'theme-' + resolve();
 }
 
+// 品牌图：墨滴在深色底上会看不见，深色换成朱砂水滴那版
+function logoPath() {
+  return resolve() === 'dark' ? '/images/logo_dark.png' : '/images/logo.png';
+}
+
+// 小尺寸（头像、空态、分享卡）只用那颗墨滴：涟漪缩到 70px 以下会糊成灰影
+function dropPath() {
+  return resolve() === 'dark' ? '/images/logo_drop_dark.png' : '/images/logo_drop.png';
+}
+
 function modeLabel() {
   return getMode() === 'light' ? '始终浅色' : '跟随系统';
 }
 
-// 导航栏 / 上拉背景跟随当前解析结果
+// 导航栏 / 上拉背景跟随当前解析结果（暖纸色，不是冷灰）
 function applyNav() {
   const dark = resolve() === 'dark';
-  const bg = dark ? '#141A1E' : '#EFF1F2';
+  const bg = dark ? '#16130F' : '#FBF8F2';
   try {
     wx.setNavigationBarColor({
       frontColor: dark ? '#ffffff' : '#000000',
@@ -73,18 +83,19 @@ function mixin(opts) {
   const origLoad = opts.onLoad;
   const origShow = opts.onShow;
   o.onLoad = function (q) {
-    this.setData({ themeClass: themeClass(), themeModeLabel: modeLabel() });
+    this.setData({ themeClass: themeClass(), themeModeLabel: modeLabel(), logoPath: logoPath(), dropPath: dropPath() });
     applyNav();
     if (origLoad) origLoad.call(this, q);
   };
   o.onShow = function () {
-    this.setData({ themeClass: themeClass(), themeModeLabel: modeLabel() });
+    this.setData({ themeClass: themeClass(), themeModeLabel: modeLabel(), logoPath: logoPath(), dropPath: dropPath() });
     applyNav();
     if (origShow) origShow.call(this);
   };
   o.data = Object.assign({}, opts.data, {
     themeClass: themeClass(),
-    themeModeLabel: modeLabel()
+    themeModeLabel: modeLabel(),
+    logoPath: logoPath(), dropPath: dropPath()
   });
   return o;
 }
@@ -95,7 +106,7 @@ function refreshPages() {
   if (typeof getCurrentPages !== 'function') return;
   getCurrentPages().forEach(p => {
     if (p && typeof p.setData === 'function') {
-      p.setData({ themeClass: themeClass(), themeModeLabel: modeLabel() });
+      p.setData({ themeClass: themeClass(), themeModeLabel: modeLabel(), logoPath: logoPath(), dropPath: dropPath() });
     }
   });
 }
@@ -105,8 +116,12 @@ module.exports = {
   setMode,
   modeLabel,
   themeClass,
+  logoPath,
+  dropPath,
   resolve,
   applyNav,
   mixin,
   refreshPages
 };
+
+
