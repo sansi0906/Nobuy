@@ -840,7 +840,7 @@ v1.2.4 之后确认不走云端：不引入云开发、不做订阅消息。产�
 - 首页=带折角的一页纸，心迹=纸上一道折痕（平—跌—平），回收站=一只搁置的匣，我的=头肩弧线；替换原 3D 灰陶/橙陶 png，文件名与 `app.json` 不变。
 - 对照图 `docs/logo-preview/tab-line-sheet.png`（162/81/40/27 四档 × 两种状态）。
 - 预览页 `docs/preview-paper*.html` 底栏图标由灰方块换成真实 png，浅/深两张预览已重渲染。
-- 踩坑：PowerShell 变量大小写不敏感，`N` 被 `foreach ($n in $names)` 覆盖成字符串，`New-Object Bitmap($N,$N,…)` 报 Cannot convert "home"；改用 `$SZ`。
+- 踩坑：PowerShell 变量大小写不敏感，`N` 被 `foreach (n in $names)` 覆盖成字符串，`New-Object Bitmap($N,$N,…)` 报 Cannot convert "home"；改用 `$SZ`。
 
 ## 四十一、接入定稿 Logo（墨滴版）与设计稿全套资产
 
@@ -1059,4 +1059,16 @@ v1.2.4 之后确认不走云端：不引入云开发、不做订阅消息。产�
 e2e 99 → 101。以后谁改这几句，跑一遍就红。
 
 **验证**：check_wxml 正常；xref 无致命（`.empty-sub` 从此被用上，另 5 个空壳类仍在账上）；contrast 全绿；单测 183/0；e2e 101/0；coverage 真缺口 0。
+
+
+
+## 五十四、到期条收归首页，导航栏标题加体检
+
+**「1 件已到期」原来四个 tab 各挂一条**。心迹、回收站、我的都不是处理到期的地方，同一条提醒在四个页面重复出现，等于到处催人。现在只留首页那一条：另外三个页面删掉提示条与 `dueCount`/`goDue`，首页那条仍可点开浮卡直接去决定。
+
+**导航栏标题体检 `tools/navtitle.js`**。这个坑不好用眼睛发现——某页标题漏配、或者被 `navigationStyle: custom` 顶掉、或者长到被微信截断，界面看着就是"这页没标题"。脚本直接比对 `app.json` 的页面清单与各页 `navigationBarTitleText`：每页必须有标题、不超过 10 字、tab 页必须和底栏文字一字不差、不许用 `custom`。首跑 25 项全通过（10 页 × 2 + window 默认 + 4 个 tab 一致性）。
+
+现状记录：**10 个页面都配了各自的居中导航栏标题**，tab 页分别是「首页 / 心迹 / 回收站 / 我的」，和底栏文字一致。
+
+**验证**：check_wxml 正常；xref 无致命；contrast 全绿；单测 183/0；e2e 102/0（到期条三条由"其他 tab 都显示"改成"其他 tab 都不出现，首页仍有且可点开浮卡"）。
 

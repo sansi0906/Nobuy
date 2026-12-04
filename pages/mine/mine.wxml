@@ -1,14 +1,6 @@
 <!--pages/mine/mine.wxml-->
 <view class="page {{themeClass}}">
 
-  <!-- 到期提示：和首页同一条，点它回首页把浮卡叫出来 -->
-  <view class="due" wx:if="{{dueCount > 0}}" bindtap="goDue"
-        aria-role="button" aria-label="{{dueCount}} 件已到期，去决定">
-    <view class="due-dot"></view>
-    <view class="due-title">{{dueCount}} 件已到期</view>
-    <view class="due-go">去决定 ›</view>
-  </view>
-
   <!-- 头像昵称 -->
   <view class="card me" bindtap="goEditProfile">
     <image wx:if="{{profile.avatar}}" class="me-avatar" src="{{profile.avatar}}" mode="aspectFill"></image>
