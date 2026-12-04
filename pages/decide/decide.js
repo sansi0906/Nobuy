@@ -57,7 +57,12 @@ Page(theme.mixin({
   confirm() {
     store.update(this.data.id, { state: 'bought', decidedAt: Date.now() });
     wx.showToast({ title: '已记下这次购买', icon: 'none' });
-    setTimeout(() => {
+    // 留 800ms 让人看见 toast 再跳。这段时间里「再想想」仍然可点 ——
+    // 若真有人点了，这条定时器必须能被 cancel 掉，否则他会自己退回详情后
+    // 又被硬拽到首页，像是点错了按钮。
+    if (this._pendingTab) clearTimeout(this._pendingTab);
+    this._pendingTab = setTimeout(() => {
+      this._pendingTab = null;
       wx.switchTab({ url: '/pages/index/index' });
     }, 800);
   },
@@ -67,5 +72,12 @@ Page(theme.mixin({
     this.confirm();
   },
 
-  cancel() { wx.navigateBack(); }
+  cancel() {
+    if (this._pendingTab) { clearTimeout(this._pendingTab); this._pendingTab = null; }
+    wx.navigateBack();
+  },
+
+  onUnload() {
+    if (this._pendingTab) { clearTimeout(this._pendingTab); this._pendingTab = null; }
+  }
 }));

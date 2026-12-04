@@ -153,7 +153,9 @@ Page(theme.mixin({
   },
 
   onCancel() {
-    if (!this.data.dirty) { wx.navigateBack(); return; }
+    // 已经记下、只等 600ms 退回的这段，不该再问「放弃这次记录？」——
+    // 文案会跟事实相反，人也以为自己没保存成功
+    if (this._saved || !this.data.dirty) { wx.navigateBack(); return; }
     wx.showModal({
       title: '放弃这次记录？', content: '已填的内容不会被保存',
       confirmText: '放弃', cancelText: '继续编辑',
@@ -194,6 +196,7 @@ Page(theme.mixin({
     }
 
     wx.showToast({ title: '已记下，冷静一下再决定', icon: 'none' });
+    this._saved = true;   // 从此这页只剩「退回去」这一件事，onCancel 不必再问
     setTimeout(() => wx.navigateBack(), 600);
   }
 }));
