@@ -75,6 +75,8 @@ page {
   /* 阴影：纸不浮，只被压住一角，所以是一层很淡的落影，不是两层浮影 */
   --sh-1: 0 8rpx 18rpx rgba(92, 78, 55, 0.07);
   --sh-2: 0 16rpx 40rpx rgba(92, 78, 55, 0.13);
+  /* 卡边：纸上的一线压痕。卡片本身不再落影，靠这条线把它从纸里"裁"出来 */
+  --card-edge: #DDD4C2;
 
   /* 动效：一条曲线 + 三档时长，全站统一 */
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -149,13 +151,15 @@ page {
   font-size: 24rpx; color: var(--accent-deep); font-weight: 600;
 }
 
-/* 卡片依次上浮：靠 --i 变量错开，最多错开 5 档 */
+/* 卡片依次上浮：靠 --i 变量错开，最多错开 5 档。
+   国风纸是"裁"出来的，不是浮起来的：卡片不落投影，只压一线边，
+   真正要浮的（确认卡、浮层、右下角按钮）才单独给阴影 */
 .card {
   background: var(--n-0);
   border-radius: var(--r-3);
   padding: var(--sp-5);
-  border: 1rpx solid var(--line);
-  box-shadow: var(--sh-1);
+  border: 1rpx solid var(--card-edge);
+  box-shadow: none;
   animation: card-in var(--dur-3) var(--ease-out) forwards;
   animation-delay: calc(var(--i, 0) * 60ms);
 }
@@ -299,6 +303,7 @@ page {
 
     --sh-1: 0 6rpx 20rpx rgba(0, 0, 0, 0.35);
     --sh-2: 0 16rpx 48rpx rgba(0, 0, 0, 0.5);
+    --card-edge: #453E33;
   }
 
   /* 深色下按钮主色偏亮，白字换成深字 */

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>卡片：落影 vs 压边</title>
+<style>
+  :root{
+    --n-0:#FDFBF6; --n-25:#F7F2E9; --n-50:#FBF8F2; --n-100:#E8E1D4; --n-200:#D9D0BE;
+    --n-400:#9C968B; --n-600:#6C675F; --n-900:#3A3A38;
+    --a-fill:#BF5330; --a-600:#CC5E3A; --a-50:#F7E5DA;
+    --card-edge:#DDD4C2;
+  }
+  body{margin:0;background:#ECEAE4;font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:var(--n-900)}
+  .wrap{display:flex;gap:24px;padding:28px;align-items:flex-start}
+  .col{width:390px}
+  .tag{font-size:15px;font-weight:700;letter-spacing:1px;margin-bottom:6px}
+  .hint{font-size:12px;color:var(--n-600);line-height:1.7;margin-bottom:14px;min-height:44px}
+  .page{background:var(--n-50);border-radius:14px;padding:16px}
+  .card{background:var(--n-0);border-radius:16px;padding:16px;margin-bottom:14px}
+  .old{border:1px solid var(--n-100);box-shadow:0 4px 9px rgba(92,78,55,.07)}
+  .new{border:1px solid var(--card-edge);box-shadow:none}
+  .bar{position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--a-600)}
+  .inner{position:relative;padding-left:12px}
+  .row1{display:flex;justify-content:space-between;align-items:baseline}
+  .cat{font-size:11px;color:var(--n-600);background:var(--n-25);border-radius:4px;padding:2px 6px;margin-right:6px;vertical-align:middle}
+  .name{font-size:16px;font-weight:600}
+  .price{font-size:16px;font-weight:600;font-family:"Microsoft YaHei"}
+  .note{margin-top:6px;font-size:12px;color:var(--a-600);font-weight:600}
+  .sum{background:var(--n-0);border-radius:16px;padding:16px;line-height:2.1;font-size:13px;color:var(--n-600)}
+  .sum b{color:var(--n-900);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="col">
+    <div class="tag">现在：落影卡</div>
+    <div class="hint">白卡浮在米纸上，靠一圈柔和投影分开。<br>这就是「仪表盘 / 账本」的语言。</div>
+    <div class="page">
+      <div class="card old"><div class="inner"><div class="bar"></div>
+        <div class="row1"><div><span class="cat">服饰</span><span class="name">羊绒围巾</span></div><div class="price">¥599</div></div>
+        <div class="note">冷静期已过 3 天，来定夺</div>
+      </div></div>
+      <div class="card old"><div class="inner"><div class="bar"></div>
+        <div class="row1"><div><span class="cat">美妆</span><span class="name">精华水 150ml</span></div><div class="price">¥780</div></div>
+        <div class="note">还有一天到期</div>
+      </div></div>
+      <div class="sum">你记下了 <b>5</b> 件，其中 <b>1</b> 件最后没买。<br>还有 <b>4</b> 件搁着，想起来再说。</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="tag">改后：压边卡</div>
+    <div class="hint">不落影，只压一线边，靠纸色差把自己裁出来。<br>卡片像纸片，不像面板。</div>
+    <div class="page">
+      <div class="card new"><div class="inner"><div class="bar"></div>
+        <div class="row1"><div><span class="cat">服饰</span><span class="name">羊绒围巾</span></div><div class="price">¥599</div></div>
+        <div class="note">冷静期已过 3 天，来定夺</div>
+      </div></div>
+      <div class="card new"><div class="inner"><div class="bar"></div>
+        <div class="row1"><div><span class="cat">美妆</span><span class="name">精华水 150ml</span></div><div class="price">¥780</div></div>
+        <div class="note">还有一天到期</div>
+      </div></div>
+      <div class="sum" style="border:1px solid var(--card-edge)">你记下了 <b>5</b> 件，其中 <b>1</b> 件最后没买。<br>还有 <b>4</b> 件搁着，想起来再说。</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
