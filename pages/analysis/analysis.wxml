@@ -9,7 +9,7 @@
     <image class="empty-logo" src="{{logoPath}}" mode="aspectFit"></image>
     <view class="empty-title">素念还未落笔</view>
     <view class="empty-sub">先记一笔，日子久了才看得出自己的心动模样</view>
-    <view class="empty-btn" bindtap="goRecord">提笔记一笔</view>
+    <view class="empty-btn" bindtap="goRecord">去落笔</view>
   </view>
 
   <block wx:else>
