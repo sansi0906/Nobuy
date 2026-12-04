@@ -124,6 +124,12 @@
     font-size: 13px; color: #C8674A; letter-spacing: 1px; }
   .label { position: absolute; bottom: -22px; left: 0; right: 0; text-align: center;
     font-size: 11px; color: #8A8175; letter-spacing: 1px; }
+  /* 汇总改成三句话：不再是对账单 */
+  .notec { padding: 16px 16px 15px; }
+  .nl { font-size: 14px; line-height: 1.9; color: var(--n-900); letter-spacing: .25px; }
+  .nl em { font-style: normal; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--n-900); }
+  .nl em.money { color: var(--a-700); }
+  .nl.dim { color: var(--n-600); }
 </style>
 </head>
 <body>
@@ -211,12 +217,10 @@
     </div>
     <div class="lead">你什么时候最容易心动，都在这里。</div>
 
-    <div class="card sum">
-      <div class="cell"><div class="sum-num">6</div><div class="sum-key">忍住没买</div></div>
-      <div class="vr"></div>
-      <div class="cell"><div class="sum-num money">¥2,480</div><div class="sum-key">省下的</div></div>
-      <div class="vr"></div>
-      <div class="cell"><div class="sum-num">11</div><div class="sum-key">记下的</div></div>
+    <div class="card notec">
+      <div class="nl">你记下了 <em>11</em> 件，其中有 <em>6</em> 件最后没买。</div>
+      <div class="nl">这些没买的，合起来是 <em class="money">¥2,480</em>。</div>
+      <div class="nl dim">剩下的都还记着，什么时候想清楚都可以。</div>
     </div>
 
     <div class="card sec">
@@ -269,3 +273,4 @@
 
 </body>
 </html>
+

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>念起且缓 · 纸感暗色预览</title>
+<style>
+  /* 与 app.wxss 的新 token 一一对应：1rpx = 0.5px（750 设计宽对 375 CSS 宽） */
+  :root {
+    --n-0: #FDFBF6;      /* 纸面 */
+    --n-25: #F7F2E9;
+    --n-50: #FBF8F2;     /* 页底 */
+    --n-100: #E8E1D4;    /* 淡线 */
+    --n-400: #9C968B;
+    --n-600: #6C675F;
+    --n-900: #3A3A38;    /* 墨 */
+    --a-600: #CC5E3A;
+    --a-700: #A0462D;
+    --a-50: #F7E5DA;
+    --a-100: #F1D2C1;
+    --a-fill: #BF5330;
+    --sh-1: 0 4px 9px rgba(92,78,55,.07);
+    --kai: "Kaiti SC", "STKaiti", "KaiTi", "楷体", serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #EFEBE3; padding: 30px; display: flex; gap: 30px;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--n-900); -webkit-font-smoothing: antialiased;
+  }
+  .phone {
+    width: 375px; height: 812px; background: var(--n-50);
+    border-radius: 26px; overflow: hidden; position: relative;
+    box-shadow: 0 10px 30px rgba(60,50,35,.18);
+    display: flex; flex-direction: column;
+  }
+  .nav { height: 44px; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 600; color: var(--n-900); flex-shrink: 0; }
+  .body { flex: 1; padding: 16px 16px 0; overflow: hidden; }
+  .tabbar { height: 50px; border-top: 0.5px solid var(--n-100); background: var(--n-0);
+    display: flex; flex-shrink: 0; }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 10px; color: var(--n-400); gap: 3px; }
+  .tab.on { color: var(--a-600); }
+  .ico { width: 20px; height: 20px; border-radius: 5px; background: var(--n-100); }
+  .tab.on .ico { background: var(--a-600); }
+
+  .card { background: var(--n-0); border: 0.5px solid var(--n-100); border-radius: 12px;
+    padding: 16px; box-shadow: var(--sh-1); }
+  .row { display: flex; align-items: center; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--a-50); flex-shrink: 0; }
+  .hero-name { font-family: var(--kai); font-size: 17px; letter-spacing: .5px; }
+  .hero-sub { font-size: 12px; color: var(--n-600); margin-top: 3px; }
+  .bar { margin-bottom: 14px; padding: 12px 14px; font-size: 12px; color: var(--n-600); }
+  .bar strong { color: var(--n-900); }
+  .link { color: var(--a-700); font-weight: 600; }
+  .due { background: var(--a-50); border: 0.5px solid var(--a-100); border-radius: 8px;
+    padding: 11px 12px; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a-600); flex-shrink: 0; }
+  .due-t { font-size: 13px; font-weight: 700; color: var(--a-700); }
+  .due-h { font-size: 11px; color: var(--a-700); opacity: .75; flex: 1; }
+  .due-g { font-size: 12px; font-weight: 600; color: var(--a-700); }
+
+  .item { padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: flex-start; gap: 10px; }
+  .item-main { flex: 1; min-width: 0; }
+  .item-name { font-size: 14px; font-weight: 600; }
+  .item-meta { font-size: 11px; color: var(--n-400); margin-top: 4px; }
+  .item-price { font-size: 14px; font-weight: 600; text-align: right; }
+  .item-price.money { color: var(--a-600); }
+  .tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 99px;
+    background: #E7E7E0; color: #6C675F; margin-left: 6px; }
+  .tag-over { background: var(--a-50); color: var(--a-700); }
+
+  /* 浮卡 */
+  .deck { position: absolute; left: 16px; right: 16px; bottom: 92px; }
+  .deck-shadow2 { position: absolute; left: 8px; right: 8px; top: 6px; height: 100%;
+    background: #F2EDE2; border-radius: 14px; border: 0.5px solid var(--n-100); }
+  .deck-shadow1 { position: absolute; left: 4px; right: 4px; top: 3px; height: 100%;
+    background: #F8F4EA; border-radius: 14px; border: 0.5px solid var(--n-100); }
+  .deck-card { position: relative; background: var(--n-0); border: 0.5px solid var(--n-100);
+    border-radius: 14px; padding: 18px 16px 14px; box-shadow: 0 8px 22px rgba(92,78,55,.13); }
+  .deck-meta { font-size: 11px; color: var(--a-700); }
+  .deck-name { font-family: var(--kai); font-size: 22px; margin: 8px 0 4px; }
+  .deck-price { font-size: 16px; font-weight: 600; color: var(--a-600); }
+  .deck-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .btn { flex: 1; height: 44px; border-radius: 10px; display: flex; align-items: center;
+    justify-content: center; font-size: 15px; font-weight: 600; }
+  .btn-ghost { background: var(--n-0); border: 0.5px solid var(--n-100); color: var(--n-600); }
+  .btn-primary { background: var(--a-fill); color: #fff; }
+  .deck-skip { text-align: center; font-size: 11px; color: var(--n-400); margin-top: 10px; }
+  .deck-foot { text-align: center; font-size: 10px; color: var(--n-400); margin-top: 6px; }
+
+  /* 心迹 */
+  .lead { font-family: var(--kai); font-size: 15px; color: var(--n-600); margin: 4px 0 14px; }
+  .sum { display: flex; align-items: center; padding: 16px 8px; margin-bottom: 12px; }
+  .cell { flex: 1; text-align: center; }
+  .sum-num { font-size: 24px; font-weight: 600; letter-spacing: .5px; }
+  .sum-num.money { color: var(--a-600); font-size: 22px; }
+  .sum-key { font-size: 11px; color: var(--n-400); margin-top: 4px; }
+  .vr { width: .5px; height: 28px; background: var(--n-100); }
+  .sec { padding: 16px; margin-bottom: 12px; }
+  .sec-t { font-size: 13px; font-weight: 700; }
+  .sec-s { font-size: 11px; color: var(--n-400); margin: 6px 0 14px; }
+  .brow { display: flex; align-items: center; margin-bottom: 12px; font-size: 12px; }
+  .bname { width: 62px; flex-shrink: 0; color: var(--n-600); }
+  .btrack { flex: 1; height: 6px; background: #F1EBDE; border-radius: 3px; margin: 0 10px; position: relative; }
+  .bfill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--a-600); border-radius: 3px; }
+  .bval { width: 40px; text-align: right; color: var(--n-400); font-size: 11px; }
+  .note { font-size: 11px; color: var(--n-400); margin-top: 4px; }
+
+  /* 关于 */
+  .brand { text-align: center; padding: 28px 16px 22px; margin-bottom: 12px; }
+  .mark { width: 54px; height: 54px; margin: 0 auto 14px; position: relative; }
+  .mark .drop { width: 22px; height: 26px; background: #C8674A; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    margin: 0 auto; clip-path: polygon(50% 0, 88% 42%, 100% 62%, 100% 76%, 76% 100%, 24% 100%, 0 76%, 0 62%, 12% 42%); }
+  .mark .line { width: 34px; height: 3px; background: #3A3A38; border-radius: 2px; margin: 6px auto 0; }
+  .name { font-family: var(--kai); font-size: 22px; letter-spacing: 4px; }
+  .slogan { font-size: 11px; color: var(--n-400); margin-top: 8px; letter-spacing: 1px; }
+  .intro { padding: 18px 16px; }
+  .intro-t { font-size: 12px; color: var(--n-600); margin-bottom: 10px; }
+  .intro-lead { font-family: var(--kai); font-size: 16px; margin-bottom: 10px; }
+  .intro-b { font-size: 12.5px; line-height: 1.9; color: var(--n-600); margin-bottom: 10px; }
+  .seal { width: 44px; height: 44px; border: 1.5px solid #C8674A; border-radius: 3px; margin: 18px auto 0;
+    display: flex; align-items: center; justify-content: center; font-family: var(--kai);
+    font-size: 13px; color: #C8674A; letter-spacing: 1px; }
+  .label { position: absolute; bottom: -22px; left: 0; right: 0; text-align: center;
+    font-size: 11px; color: #8A8175; letter-spacing: 1px; }
+  /* ---- 深色：暖褐旧纸，不是冷蓝夜色 ---- */
+  .dark {
+    --n-0: #221E19; --n-25: #2A251F; --n-50: #16130F;
+    --n-100: #3A342B; --n-200: #4A443A; --n-400: #8E877A;
+    --n-600: #BDB5A7; --n-900: #EFE9DE;
+    --a-50: #33241C; --a-100: #4A3126;
+    --sh-1: 0 4px 9px rgba(0,0,0,.45);
+    background: #0D0B09;
+  }
+  .dark .phone { background: var(--n-50); box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+  .dark .card { box-shadow: var(--sh-1); }
+  /* 汇总改成三句话：不再是对账单 */
+  .notec { padding: 16px 16px 15px; }
+  .nl { font-size: 14px; line-height: 1.9; color: var(--n-900); letter-spacing: .25px; }
+  .nl em { font-style: normal; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--n-900); }
+  .nl em.money { color: var(--a-700); }
+  .nl.dim { color: var(--n-600); }
+  /* 浮卡后面两层在深色里要压暗，不能留白条 */
+  .dark .deck-shadow2 { background: #171410; }
+  .dark .deck-shadow1 { background: #1C1812; }
+  .dark .deck-card { box-shadow: 0 8px 22px rgba(0,0,0,.62); }
+</style>
+</head>
+<body class="dark">
+
+<!-- 首页 -->
+<div class="phone">
+  <div class="nav">首页</div>
+  <div class="body">
+    <div class="row" style="padding:4px 4px 14px">
+      <div class="avatar"></div>
+      <div style="margin-left:12px">
+        <div class="hero-name">阿澈</div>
+        <div class="hero-sub">冷静中 · 还有 3 件在等</div>
+      </div>
+    </div>
+
+    <div class="card bar">已经忍住 <strong>6</strong> 件，省下 <strong style="color:#CC5E3A">¥2,480</strong>　<span class="link" style="float:right">我的成就 ›</span></div>
+
+    <div class="due">
+      <div class="dot"></div>
+      <div class="due-t">1 件到点了</div>
+      <div class="due-h">最久已过 3 天</div>
+      <div class="due-g">去决定 ›</div>
+    </div>
+
+    <div class="card item">
+      <div class="item-main">
+        <div class="item-name">羊绒围巾</div>
+        <div class="item-meta">服饰 · 冷静期还剩 1 天</div>
+      </div>
+      <div class="item-price money">¥599</div>
+    </div>
+
+    <div class="card item">
+      <div class="item-main">
+        <div class="item-name">精华水 150ml <span class="tag tag-over">已过 3 天</span></div>
+        <div class="item-meta">美妆 · 你想了 5 天</div>
+      </div>
+      <div class="item-price money">¥780</div>
+    </div>
+
+    <div class="card item">
+      <div class="item-main">
+        <div class="item-name">香薰蜡烛</div>
+        <div class="item-meta">家居 · 冷静期还剩 2 天</div>
+      </div>
+      <div class="item-price money">¥260</div>
+    </div>
+  </div>
+
+  <div class="deck">
+    <div class="deck-shadow2"></div>
+    <div class="deck-shadow1"></div>
+    <div class="deck-card">
+      <div class="deck-meta">已过 3 天 · 美妆</div>
+      <div class="deck-name">精华水 150ml</div>
+      <div class="deck-price">¥780</div>
+      <div class="deck-btns">
+        <div class="btn btn-ghost">我买了</div>
+        <div class="btn btn-primary">我没买</div>
+      </div>
+      <div class="deck-skip">左右滑动 · 今天先不决定</div>
+    </div>
+    <div class="deck-foot">1 / 1</div>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab on"><div class="ico"></div>首页</div>
+    <div class="tab"><div class="ico"></div>心迹</div>
+    <div class="tab"><div class="ico"></div>回收站</div>
+    <div class="tab"><div class="ico"></div>我的</div>
+  </div>
+  <div class="label">首页 · 纸底 + 单侧影</div>
+</div>
+
+<!-- 心迹 -->
+<div class="phone">
+  <div class="nav">心迹</div>
+  <div class="body">
+    <div class="due">
+      <div class="dot"></div>
+      <div class="due-t">1 件到点了</div>
+      <div class="due-h">最久已过 3 天</div>
+      <div class="due-g">去决定 ›</div>
+    </div>
+    <div class="lead">你什么时候最容易心动，都在这里。</div>
+
+    <div class="card notec">
+      <div class="nl">你记下了 <em>11</em> 件，其中有 <em>6</em> 件最后没买。</div>
+      <div class="nl">这些没买的，合起来是 <em class="money">¥2,480</em>。</div>
+      <div class="nl dim">剩下的都还记着，什么时候想清楚都可以。</div>
+    </div>
+
+    <div class="card sec">
+      <div class="sec-t">分类偏好</div>
+      <div class="sec-s">按件数排，前 5 类</div>
+      <div class="brow"><div class="bname">服饰</div><div class="btrack"><div class="bfill" style="width:100%"></div></div><div class="bval">4 件</div></div>
+      <div class="brow"><div class="bname">美妆</div><div class="btrack"><div class="bfill" style="width:75%"></div></div><div class="bval">3 件</div></div>
+      <div class="brow"><div class="bname">家居</div><div class="btrack"><div class="bfill" style="width:50%"></div></div><div class="bval">2 件</div></div>
+      <div class="brow"><div class="bname">食品</div><div class="btrack"><div class="bfill" style="width:25%"></div></div><div class="bval">1 件</div></div>
+      <div class="note">服饰最多，占你记下的 36%。</div>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab"><div class="ico"></div>首页</div>
+    <div class="tab on"><div class="ico"></div>心迹</div>
+    <div class="tab"><div class="ico"></div>回收站</div>
+    <div class="tab"><div class="ico"></div>我的</div>
+  </div>
+  <div class="label">心迹 · 数字回到黑体，不再像对账单</div>
+</div>
+
+<!-- 关于 -->
+<div class="phone">
+  <div class="nav">关于</div>
+  <div class="body">
+    <div class="card brand">
+      <div class="mark"><div class="drop"></div><div class="line"></div></div>
+      <div class="name">念起且缓</div>
+      <div class="slogan">把想买的，先放一放</div>
+    </div>
+
+    <div class="card intro">
+      <div class="intro-t">工具简介</div>
+      <div class="intro-lead">想买，和有用，常常是两回事。</div>
+      <div class="intro-b">把心动的东西先记下来，给它一段冷静期。时间到了，再问问自己：这件东西，是真的有用，还是只是想要？</div>
+      <div class="intro-b">它不劝你，也不替你决定，只是把那一刻往后放一放。</div>
+      <div class="seal">缓</div>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab"><div class="ico"></div>首页</div>
+    <div class="tab"><div class="ico"></div>心迹</div>
+    <div class="tab"><div class="ico"></div>回收站</div>
+    <div class="tab"><div class="ico"></div>我的</div>
+  </div>
+  <div class="label">关于 · 楷体大字 + 单方印</div>
+</div>
+
+</body>
+</html>
+
+
+

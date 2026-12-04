@@ -424,12 +424,18 @@ async function suite(mp) {
 
   // ---------------- 心迹 ----------------
   try {
-    const an = await openPage(mp, '/pages/analysis/analysis', '.sum-card');
+    const an = await openPage(mp, '/pages/analysis/analysis', '.note-card');
     const lead = await textOfFirst(an, '.page-lead');
     record('心迹-顶部说明', /最容易心动/.test(lead), lead);
 
     const savedMoney = await textOf(await an.$('.sum-money'));
     record('心迹-汇总累计省下', /¥100/.test(savedMoney), savedMoney);
+
+    const noteLines = await an.$$('.note-line');
+    const noteTexts = [];
+    for (const l of noteLines) noteTexts.push(await textOf(l));
+    record('心迹-汇总是三句话而非三栏数字', noteLines.length === 3 && noteTexts[0].indexOf('件') > -1,
+      '行=' + noteLines.length + ' 首句=' + noteTexts[0]);
 
     const bars = await an.$$('.bar-row');
     record('心迹-分类与金额条形图', bars.length >= 4, '条形=' + bars.length);
