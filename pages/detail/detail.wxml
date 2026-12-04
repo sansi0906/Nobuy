@@ -4,8 +4,8 @@
   <view class="card main">
     <view class="main-head">
       <view class="tag tag-{{item.state || 'cooling'}} tag-lg">
-        <block wx:if="{{(item.state || 'cooling') === 'cooling' && phase === 'counting'}}">冷静中</block>
-        <block wx:elif="{{(item.state || 'cooling') === 'cooling' && phase === 'expired'}}">待决定</block>
+        <block wx:if="{{(item.state || 'cooling') === 'cooling' && phase === 'counting'}}">静置</block>
+        <block wx:elif="{{(item.state || 'cooling') === 'cooling' && phase === 'expired'}}">待决</block>
         <block wx:elif="{{item.state === 'skipped'}}">留待来日</block>
         <block wx:elif="{{item.state === 'bought'}}">遂了心意</block>
       </view>
@@ -87,7 +87,7 @@
     </view>
   </block>
 
-  <!-- 冷静中：主操作只剩两个决定 -->
+  <!-- 静置：主操作只剩两个决定 -->
   <block wx:elif="{{(item.state || 'cooling') === 'cooling'}}">
     <view class="decide-row">
       <view class="btn btn-nope" bindtap="decideNo">留待来日</view>
@@ -95,10 +95,10 @@
     </view>
   </block>
 
-  <!-- 已决定：回到冷静中；「我没买」的还能再发一次成果卡 -->
+  <!-- 已决定：回到静置；「我没买」的还能再发一次成果卡 -->
   <block wx:elif="{{item.state === 'skipped' || item.state === 'bought'}}">
     <view class="btn-row">
-      <view class="btn btn-ghost" bindtap="restoreToCooling">恢复到冷静中</view>
+      <view class="btn btn-ghost" bindtap="restoreToCooling">恢复到静置</view>
       <view class="btn btn-ghost" wx:if="{{item.state === 'skipped'}}" bindtap="makeCard">生成分享图</view>
     </view>
   </block>

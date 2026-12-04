@@ -42,7 +42,7 @@ function startIde() {
 }
 
 // 只有会话真的废了（连接不上 / 卡住不回包）才走这里。
-// 每次重启工具，Electron 都会把一批缓存与配置换进回收站（单条 0–7 KB，
+// 每次重启工具，Electron 都会把一批缓存与配置换进拾遗（单条 0–7 KB，
 // 一次几百条），所以重启次数要省着用：正常跑完不重启，留着窗口给下一轮。
 function restartIde() {
   const { spawnSync } = require('child_process');
@@ -231,7 +231,7 @@ async function suite(mp) {
       state: 'cooling', createTime: now - (OVERDUE_DAYS + 2) * DAY, endTime: now - OVERDUE_DAYS * DAY
     },
     {
-      id: 'e2e_counting', name: 'E2E 冷静中', price: 699, qty: 1, remark: '', category: '数码',
+      id: 'e2e_counting', name: 'E2E 静置', price: 699, qty: 1, remark: '', category: '数码',
       state: 'cooling', createTime: now - DAY, endTime: now + 2 * DAY
     },
     {
@@ -243,41 +243,41 @@ async function suite(mp) {
       state: 'skipped', createTime: now - 3 * DAY, endTime: now - 2 * DAY, decidedAt: now - DAY
     },
     {
-      id: 'e2e_trashed', name: 'E2E 回收站项', price: 88, qty: 1, remark: '', category: '数码',
+      id: 'e2e_trashed', name: 'E2E 拾遗项', price: 88, qty: 1, remark: '', category: '数码',
       state: 'trashed', createTime: now - 2 * DAY, endTime: now - DAY, trashedAt: now
     }
   ]);
   await mp.callWxMethod('setStorageSync', 'onboardDone', 1);
   await mp.callWxMethod('setStorageSync', 'userProfile', {});
-  await mp.callWxMethod('setStorageSync', 'deckLater', ''); // 上一轮「稍后决定」会跨轮残留
-  // 种子数据写完后必须整页重载：mp.launch 时首页已经用「上一次跑完留下的数据」
+  await mp.callWxMethod('setStorageSync', 'deckLater', ''); // 上一轮「待从容」会跨轮残留
+  // 种子数据写完后必须整页重载：mp.launch 时庭前已经用「上一次跑完留下的数据」
   // 渲染过一次，此时 currentPage 仍是 index，openPage 不会再导航 → 断言读到旧缓存
   // （曾表现为「有 2 件冷静期过了」，而种子只有 1 件过期）
   await mp.reLaunch('/pages/index/index');
   await sleep(1200);
   await clearLogs(mp);
 
-  // ---------------- 首页 ----------------
+  // ---------------- 庭前 ----------------
   try {
     const page = await openPage(mp, '/pages/index/index', '.deck');
     const deckName = await textOf(await page.$('.deck-name'));
-    record('首页-到期浮动卡名称', deckName === 'E2E 过期项', deckName);
+    record('庭前-到期浮动卡名称', deckName === 'E2E 过期项', deckName);
 
     const deckMeta = await textOf(await page.$('.deck-meta'));
-    record('首页-浮动卡到期文案', new RegExp('冷静期已过 ' + OVERDUE_DAYS + ' 天').test(deckMeta), deckMeta);
+    record('庭前-浮动卡到期文案', new RegExp('冷静期已过 ' + OVERDUE_DAYS + ' 天').test(deckMeta), deckMeta);
 
     const deckBtns = await page.$$('.deck-btn');
     const deckLater = await textOf(await page.$('.deck-later'));
-    record('首页-浮动卡三个操作', deckBtns.length === 2 && /稍后决定/.test(deckLater),
+    record('庭前-浮动卡三个操作', deckBtns.length === 2 && /待从容/.test(deckLater),
       '按钮=' + deckBtns.length + ' / ' + deckLater);
 
     // 价格位常显：没填价格的走 ¥0，不再整块消失（曾只剩一个 ×N 让人摸不着头脑）
     const deckPrice = await page.$('.deck-price');
     const priceText = await textOf(deckPrice);
-    record('首页-浮卡价格位常显', /^¥/.test(priceText), priceText);
+    record('庭前-浮卡价格位常显', /^¥/.test(priceText), priceText);
     const ariaOk = [];
     for (const btn of deckBtns) ariaOk.push(await btn.attribute('aria-label'));
-    record('首页-浮卡按钮有读屏文案',
+    record('庭前-浮卡按钮有读屏文案',
       ariaOk.every(t => !!t) && (await page.$('.deck-later')).attribute('aria-label') !== null,
       ariaOk.join(' / '));
 
@@ -288,17 +288,17 @@ async function suite(mp) {
     await (await card()).touchmove({ touches: tp(20, 500) });
     await sleep(200);
     const dragged = (await page.data()).deckX;
-    record('首页-浮卡拖动有限位', Math.abs(dragged) <= 170, 'deckX=' + Math.round(dragged));
+    record('庭前-浮卡拖动有限位', Math.abs(dragged) <= 170, 'deckX=' + Math.round(dragged));
     // 拖出去再拖回来松手：回弹到原位，卡片留着
     await (await card()).touchmove({ touches: tp(296, 500) });
     await sleep(80);
     await (await card()).touchend({ touches: [], changeTouches: tp(296, 500) });
     await sleep(400);
     const afterBack = await page.data();
-    record('首页-浮卡拖回后松手归位', Math.abs(afterBack.deckX) < 1 && afterBack.deck.length === 1,
+    record('庭前-浮卡拖回后松手归位', Math.abs(afterBack.deckX) < 1 && afterBack.deck.length === 1,
       'deckX=' + Math.round(afterBack.deckX) + ' 卡片=' + afterBack.deck.length);
 
-    // 左右甩出去 = 稍后决定：卡片离场、写当天记录、顶部条接手
+    // 左右甩出去 = 待从容：卡片离场、写当天记录、顶部条接手
     await (await card()).touchstart({ touches: tp(300, 500) });
     await (await card()).touchmove({ touches: tp(170, 500) });
     await sleep(80);
@@ -306,7 +306,7 @@ async function suite(mp) {
     await sleep(700);
     const afterSwipe = await page.data();
     const swipeRec = await mp.callWxMethod('getStorageSync', 'deckLater');
-    record('首页-左右滑动等同稍后决定',
+    record('庭前-左右滑动等同待从容',
       afterSwipe.deck.length === 0 && (await page.$$('.due')).length === 1 &&
       ((swipeRec && swipeRec.ids) || []).length === 1,
       '卡片=' + afterSwipe.deck.length + ' 记录=' + JSON.stringify(swipeRec));
@@ -314,20 +314,20 @@ async function suite(mp) {
     // 叫回来，接着验按钮路径
     await (await page.$('.due')).tap();
     await sleep(700);
-    record('首页-甩动后可从提示条召回', (await page.$$('.deck')).length === 1,
+    record('庭前-甩动后可从提示条召回', (await page.$$('.deck')).length === 1,
       '卡片=' + (await page.$$('.deck')).length);
 
-    // 稍后决定：这张收起，顶部提示条接手
+    // 待从容：这张收起，顶部提示条接手
     await (await page.$('.deck-later')).tap();
     await sleep(600);
-    record('首页-稍后决定收起卡片', (await page.$$('.deck')).length === 0 &&
+    record('庭前-待从容收起卡片', (await page.$$('.deck')).length === 0 &&
       /1 件已到期/.test(await textOf(await page.$('.due-title'))),
       '卡片=' + (await page.$$('.deck')).length + ' 提示条=' + (await page.$$('.due')).length);
 
     // 记录应该落在当天
     const rec = await mp.callWxMethod('getStorageSync', 'deckLater');
     const today = (() => { const d = new Date(); const p = n => (n < 10 ? '0' + n : '' + n); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); })();
-    record('首页-稍后决定写入当天记录', !!rec && rec.date === today && (rec.ids || []).length === 1,
+    record('庭前-待从容写入当天记录', !!rec && rec.date === today && (rec.ids || []).length === 1,
       JSON.stringify(rec));
 
     // 切走再切回：今天不再弹卡片，但提示条还在
@@ -335,14 +335,14 @@ async function suite(mp) {
     await sleep(700);
     await mp.switchTab('/pages/index/index');
     await sleep(900);
-    record('首页-稍后决定当天不再弹', (await page.$$('.deck')).length === 0 &&
+    record('庭前-待从容当天不再弹', (await page.$$('.deck')).length === 0 &&
       (await page.$$('.due')).length === 1,
       '卡片=' + (await page.$$('.deck')).length + ' 提示条=' + (await page.$$('.due')).length);
 
     // 点提示条把卡片重新叫出来
     await (await page.$('.due')).tap();
     await sleep(700);
-    record('首页-提示条可召回卡片', (await page.$$('.deck')).length === 1,
+    record('庭前-提示条可召回卡片', (await page.$$('.deck')).length === 1,
       '卡片=' + (await page.$$('.deck')).length);
 
     // 记录改成昨天：跨零点应自动失效，卡片重新出现
@@ -351,7 +351,7 @@ async function suite(mp) {
     await sleep(700);
     await mp.switchTab('/pages/index/index');
     await sleep(900);
-    record('首页-跨零点旧记录失效', (await page.$$('.deck')).length === 1,
+    record('庭前-跨零点旧记录失效', (await page.$$('.deck')).length === 1,
       '卡片=' + (await page.$$('.deck')).length);
 
     // 收起卡片，后面的用例不被浮层挡住
@@ -359,23 +359,23 @@ async function suite(mp) {
     await sleep(700);
 
     const items = await page.$$('.item');
-    record('首页-冷静中列表条数', items.length === 2, '条数=' + items.length);
+    record('庭前-静置列表条数', items.length === 2, '条数=' + items.length);
 
     const firstName = await textOf(await page.$('.item .item-name'));
-    record('首页-过期项置顶', firstName === 'E2E 过期项', '首条=' + firstName);
+    record('庭前-过期项置顶', firstName === 'E2E 过期项', '首条=' + firstName);
 
     const firstCd = await textOf(await page.$('.item .cd-value'));
-    record('首页-倒计时显示已过期', /冷静期已过/.test(firstCd), firstCd);
+    record('庭前-倒计时显示已过期', /冷静期已过/.test(firstCd), firstCd);
 
     const seg = await page.$$('.seg-item');
-    record('首页-三段 tab', seg.length === 3, 'tab=' + seg.length);
+    record('庭前-三段 tab', seg.length === 3, 'tab=' + seg.length);
 
     // 切到「遂了心意」
     await seg[2].tap();
     await sleep(500);
     const boughtNames = await page.$$('.item');
     const boughtDate = await textOfFirst(page, '.item .item-date');
-    record('首页-遂了心意 tab 文案', boughtNames.length === 1 && /遂了心意/.test(boughtDate),
+    record('庭前-遂了心意 tab 文案', boughtNames.length === 1 && /遂了心意/.test(boughtDate),
       '条数=' + boughtNames.length + ' 文案=' + boughtDate);
 
     // 切到「留待来日」
@@ -383,21 +383,21 @@ async function suite(mp) {
     await seg2[1].tap();
     await sleep(500);
     const skipDate = await textOfFirst(page, '.item .item-date');
-    record('首页-留待来日 tab 文案', /留待来日/.test(skipDate), '文案=' + skipDate);
+    record('庭前-留待来日 tab 文案', /留待来日/.test(skipDate), '文案=' + skipDate);
 
-    // 切回冷静中
+    // 切回静置
     const seg3 = await page.$$('.seg-item');
     await seg3[0].tap();
     await sleep(400);
   } catch (e) {
-    record('首页-渲染', false, e.message);
+    record('庭前-渲染', false, e.message);
   }
 
-  // ---------------- 到期条只留在首页 ----------------
+  // ---------------- 到期条只留在庭前 ----------------
   try {
     const tabs = [
-      ['/pages/trash/trash', '回收站'],
-      ['/pages/analysis/analysis', '心迹'],
+      ['/pages/trash/trash', '拾遗'],
+      ['/pages/analysis/analysis', '素念'],
       ['/pages/mine/mine', '我的']
     ];
     for (const pair of tabs) {
@@ -405,7 +405,7 @@ async function suite(mp) {
       await sleep(800);
       const p = await mp.currentPage();
       const n = (await p.$$('.due')).length;
-      // 设置页、回收站、心迹都不是处理到期的地方，多一条只会到处催人
+      // 设置页、拾遗、素念都不是处理到期的地方，多一条只会到处催人
       record('到期条-' + pair[1] + '不出现', n === 0, '条数=' + n);
     }
 
@@ -413,57 +413,57 @@ async function suite(mp) {
     await sleep(900);
     const home = await mp.currentPage();
     const title = await textOfFirst(home, '.due-title');
-    record('到期条-只在首页出现', /1 件已到期/.test(title || ''), title || '未出现');
+    record('到期条-只在庭前出现', /1 件已到期/.test(title || ''), title || '未出现');
     await (await home.$('.due')).tap();
     await sleep(1100);
     const after = await mp.currentPage();
-    record('到期条-点首页条叫出浮卡',
+    record('到期条-点庭前条叫出浮卡',
       /index/.test(after.path) && (await after.$$('.deck')).length === 1,
       '页=' + after.path + ' 卡片=' + (await after.$$('.deck')).length);
   } catch (e) {
-    record('到期条-只在首页', false, e.message);
+    record('到期条-只在庭前', false, e.message);
   }
 
-  // ---------------- 心迹 ----------------
+  // ---------------- 素念 ----------------
   try {
     const an = await openPage(mp, '/pages/analysis/analysis', '.note-card');
     const lead = await textOfFirst(an, '.page-lead');
-    record('心迹-顶部说明', /最容易心动/.test(lead), lead);
+    record('素念-顶部说明', /最容易心动/.test(lead), lead);
 
     const savedMoney = await textOf(await an.$('.sum-money'));
-    record('心迹-汇总累计省下', /¥100/.test(savedMoney), savedMoney);
+    record('素念-汇总累计省下', /¥100/.test(savedMoney), savedMoney);
 
     const noteLines = await an.$$('.note-line');
     const noteTexts = [];
     for (const l of noteLines) noteTexts.push(await textOf(l));
-    record('心迹-汇总是三句话而非三栏数字', noteLines.length === 3 && noteTexts[0].indexOf('件') > -1,
+    record('素念-汇总是三句话而非三栏数字', noteLines.length === 3 && noteTexts[0].indexOf('件') > -1,
       '行=' + noteLines.length + ' 首句=' + noteTexts[0]);
 
     const bars = await an.$$('.bar-row');
-    record('心迹-分类与金额条形图', bars.length >= 4, '条形=' + bars.length);
+    record('素念-分类与金额条形图', bars.length >= 4, '条形=' + bars.length);
 
     const barMoneys = await an.$$('.bar-money');
     const catCount = ((await an.data()).categories || []).length;
     const firstMoney = barMoneys.length ? await textOf(barMoneys[0]) : '';
-    record('心迹-分类行并列显示金额', catCount > 0 && barMoneys.length === catCount && /^¥/.test(firstMoney),
+    record('素念-分类行并列显示金额', catCount > 0 && barMoneys.length === catCount && /^¥/.test(firstMoney),
       '分类=' + catCount + ' 金额=' + barMoneys.length + ' 首行=' + firstMoney);
 
     const promoNum = await textOf(await an.$('.promo-num'));
     const promoName = await textOf(await an.$('.promo-name'));
-    record('心迹-下个大促倒计时', /\d+天/.test(promoNum) && /距离/.test(promoName), promoNum + ' ' + promoName);
+    record('素念-下个大促倒计时', /\d+天/.test(promoNum) && /距离/.test(promoName), promoNum + ' ' + promoName);
 
     const personaTitle = await textOf(await an.$('.persona-title'));
     const tags = await an.$$('.persona-tag');
-    record('心迹-画像与标签', !!personaTitle && tags.length === 3, personaTitle + ' / 标签=' + tags.length);
+    record('素念-画像与标签', !!personaTitle && tags.length === 3, personaTitle + ' / 标签=' + tags.length);
     const titleOk = ['周末最容易心动', '深夜最容易心动', '心动没有固定时间'].indexOf(personaTitle) >= 0;
     const firstTag = tags.length ? await textOf(tags[0]) : '';
-    record('心迹-标题与标签不重复', titleOk && !/型$/.test(firstTag) && /(%|个分类)$/.test(firstTag),
+    record('素念-标题与标签不重复', titleOk && !/型$/.test(firstTag) && /(%|个分类)$/.test(firstTag),
       personaTitle + ' / ' + firstTag);
 
     const footNote = await textOf(await an.$('.foot-note'));
-    record('心迹-本地计算说明', /本地完成/.test(footNote) && /不出门/.test(footNote), footNote);
+    record('素念-本地计算说明', /本地完成/.test(footNote) && /不出门/.test(footNote), footNote);
   } catch (e) {
-    record('心迹-渲染', false, e.message);
+    record('素念-渲染', false, e.message);
   }
 
   // ---------------- 我的 ----------------
@@ -641,14 +641,14 @@ async function suite(mp) {
     record('资料-昵称保存生效', false, e.message);
   }
 
-  // ---------------- 详情：冷静中渲染 ----------------
+  // ---------------- 详情：静置渲染 ----------------
   try {
     const detail = await openPage(mp, '/pages/detail/detail?id=e2e_counting', '.btn-nope');
     const dName = await textOf(await detail.$('.d-name'));
     const nope = await textOf(await detail.$('.btn-nope'));
     const buy = await textOf(await detail.$('.btn-buy'));
     const cdText = await textOfFirst(detail, '.cd-text');
-    record('详情-冷静中渲染', /E2E 冷静中/.test(dName) && nope === '留待来日' && buy === '遂了心意',
+    record('详情-静置渲染', /E2E 静置/.test(dName) && nope === '留待来日' && buy === '遂了心意',
       dName + ' / ' + nope + ' / ' + buy);
     record('详情-倒计时文案', /还剩/.test(cdText), cdText);
 
@@ -657,7 +657,7 @@ async function suite(mp) {
     record('详情-信息卡只留记录于', metaRows.length === 1 && /记录于/.test(metaText),
       '行数=' + metaRows.length + ' / ' + metaText);
   } catch (e) {
-    record('详情-冷静中渲染', false, e.message);
+    record('详情-静置渲染', false, e.message);
   }
 
   // ---------------- 详情：编辑 ----------------
@@ -805,16 +805,16 @@ async function suite(mp) {
   }
 
   try {
-    // 已决定记录底部是两枚并排按钮（恢复到冷静中 / 做成卡片），取第一枚
+    // 已决定记录底部是两枚并排按钮（恢复到静置 / 做成卡片），取第一枚
     const detail = await openPage(mp, '/pages/detail/detail?id=e2e_bought', '.btn-row .btn');
     await clearLogs(mp);
     await (await detail.$('.btn-row .btn')).tap();
     await sleep(700);
-    record('详情-恢复冷静中确认框', /恢复到冷静中/.test((await lastModal(mp)) || ''), await lastModal(mp));
-    // 已买记录只有「恢复到冷静中」一枚，「做成卡片」只在「我没买」出现
+    record('详情-恢复静置确认框', /恢复到静置/.test((await lastModal(mp)) || ''), await lastModal(mp));
+    // 已买记录只有「恢复到静置」一枚，「做成卡片」只在「我没买」出现
     record('详情-已买只留一个主操作', (await detail.$$('.btn-row .btn')).length === 1, '主按钮 1 个');
   } catch (e) {
-    record('详情-恢复冷静中确认框', false, e.message);
+    record('详情-恢复静置确认框', false, e.message);
   }
 
   // ---------------- 决策页 ----------------
@@ -913,33 +913,33 @@ async function suite(mp) {
     record('新增-选 24 小时生效', false, e.message);
   }
 
-  // ---------------- 回收站 ----------------
+  // ---------------- 拾遗 ----------------
   try {
     const trash = await openPage(mp, '/pages/trash/trash', '.item');
     const names = await trash.$$('.item-name');
-    record('回收站-条目渲染', names.length === 1 && /E2E 回收站项/.test(await textOf(names[0])),
+    record('拾遗-条目渲染', names.length === 1 && /E2E 拾遗项/.test(await textOf(names[0])),
       '条数=' + names.length);
 
-    record('回收站-双操作按钮',
+    record('拾遗-双操作按钮',
       (await trash.$$('.btn-restore')).length === 1 && (await trash.$$('.btn-destroy')).length === 1,
       '还原/彻底删除各 1');
 
     await clearLogs(mp);
     await (await trash.$('.btn-restore')).tap();
     await sleep(600);
-    record('回收站-还原确认框', /还原这条想法/.test((await lastModal(mp)) || ''), await lastModal(mp));
+    record('拾遗-还原确认框', /还原这条想法/.test((await lastModal(mp)) || ''), await lastModal(mp));
 
     await clearLogs(mp);
     await (await trash.$('.btn-destroy')).tap();
     await sleep(600);
-    record('回收站-彻底删除确认框', /彻底删除/.test((await lastModal(mp)) || ''), await lastModal(mp));
+    record('拾遗-彻底删除确认框', /彻底删除/.test((await lastModal(mp)) || ''), await lastModal(mp));
 
     await clearLogs(mp);
     await (await trash.$('.clear-all')).tap();
     await sleep(600);
-    record('回收站-清空确认框', /清空回收站/.test((await lastModal(mp)) || ''), await lastModal(mp));
+    record('拾遗-清空确认框', /清空拾遗/.test((await lastModal(mp)) || ''), await lastModal(mp));
   } catch (e) {
-    record('回收站-渲染', false, e.message);
+    record('拾遗-渲染', false, e.message);
   }
 
   try {
@@ -948,25 +948,25 @@ async function suite(mp) {
     await sleep(1200);
     const trash = await mp.currentPage();
     const emptyTitle = await textOfFirst(trash, '.empty-title');
-    record('回收站-空态文案', emptyTitle === '回收站是空的',
+    record('拾遗-空态文案', emptyTitle === '拾遗里是空的',
       'path=' + trash.path + ' 文案=' + emptyTitle);
     // 副标题说明「这里是什么、能不能找回」，是空态里唯一的功能交代，别改丢
     const emptySub = await textOfFirst(trash, '.empty-sub');
-    record('回收站-空态副标题', /随时都能找回/.test(emptySub || ''), '副标题=' + emptySub);
+    record('拾遗-空态副标题', /随时都能找回/.test(emptySub || ''), '副标题=' + emptySub);
   } catch (e) {
-    record('回收站-空态文案', false, e.message);
+    record('拾遗-空态文案', false, e.message);
   }
 
-  // ---------------- 首页空态 + 首次引导 ----------------
+  // ---------------- 庭前空态 + 首次引导 ----------------
   try {
     const page = await openPage(mp, '/pages/index/index', '.empty');
     const emptyTitle = await textOf(await page.$('.empty-title'));
-    record('首页-空态标题', /还没有记下一笔/.test(emptyTitle), emptyTitle);
-    record('首页-空态只留一个新增入口',
+    record('庭前-空态标题', /还没有记下一笔/.test(emptyTitle), emptyTitle);
+    record('庭前-空态只留一个新增入口',
       (await page.$$('.empty-btn')).length === 0 && (await page.$$('.side-btn')).length === 1,
       '空态按钮 0 / 悬浮按钮 ' + (await page.$$('.side-btn')).length);
   } catch (e) {
-    record('首页-空态标题', false, e.message);
+    record('庭前-空态标题', false, e.message);
   }
 
   // 空态要在"剩下的屏幕"里站中间，不能贴顶。
@@ -977,13 +977,13 @@ async function suite(mp) {
     const page = await mp.currentPage();
     const empty = await page.$('.empty');
     const size = empty ? await empty.size() : null;
-    record('心迹-空态在剩余屏幕居中',
+    record('素念-空态在剩余屏幕居中',
       !!size && size.height > 350,
       size ? '空态高度 ' + Math.round(size.height) : '没取到节点');
     const emptyTitle = await textOfFirst(page, '.empty-title');
-    record('心迹-空态文案', emptyTitle === '心迹还未起笔', '文案=' + emptyTitle);
+    record('素念-空态文案', emptyTitle === '素念还未落笔', '文案=' + emptyTitle);
   } catch (e) {
-    record('心迹-空态在剩余屏幕居中', false, e.message);
+    record('素念-空态在剩余屏幕居中', false, e.message);
   }
 
   try {
@@ -992,15 +992,15 @@ async function suite(mp) {
     await sleep(1200);
     const page = await mp.currentPage();
     const onboard = await page.$('.onboard-card');
-    record('首页-首次引导出现', !!onboard, onboard ? '已显示' : '未显示');
+    record('庭前-首次引导出现', !!onboard, onboard ? '已显示' : '未显示');
     if (onboard) {
       await (await page.$('.onboard-btn')).tap();
       await sleep(600);
       const still = await page.$('.onboard-card');
-      record('首页-引导可关闭', !still, still ? '仍显示' : '已关闭');
+      record('庭前-引导可关闭', !still, still ? '仍显示' : '已关闭');
     }
   } catch (e) {
-    record('首页-首次引导出现', false, e.message);
+    record('庭前-首次引导出现', false, e.message);
   }
 
   // ---------------- 浮卡按钮轻点（手指抖动容错） ----------------
@@ -1030,11 +1030,11 @@ async function suite(mp) {
     await btn.touchend({ touches: [], changeTouches: tp(cx + 3, cy + 1) });
     await sleep(900);
     const d = await page.data();
-    record('首页-浮卡按钮轻点可用（带 3px 抖动）',
+    record('庭前-浮卡按钮轻点可用（带 3px 抖动）',
       d.deck.length === 1 && d.deckCurrent && d.deckCurrent.name === '轻点乙',
       'deck=' + d.deck.length + ' 当前=' + (d.deckCurrent && d.deckCurrent.name));
   } catch (e) {
-    record('首页-浮卡按钮轻点可用（带 3px 抖动）', false, e.message);
+    record('庭前-浮卡按钮轻点可用（带 3px 抖动）', false, e.message);
   }
 
   // 清场
@@ -1060,7 +1060,7 @@ function summarize() {
 // 实测（tools/ide_trace.ps1）一个项目窗口是 12–21 个进程：
 //   - 开着项目：约 3.5 GB；
 //   - cli close（退回项目列表，工具不退出）：约 690 MB，省 2.8 GB，但下次要点开项目；
-//   - cli quit（整个工具退出）：0 MB，0.3 秒，回收站 0 条。
+//   - cli quit（整个工具退出）：0 MB，0.3 秒，拾遗 0 条。
 // 注意：Electron 的主进程与渲染进程是一体的，单独杀子进程只会把窗口搞白/搞崩，
 // 想省内存只有「关项目窗口」或「退工具」两个档，没有中间态。
 function ideCommand(cmd, label) {

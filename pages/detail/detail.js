@@ -85,7 +85,7 @@ Page(theme.mixin({
   },
   cancelEdit() {
     this.setData({ editing: false });
-    // 从首页卡片「编辑」进来的，取消也立刻回列表，不留详情页
+    // 从庭前卡片「编辑」进来的，取消也立刻回列表，不留详情页
     if (this._fromListEdit) {
       this._fromListEdit = false;
       wx.navigateBack({
@@ -143,7 +143,7 @@ Page(theme.mixin({
     const ok = store.update(this.data.id, patch);
     if (!ok) { wx.showToast({ title: '保存失败，本地空间可能不足', icon: 'none' }); return; }
     this.setData({ editing: false, extendDays: 0, extendPreview: '' });
-    // 从首页卡片「编辑」进来的：立刻回列表，只在列表上留一个 toast，详情页不留影
+    // 从庭前卡片「编辑」进来的：立刻回列表，只在列表上留一个 toast，详情页不留影
     if (this._fromListEdit) {
       this._fromListEdit = false;
       wx.navigateBack({
@@ -266,7 +266,7 @@ Page(theme.mixin({
 
   restoreToCooling() {
     wx.showModal({
-      title: '恢复到冷静中？',
+      title: '恢复到静置？',
       content: '截止时间会从现在重新算 ' + ADD_DAYS + ' 天',
       success: (res) => {
         if (res.confirm) {

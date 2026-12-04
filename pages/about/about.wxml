@@ -24,14 +24,14 @@
     <view class="feat"><text class="feat-no">01</text><text class="feat-key">记一条</text><text class="feat-desc">名称、价格、数量、分类、备注</text></view>
     <view class="feat"><text class="feat-no">02</text><text class="feat-key">选冷静期</text><text class="feat-desc">24 小时到 15 天，自己挑一段</text></view>
     <view class="feat"><text class="feat-no">03</text><text class="feat-key">到期决定</text><text class="feat-desc">留待来日 / 遂了心意，遂了先过四个问题，可跳过</text></view>
-    <view class="feat"><text class="feat-no">04</text><text class="feat-key">留下记录</text><text class="feat-desc">分类、回收站、心迹与成就</text></view>
+    <view class="feat"><text class="feat-no">04</text><text class="feat-key">留下记录</text><text class="feat-desc">分类、拾遗、素念与成就</text></view>
   </view>
 
   <view class="card">
     <view class="sec-title">存储说明</view>
     <view class="kv"><view class="kv-k">存在哪</view><view class="kv-v">只在这台设备的本地缓存里，没有服务器，也没有账号</view></view>
     <view class="kv"><view class="kv-k">会丢吗</view><view class="kv-v">清理缓存、删除小程序或更换设备，记录会一并消失</view></view>
-    <view class="kv"><view class="kv-k">带得走</view><view class="kv-v">「我的」→ 数据管理 → 导出备份，清单、回收站、分类、昵称与头像打成一个文件</view></view>
+    <view class="kv"><view class="kv-k">带得走</view><view class="kv-v">「吾庐」→ 数据管理 → 导出备份，清单、拾遗、分类、昵称与头像打成一个文件</view></view>
   </view>
 
   <view class="card">

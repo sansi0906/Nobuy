@@ -87,7 +87,7 @@ Page(theme.mixin({
 
   onSave() {
     if (this._saving) return;   // 600ms 后才退，这是第二下连点的窗口
-    // 昵称可以留空：首页会显示「暂无昵称」，只换头像的用户不该被挡住
+    // 昵称可以留空：庭前会显示「暂无昵称」，只换头像的用户不该被挡住
     const nickname = (this.data.nickname || '').trim().slice(0, 20);
     this._saving = true;
     const saved = store.saveProfile({

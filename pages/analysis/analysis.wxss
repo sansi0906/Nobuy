@@ -99,7 +99,7 @@
 .persona-line { margin-top: 18rpx; font-family: var(--f-kai); font-size: 24rpx; color: var(--ink-2); line-height: 1.9; letter-spacing: 1rpx; }
 
 /* ---- 空态 ---- */
-/* 与首页、回收站同一套：在"剩下的屏幕"里站中间。
+/* 与庭前、拾遗同一套：在"剩下的屏幕"里站中间。
    这里原先是 padding: 72rpx 32rpx 的顶部对齐，第三轮给另两页做完居中时漏了这页，
    三个 tab 的空态于是只有两个在中间。 */
 .empty {

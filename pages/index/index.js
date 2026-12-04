@@ -13,7 +13,7 @@ function dateText(ts) {
 }
 
 const ONBOARD_KEY = 'onboardDone';
-// 「稍后决定」过的到期件：只按自然日记一天，过零点自然失效
+// 「待从容」过的到期件：只按自然日记一天，过零点自然失效
 const DECK_LATER_KEY = 'deckLater';
 
 function readDeckLater() {
@@ -42,7 +42,7 @@ Page(theme.mixin({
   data: {
     tab: 'cooling',
     tabs: [
-      { key: 'cooling', label: '冷静中' },
+      { key: 'cooling', label: '静置' },
       { key: 'skipped', label: '留待来日' },
       { key: 'bought',  label: '遂了心意' }
     ],
@@ -70,11 +70,11 @@ Page(theme.mixin({
   onShow() {
     this._scrollTop = 0;
     this._deckDismissed = null;   // 每次回到前台重新按「今天」读一次，跨零点自动作废
-    this._deckExit = false;       // 甩出动画没走完就切后台，回来别再补一次「稍后决定」
+    this._deckExit = false;       // 甩出动画没走完就切后台，回来别再补一次「待从容」
     // 手势可能在后台被中断，回前台先把浮卡归位
     this.setData({ deckX: 0, deckRot: 0, deckDragging: false });
     this.checkOnboard();     // 先定引导层状态，避免和过期提示叠在一起
-    // 开屏强提示：有过期件时先把人放回「冷静中」栏，到点清单就在第一屏
+    // 开屏强提示：有过期件时先把人放回「静置」栏，到点清单就在第一屏
     if (!this._dueJumpDone) {
       this._dueJumpDone = true;
       const now = Date.now();
@@ -83,7 +83,7 @@ Page(theme.mixin({
       if (hasDue && this.data.tab !== 'cooling') this.setData({ tab: 'cooling' });
     }
     this.refresh();
-    // 从其他 tab 的到期条点过来：把浮卡重新叫出来（等同点首页那条橙条）
+    // 从其他 tab 的到期条点过来：把浮卡重新叫出来（等同点庭前那条橙条）
     const app = getApp();
     if (app && app.globalData && app.globalData.deckReopen) {
       app.globalData.deckReopen = false;
@@ -187,12 +187,12 @@ Page(theme.mixin({
     setTimeout(() => this.openCard(), 600);
   },
 
-  // 非冷静中栏：把这条放回冷静中，冷静期从现在重新算
+  // 非静置栏：把这条放回静置，冷静期从现在重新算
   restoreItem(e) {
     const id = e.currentTarget.dataset.id;
     const item = (this.data.list || []).filter((x) => x.id === id)[0];
     wx.showModal({
-      title: '回到冷静中？',
+      title: '回到静置？',
       content: (item ? '「' + item.name + '」的' : '这条记录的') + '冷静期会从现在重新算 ' + ADD_DAYS + ' 天',
       confirmText: '回去',
       success: (res) => {
@@ -201,7 +201,7 @@ Page(theme.mixin({
         store.update(id, { state: 'cooling', endTime: now + ADD_DAYS * DAY_MS, decidedAt: 0 });
         this.setData({ openId: '' });
         this.refresh();
-        wx.showToast({ title: '已放回冷静中', icon: 'none' });
+        wx.showToast({ title: '已放回静置', icon: 'none' });
       }
     });
   },
@@ -327,11 +327,11 @@ Page(theme.mixin({
     const sig = this.data.tab + '|' + list.map(i => [
       i.id, i.name, i.priceText, i.qtyText, i.remark, i.category, i.countdownText, i.phase
     ].join('~')).join(',');
-    // 最早到期的待决定项，「去看看」直接落到它的详情页
+    // 最早到期的待决项，「去看看」直接落到它的详情页
     const expiredItems = all
       .filter(it => (it.state || 'cooling') === 'cooling' && now > it.endTime)
       .sort((a, b) => a.endTime - b.endTime);
-    // 到期浮动卡：一件一张（今天「稍后决定」过的不再出现，过零点自动失效）
+    // 到期浮动卡：一件一张（今天「待从容」过的不再出现，过零点自动失效）
     const dismissed = this._deckDismissed || readDeckLater();
     const deck = expiredItems
       .filter(it => !dismissed[it.id])
@@ -430,7 +430,7 @@ Page(theme.mixin({
     this._deckX0 = null;
     this._deckDx = 0;
     this._deckTap = null;
-    // 往左或往右甩出去 = 稍后决定：卡片顺着甩的方向离场，今天不再出现
+    // 往左或往右甩出去 = 待从容：卡片顺着甩的方向离场，今天不再出现
     if (Math.abs(dx) > 64) {
       const dir = dx < 0 ? -1 : 1;
       // 先摘掉「拖动中」，等缓动生效再设终点，否则会直接跳过去
@@ -497,7 +497,7 @@ Page(theme.mixin({
     this.dropDeckCard(it.id);
   },
 
-  // 稍后决定：今天先不出现这张，数据不动
+  // 待从容：今天先不出现这张，数据不动
   deckLater() {
     const it = this.data.deckCurrent;
     if (!it) return;
@@ -522,7 +522,7 @@ Page(theme.mixin({
     if (!silent) this.refresh();
   },
 
-  // 顶部到点条点击：重新把浮动卡叫出来（等于手动撤销「稍后决定」）
+  // 顶部到点条点击：重新把浮动卡叫出来（等于手动撤销「待从容」）
   deckReopen() {
     this._deckDismissed = {};
     writeDeckLater({});
@@ -548,13 +548,13 @@ Page(theme.mixin({
     wx.navigateTo({ url: '/pages/add/add' });
   },
 
-  // 列表里的删除：先进回收站，可还原
+  // 列表里的删除：先进拾遗，可还原
   moveToTrash(e) {
     const id = e.currentTarget.dataset.id;
     const item = (this.data.list || []).filter((x) => x.id === id)[0];
     wx.showModal({
-      title: '移入回收站？',
-      content: (item ? '「' + item.name + '」' : '这条记录') + '会移入回收站，之后还能还原',
+      title: '移入拾遗？',
+      content: (item ? '「' + item.name + '」' : '这条记录') + '会移入拾遗，之后还能还原',
       confirmText: '移入',
       confirmColor: theme.dangerText(),
       success: (res) => {
@@ -564,7 +564,7 @@ Page(theme.mixin({
           wx.showToast({ title: '移入失败，本地空间可能不足', icon: 'none' });
           return;
         }
-        wx.showToast({ title: '已移入回收站', icon: 'none' });
+        wx.showToast({ title: '已移入拾遗', icon: 'none' });
         this.refresh();
       }
     });

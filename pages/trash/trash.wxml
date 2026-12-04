@@ -14,11 +14,11 @@
     </view>
   </block>
 
-  <view class="clear-all" wx:if="{{list.length > 0}}" bindtap="clearTrash">清空回收站</view>
+  <view class="clear-all" wx:if="{{list.length > 0}}" bindtap="clearTrash">清空拾遗</view>
 
   <view class="empty" wx:else>
     <image class="empty-logo" src="{{logoPath}}" mode="aspectFit"></image>
-    <view class="empty-title">回收站是空的</view>
+    <view class="empty-title">拾遗里是空的</view>
     <view class="empty-sub">删掉的记录会先待在这里，随时都能找回</view>
   </view>
 </view>

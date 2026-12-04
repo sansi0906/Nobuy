@@ -17,7 +17,7 @@ Page(theme.mixin({
   restore(e) {
     const id = e.currentTarget.dataset.id;
     wx.showModal({
-      title: '还原这条想法？', content: '会回到冷静中，冷静期重新算 3 天',
+      title: '还原这条想法？', content: '会回到静置，冷静期重新算 3 天',
       success: (res) => {
         if (res.confirm) {
           const now = Date.now();
@@ -47,7 +47,7 @@ Page(theme.mixin({
   clearTrash() {
     if (this.data.list.length === 0) return;
     wx.showModal({
-      title: '清空回收站？',
+      title: '清空拾遗？',
       content: this.data.list.length + ' 条记录将彻底删除，无法恢复',
       confirmText: '全部删除',
       confirmColor: theme.dangerText(),

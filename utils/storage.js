@@ -27,15 +27,15 @@ function update(id, patch) {
   list[idx] = Object.assign({}, list[idx], patch);
   return write(KEY, list);
 }
-// 移入回收站：把写入结果交回调用方。原来这里吞掉了 update 的返回值，
-// 本地空间满时界面照样弹「已移入回收站」，而那条记录其实还在列表上。
+// 移入拾遗：把写入结果交回调用方。原来这里吞掉了 update 的返回值，
+// 本地空间满时界面照样弹「已移入拾遗」，而那条记录其实还在列表上。
 function trash(id) { return update(id, { state: 'trashed', trashedAt: Date.now() }); }
 function destroy(id) {
   return write(KEY, getAll().filter(it => it.id !== id));
 }
 // 清空所有数据：清单、分类、个人资料、引导标记，外加撤销快照。
 // 分类与资料被清掉后各自回落到默认值（DEFAULT 分类 / 空昵称头像），
-// 引导标记清掉后下次进首页会重新走一遍引导，等价于新装状态。
+// 引导标记清掉后下次进庭前会重新走一遍引导，等价于新装状态。
 function clearAll() {
   const ok = write(KEY, []);
   const oldAvatar = (getProfile() || {}).avatar;
@@ -741,7 +741,7 @@ function getInsights(now) {
   };
 }
 
-// 到期待决定：几件、最久过了几天。首页浮卡和各 tab 的提示条共用这个口径
+// 到期待决：几件、最久过了几天。庭前浮卡和各 tab 的提示条共用这个口径
 function getDueInfo(now) {
   now = now || Date.now();
   const expired = getAll()
