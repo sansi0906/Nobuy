@@ -93,10 +93,10 @@
 }
 .decide-row .btn { flex: 1; padding: 24rpx 0; font-size: 28rpx; }
 .btn-nope {
-  background: var(--accent); color: var(--on-accent); font-weight: 700;
+  background: var(--a-fill); color: var(--on-accent); font-weight: 700;
   border: none;
 }
-.btn-nope:active { background: var(--accent-deep); }
+.btn-nope:active { background: var(--a-fill-press); }
 .btn-buy {
   background: var(--card); color: var(--ink); font-weight: 600;
   border: 2rpx solid var(--n-200);

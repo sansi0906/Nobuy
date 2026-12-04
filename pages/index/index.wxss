@@ -364,7 +364,7 @@
 }
 .deck-btn-skip {
   color: var(--on-accent);
-  background: var(--a-600);
+  background: var(--a-fill);
 }
 .deck-later {
   margin-top: 10rpx; padding: 14rpx 0; text-align: center;

@@ -107,7 +107,7 @@
 .empty-btn {
   margin-top: 40rpx; padding: 0 56rpx; min-height: 80rpx;
   display: flex; align-items: center;
-  background: var(--accent); color: var(--on-accent);
+  background: var(--a-fill); color: var(--on-accent);
   border-radius: 12rpx; font-size: 28rpx; font-weight: 600;
 }
 

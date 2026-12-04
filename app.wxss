@@ -17,6 +17,11 @@ page {
   --a-100: #F1D2C1;
   --a-600: #CC5E3A;
   --a-700: #A0462D;
+  /* 填充用的朱砂：白字压上去要过 AA（4.5:1）。
+     #CC5E3A 只有 4.02，压深一档到 #BF5330 得 4.67；
+     文字仍用 --a-600，避免小字被压暗后发闷 */
+  --a-fill: #BF5330;
+  --a-fill-press: #A0462D;
 
   /* 状态色：各司其职，不串用 */
   --s-cool-bg: #E7EDF1;
@@ -176,11 +181,11 @@ page {
 
 /* 主按钮：实心强调，一屏最多一个 */
 .btn-primary {
-  background: var(--a-600);
+  background: var(--a-fill);
   color: #fff;
   font-weight: 600;
 }
-.btn-primary:active { background: var(--a-700); }
+.btn-primary:active { background: var(--a-fill-press); }
 
 /* 次按钮：白底细边 */
 .btn-ghost {
@@ -251,6 +256,10 @@ page {
     --a-100: #52362A;
     --a-600: #DE7B4F;
     --a-700: #EC9A73;
+    /* 深色下按钮文字是深墨（--on-accent），压在 #DE7B4F 上是 5.35:1，
+       所以填充不再压深，维持原朱砂亮度 */
+    --a-fill: #DE7B4F;
+    --a-fill-press: #EC9A73;
 
     --s-cool-bg: #22303A;
     --s-cool: #8FB0C6;
