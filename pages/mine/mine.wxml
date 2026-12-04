@@ -91,7 +91,7 @@
 <view class="qr-mask" wx:if="{{qrVisible}}" bindtap="hideQr">
   <view class="qr-card" catchtap="noop">
     <image class="qr-img" src="/images/miniprogram_qr.png" mode="aspectFit" bindtap="previewQr"></image>
-    <view class="qr-title">是不是可以不买</view>
+    <view class="qr-title">念起且缓</view>
     <view class="qr-sub">微信扫一扫，或保存图片分享给朋友</view>
     <view class="qr-tip">只分享给需要的人，不换取任何奖励</view>
   </view>

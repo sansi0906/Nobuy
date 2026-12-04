@@ -530,7 +530,7 @@ async function suite(mp) {
   try {
     const about = await openPage(mp, '/pages/about/about', '.brand');
     const name = await textOf(await about.$('.name'));
-    record('关于-品牌名', name === '是不是可以不买', name);
+    record('关于-品牌名', name === '念起且缓', name);
 
     const aboutTitles = await about.$$('.sec-title');
     const titleTexts = [];
