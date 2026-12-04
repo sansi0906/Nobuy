@@ -59,6 +59,17 @@ eq('三位小数进位到整元', store.formatMoney(1.996), '2');
 eq('两位小数照常补零', store.formatMoney(19.9), '19.90');
 eq('整数不带小数点', store.formatMoney(99), '99');
 
+// validPrice 是统计侧的门闸：脏数据、0、负数、超上限都不该被算进省下的钱
+console.log('金额：入库口径 validPrice');
+eq('正常数值原样返回', store.validPrice(88.5), 88.5);
+eq('0 视为无效', store.validPrice(0), 0);
+eq('负数视为无效', store.validPrice(-12), 0);
+eq('超上限视为无效', store.validPrice(store.MAX_PRICE + 1), 0);
+eq('恰好等于上限仍然有效', store.validPrice(store.MAX_PRICE), store.MAX_PRICE);
+eq('数字字符串可认', store.validPrice('66'), 66);
+eq('非数字视为无效', store.validPrice('abc'), 0);
+eq('空值视为无效', store.validPrice(null), 0);
+
 // ================= 数量与统计 =================
 console.log('数量：统计口径');
 reset();
@@ -114,6 +125,15 @@ eq('其他分类不能删', store.deleteCategory('其他').ok, false);
 eq('记录落到其他', store.getById('x').category, '其他');
 store.renameCategory('其他', '杂项');
 eq('其他可改名', store.getById('x').category, '杂项');
+
+// 分类计数：回收站里的不算，没写分类的落到「其他」
+reset();
+store.add({ id: 'c1', name: 'a', category: '数码', state: 'cooling', createTime: now, endTime: now });
+store.add({ id: 'c2', name: 'b', category: '数码', state: 'skipped', createTime: now, endTime: now });
+store.add({ id: 'c3', name: 'c', category: '数码', state: 'trashed', createTime: now, endTime: now });
+store.add({ id: 'c4', name: 'd', state: 'cooling', createTime: now, endTime: now });
+eq('同分类只数未删除的', store.countByCategory('数码'), 2);
+eq('没写分类的落到其他', store.countByCategory('其他'), 1);
 
 // ================= 备份码 =================
 console.log('备份码：导出与恢复');
@@ -184,6 +204,14 @@ store.update('u1', { state: undo.state, endTime: undo.endTime, decidedAt: undo.d
 eq('撤销后回到冷静中', store.getById('u1').state, 'cooling');
 eq('撤销后截止时间还原', store.getById('u1').endTime, now + 2 * DAY);
 
+// clearSkipUndo：清完再取就该是 null，不然回收站里会挂着一条指向已变状态的「撤销」
+store.clearSkipUndo();
+eq('清掉后取不到快照', store.takeSkipUndo(), null);
+// TTL：超过 10 分钟的快照视为过期，且顺手把自己删掉，不留在存储里
+mem['lastSkipUndo'] = { id: 'u1', state: 'cooling', at: Date.now() - 11 * 60 * 1000 };
+eq('过期快照取不到', store.takeSkipUndo(), null);
+eq('过期快照被自清', 'lastSkipUndo' in mem, false);
+
 // ================= 写入失败兜底 =================
 console.log('写入：空间不足');
 reset();
@@ -192,6 +220,16 @@ eq('add 返回 false', store.add({ id: 'q', name: 'q', state: 'cooling', createT
 eq('saveProfile 返回 null', store.saveProfile({ nickname: 'x' }), null);
 quotaFull = false;
 eq('恢复后写入正常', store.add({ id: 'q2', name: 'q2', state: 'cooling', createTime: now, endTime: now }), true);
+
+// 移入回收站也要把结果交回来：写失败时页面不该再弹「已移入」
+reset();
+store.add({ id: 'q3', name: 'q3', state: 'cooling', createTime: now, endTime: now });
+quotaFull = true;
+eq('trash 写失败返回 false', store.trash('q3'), false);
+eq('失败时状态没被改', store.getById('q3').state, 'cooling');
+quotaFull = false;
+eq('空间够时 trash 成功', store.trash('q3'), true);
+eq('成功后落到回收站', store.getById('q3').state, 'trashed');
 
 // ================= 成就 =================
 console.log('成就：阈值点亮');
@@ -233,6 +271,18 @@ eq('清空所有数据返回 true', store.clearAll(), true);
 eq('清空后列表为空', store.getAll().length, 0);
 eq('更新不存在的 id', store.update('nope', { name: 'x' }), false);
 eq('按 id 查询不存在', store.getById('nope'), undefined);
+
+// ================= 到期计数 =================
+console.log('到期：待决定的件数');
+reset();
+store.add({ id: 'd1', name: 'a', state: 'cooling', createTime: now - 3 * DAY, endTime: now - 2 * DAY });
+store.add({ id: 'd2', name: 'b', state: 'cooling', createTime: now - 2 * DAY, endTime: now - 1000 });
+store.add({ id: 'd3', name: 'c', state: 'cooling', createTime: now, endTime: now + 2 * DAY });
+store.add({ id: 'd4', name: 'd', state: 'skipped', createTime: now - 5 * DAY, endTime: now - 4 * DAY });
+store.add({ id: 'd5', name: 'e', state: 'trashed', createTime: now - 5 * DAY, endTime: now - 4 * DAY });
+eq('只数冷静中且已过点的两件', store.getDueInfo(now).count, 2);
+eq('最久那件过了 2 天', store.getDueInfo(now).days, 2);
+eq('一件都没到期时计数为 0', (reset(), store.add({ id: 'd6', name: 'f', state: 'cooling', createTime: now, endTime: now + DAY }), store.getDueInfo(now).count), 0);
 
 // ================= 工具函数 =================
 console.log('工具：id / 时间 / 倒计时 / 成就总数');

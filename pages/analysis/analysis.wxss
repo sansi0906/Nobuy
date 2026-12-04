@@ -99,9 +99,15 @@
 .persona-line { margin-top: 18rpx; font-family: var(--f-kai); font-size: 24rpx; color: var(--ink-2); line-height: 1.9; letter-spacing: 1rpx; }
 
 /* ---- 空态 ---- */
-.empty { display: flex; flex-direction: column; align-items: center; padding: 72rpx 32rpx }
+/* 与首页、回收站同一套：在"剩下的屏幕"里站中间。
+   这里原先是 padding: 72rpx 32rpx 的顶部对齐，第三轮给另两页做完居中时漏了这页，
+   三个 tab 的空态于是只有两个在中间。 */
+.empty {
+  min-height: 66vh; padding-bottom: 80rpx; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
 .empty-logo { width: 168rpx; height: 168rpx; opacity: 1 }
-.empty-title { margin-top: 24rpx; font-family: var(--f-kai); font-size: 32rpx; font-weight: 500; color: var(--ink); letter-spacing: 2rpx; }
+.empty-title { margin-top: 32rpx; font-family: var(--f-kai); font-size: 34rpx; font-weight: 500; color: var(--ink); letter-spacing: 2rpx; }
 .empty-sub { margin-top: 12rpx; font-family: var(--f-kai); font-size: 24rpx; color: var(--ink-3); text-align: center; line-height: 1.8; }
 .empty-btn {
   margin-top: 40rpx; padding: 0 56rpx; min-height: 80rpx;

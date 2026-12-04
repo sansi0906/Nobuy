@@ -45,7 +45,12 @@ Page(theme.mixin({
       title: '彻底删除？', content: '删掉后无法恢复',
       confirmText: '彻底删除', confirmColor: theme.dangerText(),
       success: (res) => {
-        if (res.confirm) { store.destroy(id); this.refresh(); }
+        if (!res.confirm) return;
+        if (!store.destroy(id)) {
+          wx.showToast({ title: '删除失败，请重试', icon: 'none' });
+          return;
+        }
+        this.refresh();
       }
     });
   },

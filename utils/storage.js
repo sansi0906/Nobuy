@@ -27,7 +27,9 @@ function update(id, patch) {
   list[idx] = Object.assign({}, list[idx], patch);
   return write(KEY, list);
 }
-function trash(id) { update(id, { state: 'trashed', trashedAt: Date.now() }); }
+// 移入回收站：把写入结果交回调用方。原来这里吞掉了 update 的返回值，
+// 本地空间满时界面照样弹「已移入回收站」，而那条记录其实还在列表上。
+function trash(id) { return update(id, { state: 'trashed', trashedAt: Date.now() }); }
 function destroy(id) {
   return write(KEY, getAll().filter(it => it.id !== id));
 }

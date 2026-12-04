@@ -288,14 +288,19 @@ Page(theme.mixin({
 
     const list = all
       .filter(it => (it.state || 'cooling') === this.data.tab)
-      .map(it => Object.assign({}, it, {
-        phase: store.formatCountdown(it.endTime, now).phase,
-        countdownText: store.formatCountdown(it.endTime, now).text,
-        createDate: store.formatDateTime(it.createTime).slice(5, 10),
-        category: it.category || store.FALLBACK_CATEGORY,
-        priceText: store.formatMoney(it.price),
-        qtyText: store.qtyOf(it)
-      }));
+      .map(it => {
+        // 倒计时只算一次：原先 phase 与 text 各调一遍 formatCountdown，
+        // 30 秒一轮、几十条，就是几十次多余的时间换算
+        const cd = store.formatCountdown(it.endTime, now);
+        return Object.assign({}, it, {
+          phase: cd.phase,
+          countdownText: cd.text,
+          createDate: store.formatDateTime(it.createTime).slice(5, 10),
+          category: it.category || store.FALLBACK_CATEGORY,
+          priceText: store.formatMoney(it.price),
+          qtyText: store.qtyOf(it)
+        });
+      });
 
     if (this.data.tab === 'cooling') {
       list.sort((a, b) => {
@@ -366,15 +371,22 @@ Page(theme.mixin({
     if (shown !== this.data.shown) payload.shown = shown;
     payload.displayList = list.slice(0, shown);
 
+    // 列表内容没变就别再量一次位置：30 秒一轮的定时刷新原本每轮都做
+    // createSelectorQuery，既多了一次布局读取，也可能拿旧滚动值覆盖掉
+    // 用户刚滚到的新位置，让「回到顶部」闪一下
+    const listChanged = sig !== this.data.listSig;
 
     this.setData(payload);
 
-    wx.nextTick(() => this.measureListTop());
+    if (listChanged) wx.nextTick(() => this.measureListTop());
     this.syncBadge(pendingCount);
   },
 
   // tabBar 角标：有过期项时提示，做决定后自动消失
+  // 数字没变就不喊一次桥（每 30 秒定时刷新都会走到这里）
   syncBadge(pendingCount) {
+    if (this._badgeCount === pendingCount) return;
+    this._badgeCount = pendingCount;
     if (pendingCount > 0) {
       wx.setTabBarBadge({ index: 0, text: String(pendingCount), fail: () => {} });
     } else {
@@ -547,7 +559,11 @@ Page(theme.mixin({
       confirmColor: theme.dangerText(),
       success: (res) => {
         if (!res.confirm) return;
-        store.trash(id);
+        // 写失败时别报「已移入」——刷新后那条还在列表上，提示就和事实相反了
+        if (!store.trash(id)) {
+          wx.showToast({ title: '移入失败，本地空间可能不足', icon: 'none' });
+          return;
+        }
         wx.showToast({ title: '已移入回收站', icon: 'none' });
         this.refresh();
       }
