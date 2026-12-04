@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>深色样张 · 念起且缓 2.0.0</title>
+<style>
+/* 深色样张：token 与 app.wxss 的 @media (prefers-color-scheme: dark) 一一对应，
+   结构照 wxml 抄。rpx 按 375 宽折算：1rpx = 0.5px。
+   用途只有一个：手机模拟器切深色会掐断调试端口，所以把深色搬到浏览器里先看一遍色与边界。
+   楷体在 Windows 上能解析到 KaiTi，字形可信；间距按 px 折算，与真机 2 倍屏等效。 */
+:root {
+  --n-0: #221E19; --n-25: #2A251F; --n-50: #16130F; --n-100: #3A342B;
+  --n-200: #4A443A; --n-400: #8E877A; --n-600: #BDB5A7; --n-900: #EFE9DE;
+  --a-50: #3A2A22; --a-100: #52362A; --a-600: #DE7B4F; --a-700: #EC9A73;
+  --a-fill: #DE7B4F; --on-accent: #10161A;
+  --s-cool-bg: #232A22; --s-cool: #9DB3A2; --s-done-bg: #2A2E22; --s-done: #A8B694;
+  --card-edge: #514839; --track: #4A4237;
+  --f-kai: "KaiTi", "楷体", "STKaiti", serif;
+  --f-num: -apple-system, "Segoe UI", "PingFang SC", "Helvetica Neue", sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 20px 0; background: var(--n-50); color: var(--n-900);
+  font-family: var(--f-num); width: 375px;
+}
+.tagline { font-family: var(--f-kai); font-size: 11px; color: #7C7468; letter-spacing: 1px;
+  padding: 0 16px 12px; }
+.wrap { padding: 0 16px; }
+.card {
+  background: var(--n-0); border: 0.5px solid var(--card-edge); border-radius: 8px;
+  padding: 16px; margin-bottom: 12px; position: relative; overflow: hidden;
+}
+/* 到期条 */
+.due {
+  display: flex; align-items: center; background: var(--a-50);
+  border: 0.5px solid var(--a-100); border-radius: 3px; padding: 11px 12px;
+  margin-bottom: 12px;
+}
+.due-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a-600); margin-right: 7px; }
+.due-title { flex: 1; font-family: var(--f-kai); font-size: 14px; font-weight: 600;
+  color: var(--a-700); letter-spacing: 0.5px; }
+.due-go { font-family: var(--f-kai); font-size: 12px; font-weight: 600; color: var(--a-700); }
+/* 列表条目 */
+.item { padding: 12px 14px 11px 20px; margin-bottom: 10px; }
+.item::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px;
+  width: 2px; background: var(--a-600); }
+.item-expired::before { background: var(--a-700); }
+.item-row1 { display: flex; align-items: baseline; justify-content: space-between; }
+.item-cat { font-family: var(--f-kai); font-size: 12px; color: var(--n-400);
+  letter-spacing: 1px; margin-right: 7px; flex-shrink: 0; }
+.item-name { font-family: var(--f-kai); font-size: 17px; font-weight: 500;
+  color: var(--n-900); letter-spacing: 0.5px; flex: 1; }
+.item-price { font-family: var(--f-num); font-size: 16px; font-weight: 600;
+  color: var(--n-900); margin-left: 10px; white-space: nowrap; }
+.item-row2 { display: flex; align-items: center; margin-top: 8px; }
+.cd-value { font-family: var(--f-num); font-size: 13px; font-weight: 700; color: var(--a-600); }
+.cd-value-expired { color: var(--a-700); }
+.cd-cta { font-size: 12px; font-weight: 600; color: var(--a-700); margin-left: 8px; }
+/* 心迹 */
+.sec-title { font-family: var(--f-kai); font-size: 16px; font-weight: 500; color: var(--n-900);
+  padding-left: 7px; border-left: 2px solid var(--a-600); }
+.bar-row { display: flex; align-items: center; margin-top: 14px; }
+.bar-name { width: 74px; font-family: var(--f-kai); font-size: 12px; color: var(--n-600); }
+.bar-track { flex: 1; height: 4.5px; margin: 0 8px; background: var(--track); overflow: hidden; }
+.bar-fill { height: 100%; background: var(--a-600); }
+.bar-val { width: 20px; text-align: right; font-family: var(--f-num); font-size: 13px;
+  font-weight: 600; color: var(--n-900); }
+/* 按钮 */
+.btn-row { display: flex; gap: 8px; }
+.btn { flex: 1; height: 44px; display: flex; align-items: center; justify-content: center;
+  border-radius: 4px; font-family: var(--f-kai); font-size: 15px; letter-spacing: 2px; }
+.btn-primary { background: var(--a-fill); color: var(--on-accent); font-weight: 600; }
+.btn-ghost { background: var(--n-0); color: var(--n-600); border: 0.5px solid var(--n-200); }
+/* 方签 */
+.chip-row { display: flex; gap: 6px; }
+.chip { height: 32px; padding: 0 12px; display: inline-flex; align-items: center;
+  border-radius: 1px; border: 0.5px solid var(--n-200); color: var(--n-600);
+  font-family: var(--f-kai); font-size: 14px; }
+.chip-on { background: var(--a-fill); border-color: var(--a-fill);
+  color: var(--on-accent); font-weight: 500; }
+/* 状态 tag */
+.tag { display: inline-block; padding: 1.5px 7px; border-radius: 1px;
+  font-size: 11px; line-height: 1.8; font-family: var(--f-kai); }
+.tag-cooling { background: var(--s-cool-bg); color: var(--s-cool); }
+.tag-done { background: var(--s-done-bg); color: var(--s-done); }
+.label { font-size: 10px; color: #6E6659; margin: 14px 0 6px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<div class="tagline">深色样张 · 只验色与边界（楷体在 Windows 上可解析，与真机字形近似）</div>
+<div class="wrap">
+
+  <div class="due">
+    <span class="due-dot"></span>
+    <span class="due-title">1 件已到期</span>
+    <span class="due-go">去决定 ›</span>
+  </div>
+
+  <div class="card item">
+    <div class="item-row1">
+      <span class="item-cat">服饰</span>
+      <span class="item-name">单肩围巾</span>
+      <span class="item-price">¥599</span>
+    </div>
+    <div class="item-row2">
+      <span class="cd-value">冷静期还剩 2 天</span>
+    </div>
+  </div>
+
+  <div class="card item item-expired">
+    <div class="item-row1">
+      <span class="item-cat">家居</span>
+      <span class="item-name">羊毛毯 150×200cm</span>
+      <span class="item-price">¥780</span>
+    </div>
+    <div class="item-row2">
+      <span class="cd-value cd-value-expired">冷静期已过 3 天</span>
+      <span class="cd-cta">去决定 ›</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">分类偏好</div>
+    <div class="bar-row">
+      <span class="bar-name">服饰</span>
+      <span class="bar-track"><span class="bar-fill" style="width:64%;display:block"></span></span>
+      <span class="bar-val">2</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-name">家居</span>
+      <span class="bar-track"><span class="bar-fill" style="width:58%;display:block"></span></span>
+      <span class="bar-val">2</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-name">数码</span>
+      <span class="bar-track"><span class="bar-fill" style="width:24%;display:block"></span></span>
+      <span class="bar-val">1</span>
+    </div>
+  </div>
+
+  <div class="label">按钮</div>
+  <div class="card">
+    <div class="btn-row">
+      <div class="btn btn-primary">我没买</div>
+      <div class="btn btn-ghost">我买了</div>
+    </div>
+  </div>
+
+  <div class="label">方签（选中 / 未选）与状态标签</div>
+  <div class="card">
+    <div class="chip-row">
+      <span class="chip chip-on">3 天</span>
+      <span class="chip">1 天</span>
+      <span class="chip">7 天</span>
+      <span class="tag tag-cooling">冷静中</span>
+      <span class="tag tag-done">已决定</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

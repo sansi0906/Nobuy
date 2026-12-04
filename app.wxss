@@ -201,7 +201,7 @@ page {
 .btn-ghost {
   background: var(--n-0);
   color: var(--n-600);
-  border: 1rpx solid var(--n-100);
+  border: 1rpx solid var(--n-200);
 }
 .btn-ghost:active { background: var(--a-50); }
 
@@ -220,7 +220,7 @@ page {
   font-weight: 600;
   border: 1rpx solid var(--s-danger-line);
 }
-.btn-danger:active { background: #FBEAE8; }
+.btn-danger:active { opacity: 0.86; }
 
 /* ============ 状态 tag ============ */
 .tag {
@@ -304,15 +304,15 @@ page {
 
     --sh-1: 0 6rpx 20rpx rgba(0, 0, 0, 0.35);
     --sh-2: 0 16rpx 48rpx rgba(0, 0, 0, 0.5);
-    --card-edge: #453E33;
+    --card-edge: #514839;
     --track: #4A4237;
   }
 
   /* 深色下按钮主色偏亮，白字换成深字 */
   .btn-primary { color: #10161A; }
   .btn-nope, .fab, .btn-buy-solid { color: var(--on-accent); }
-  /* 遮罩在深色下更沉一点 */
-  .btn-ghost { border-color: var(--n-100); }
+  /* 遮罩在深色下更沉一点；次按钮的边要看得见（#3A342B 压在卡上只有 1.30，像没有边框） */
+  .btn-ghost { border-color: var(--n-200); }
 }
 
 /* ============ 外观：跟随系统 / 始终浅色 ============ */

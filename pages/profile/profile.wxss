@@ -120,7 +120,7 @@
 }
 .pill-active {
   background: var(--a-fill);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--a-fill);
   font-weight: 500;
 }

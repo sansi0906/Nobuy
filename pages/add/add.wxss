@@ -64,7 +64,7 @@
 }
 .dur-active {
   background: var(--a-fill);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--a-fill);
   font-weight: 500;
 }
@@ -81,14 +81,10 @@
 .actions .btn { flex: 1; }
 .btn-primary { letter-spacing: 4rpx; }
 
-/* ============ 深色模式补充 ============ */
-@media (prefers-color-scheme: dark) {
-  .dur-active {
-    background: var(--a-fill);
-    color: #fff;
-    border-color: var(--a-fill);
-  }
-}
+/* ============ 深色模式 ============ */
+/* 选中方签的底色与字色都走令牌（--a-fill / --on-accent），令牌自己会换，
+   这里不需要再覆盖一次。之前这里硬写 color: #fff，深色下白字压在 #DE7B4F 上
+   只有 2.9:1 —— 反倒是这段"补充"把浅色规则抄成了深色下的错误。 */
 
 /* 兼容老客户端：不用 flex 的 gap，改用相邻按钮外边距 */
 .btn + .btn { margin-left: 24rpx; }
