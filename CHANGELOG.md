@@ -978,3 +978,31 @@ v1.2.4 之后确认不走云端：不引入云开发、不做订阅消息。产�
 **守门脚本跟着长**：`tools/contrast.js` 加到 23 组，新增浅/深两条"次按钮边框"，深色卡描边门槛提到 1.8（因为面差 1.12 全靠它托住）。
 
 **验证**：contrast 23/23；check_wxml 正常；单测 148/0；e2e 98/0。对照图：`docs/shots/dark-preview.png`（改前）与 `dark-preview-after.png`（改后）、`v3-round5-detail-decide.png`（4× 详情/决定/新增，看次按钮边框）。
+
+---
+
+## 四十六、第五轮（一）：三处真缺陷 + 非 tab 页的安全区
+
+**金额小数会舍成 100 分**。`formatMoney` 用 `(n - 整数) * 100` 求小数位：均值是除出来的，`1.995` 因浮点误差舍到 100 分，显示成「1.100」。改成先 `Math.round(n*100)` 合到整分、再 `floor/%100` 拆分，小数恒在 00–99。
+
+**坏备份让条目永远不到期**。`parseBackup` 原来只校验 `id`/`name`，`endTime` 是字符串或缺失时 `endTime - now` 出 NaN，列表直接写「还剩 NaN 小时」。导入时把两个时间字段规范成有限数字（缺 `endTime` 按默认 24 小时补），`formatCountdown` 再兜一层：认不出时间就当已到期。
+
+**非 tab 页末行压进 iOS 手势区**。`.page` 底部 `--sp-7` = 64rpx ≈ 32pt，小于 home indicator 的 34pt。新增 `.page-sub`（`calc(var(--sp-7) + env(safe-area-inset-bottom))`），只挂新增/详情/决定/成就/资料/关于六页；tab 页不加，有 tabBar 自己撑着。
+
+单测 148 → 159，新增 11 条全盯这两处。
+
+## 四十七、第五轮（二）：删副标的尾巴、xref 体检、弹窗危险色
+
+**四份死数据**。上轮按定稿删了到期条的「最久已过 N 天」，但 `index`/`analysis`/`mine`/`trash` 四个 js 还在算这个字符串，wxml 一个都没用。全清。
+
+**`tools/xref.js`**。查三类静态丢失：裸引用未定义的 `var(--x)`、wxml 用了但没人定义的 class、wxss 定义了但 wxml 没引用的死样式。第一次跑报 `--i` 未定义，复核是误报（`var(--i, 0)` 带兜底是设计），脚本随即改成"带兜底不算"。顺带查出五个空壳类：`.list-wrap` `.dur-card` `.act-edit` `.seal-on` `.intro`，渲染无害，只记账。
+
+**弹窗红十字**。`showModal` 不吃 CSS 变量，7 处写死 `#C4382F`（浅色 `--s-danger`）。深色弹窗是深底，这颗红几乎看不见。`theme.js` 新增 `dangerText()`（深色回 `#E4736A`），7 处全换；`contrast.js` 加守门，页面里不许再写死这两个值。
+
+## 四十八、第五轮（三）：两处自动跳转跟人抢方向盘
+
+**决定页**：`confirm()` 后 800ms 才 `switchTab`。这段里「再想想」仍可点——先 `navigateBack` 回详情，再被那条还活着的定时器拽到首页。现在定时器存起来，`cancel()` / `onUnload()` 都能清。
+
+**新增页**：写库成功后 600ms 才退。这段点「取消」会弹「放弃这次记录？已填的内容不会被保存」——**记录其实已经存好了**。现在存成功即置 `_saved`，`onCancel` 见到它直接退回。顺手给 `onSave` 上闸，连点不会记成两条。
+
+**验证**：contrast 全绿；check_wxml 正常；xref 无致命；单测 159/0；e2e 98/0。汇总见 `docs/打磨记录-v2.0.0.md`，回归对照 `docs/shots/v5-round6-shots.png`。
