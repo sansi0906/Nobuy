@@ -25,6 +25,7 @@
   <view class="empty" wx:else>
     <image class="empty-logo" src="{{logoPath}}" mode="aspectFit"></image>
     <view class="empty-title">回收站是空的</view>
+    <view class="empty-sub">删掉的记录会先待在这里，随时都能找回</view>
   </view>
 </view>
 

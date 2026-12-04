@@ -53,8 +53,8 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .empty-logo { width: 168rpx; height: 168rpx; opacity: 1; }
-.empty-title { margin-top: 28rpx; font-family: var(--f-kai); font-size: 34rpx; font-weight: 500; color: var(--ink); letter-spacing: 2rpx; }
-.empty-sub { margin-top: 10rpx; font-family: var(--f-kai); font-size: 24rpx; color: var(--ink-3); }
+.empty-title { margin-top: 32rpx; font-family: var(--f-kai); font-size: 34rpx; font-weight: 500; color: var(--ink); letter-spacing: 2rpx; }
+.empty-sub { margin-top: 12rpx; font-family: var(--f-kai); font-size: 24rpx; color: var(--ink-3); text-align: center; line-height: 1.8; letter-spacing: 1rpx; }
 
 /* 兼容老客户端：不用 flex 的 gap，改用相邻按钮外边距 */
 .btn + .btn { margin-left: 24rpx; }

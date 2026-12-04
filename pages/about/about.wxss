@@ -52,7 +52,7 @@
   border-radius: 16rpx;
   background: var(--n-25);
   font-size: 28rpx; color: var(--ink); font-weight: 500;
-  line-height: 1.8; letter-spacing: .5rpx;
+  line-height: 1.8; letter-spacing: 1rpx;
 }
 .intro-body {
   font-size: 26rpx; color: var(--ink-2);

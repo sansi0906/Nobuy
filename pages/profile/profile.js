@@ -38,14 +38,20 @@ Page(theme.mixin({
     this.persistAvatar(tempPath);
   },
 
-  // 临时路径会被清理，转存到本地持久目录；同时删掉上一张，避免文件越攒越多
+  // 临时路径会被清理，转存到本地持久目录。
+  // 旧头像**不在这里删**：库里的 avatar 只有点了「保存」才更新，
+  // 若选了头像就返回，库还指着旧文件，先删就会变成一张裂图。
+  // 旧路径攒进 pendingCleanup，等保存成功、库里已经指向新图之后再清。
   persistAvatar(tempPath) {
-    const prev = this.data.avatar;
     wx.getFileSystemManager().saveFile({
       tempFilePath: tempPath,
       success: (res) => {
+        const prev = this.data.avatar;
+        if (prev && prev !== res.savedFilePath) {
+          this._pendingCleanup = this._pendingCleanup || [];
+          this._pendingCleanup.push(prev);
+        }
         this.setData({ avatar: res.savedFilePath });
-        this.removeOldAvatar(prev, res.savedFilePath);
       },
       fail: () => {
         // 存不了就别把临时路径写进库：重启后它会变成裂图，宁可留在旧头像上
@@ -54,14 +60,11 @@ Page(theme.mixin({
     });
   },
 
-  removeOldAvatar(oldPath, newPath) {
-    if (!oldPath || oldPath === newPath) return;
-    // 只清理我们自己转存过的文件，临时路径不碰
+  // 只删我们自己转存过的、且已经没人指向的文件
+  dropFile(path) {
+    if (!path || path === this.data.avatar) return;
     try {
-      wx.getFileSystemManager().unlink({
-        filePath: oldPath,
-        fail: () => {}
-      });
+      wx.getFileSystemManager().unlink({ filePath: path, fail: () => {} });
     } catch (e) { /* 文件不存在就算了 */ }
   },
 
@@ -83,17 +86,24 @@ Page(theme.mixin({
   },
 
   onSave() {
+    if (this._saving) return;   // 600ms 后才退，这是第二下连点的窗口
     // 昵称可以留空：首页会显示「暂无昵称」，只换头像的用户不该被挡住
     const nickname = (this.data.nickname || '').trim().slice(0, 20);
+    this._saving = true;
     const saved = store.saveProfile({
       avatar: this.data.avatar,
       nickname,
       gender: this.data.gender
     });
     if (!saved) {
+      this._saving = false;
       wx.showToast({ title: '保存失败，本地空间可能不足', icon: 'none' });
       return;
     }
+    // 库里已经指向新头像，这时才把过程中换下的旧图清掉；
+    // 之前没点保存就退出的那些，文件留着不删，宁可占几十 KB 也不能裂图
+    (this._pendingCleanup || []).forEach(p => this.dropFile(p));
+    this._pendingCleanup = [];
     wx.showToast({ title: '已保存', icon: 'success' });
     setTimeout(() => wx.navigateBack(), 600);
   }

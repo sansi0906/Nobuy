@@ -943,6 +943,9 @@ async function suite(mp) {
     const emptyTitle = await textOfFirst(trash, '.empty-title');
     record('回收站-空态文案', emptyTitle === '回收站是空的',
       'path=' + trash.path + ' 文案=' + emptyTitle);
+    // 副标题说明「这里是什么、能不能找回」，是空态里唯一的功能交代，别改丢
+    const emptySub = await textOfFirst(trash, '.empty-sub');
+    record('回收站-空态副标题', /随时都能找回/.test(emptySub || ''), '副标题=' + emptySub);
   } catch (e) {
     record('回收站-空态文案', false, e.message);
   }
@@ -957,6 +960,23 @@ async function suite(mp) {
       '空态按钮 0 / 悬浮按钮 ' + (await page.$$('.side-btn')).length);
   } catch (e) {
     record('首页-空态标题', false, e.message);
+  }
+
+  // 空态要在"剩下的屏幕"里站中间，不能贴顶。
+  // 用高度判断而不是位置：靠 padding 撑的写法高度只有两百来像素，居中写法要占到 66vh。
+  try {
+    await mp.reLaunch('/pages/analysis/analysis');
+    await sleep(1200);
+    const page = await mp.currentPage();
+    const empty = await page.$('.empty');
+    const size = empty ? await empty.size() : null;
+    record('心迹-空态在剩余屏幕居中',
+      !!size && size.height > 350,
+      size ? '空态高度 ' + Math.round(size.height) : '没取到节点');
+    const emptyTitle = await textOfFirst(page, '.empty-title');
+    record('心迹-空态文案', emptyTitle === '心迹还未起笔', '文案=' + emptyTitle);
+  } catch (e) {
+    record('心迹-空态在剩余屏幕居中', false, e.message);
   }
 
   try {
