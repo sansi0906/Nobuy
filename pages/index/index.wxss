@@ -404,6 +404,9 @@
   .deck-count { color: #9AA8B2; }
   .deck-name { color: #F2F7FA; }
   .deck-price { color: #F2F7FA; }
+  /* 到期文案是 23rpx 小字，原来的 #DE7B4F 在 #2B3944 上只有 3.98:1，
+     不够 AA 的 4.5；提亮到 #EC9A73 后 5.33:1，仍然读得出是朱砂 */
+  .deck-meta { color: #EC9A73; }
   .deck-btn-buy {
     background: rgba(255, 255, 255, 0.09);
     border-color: #4A5D6B;
