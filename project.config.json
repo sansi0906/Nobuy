@@ -5,6 +5,9 @@
     "ignore": [
       { "type": "folder", "value": "node_modules" },
       { "type": "folder", "value": "tools" },
+      { "type": "folder", "value": "docs" },
+      { "type": "folder", "value": ".git" },
+      { "type": "file", "value": ".gitignore" },
       { "type": "file", "value": "package.json" },
       { "type": "file", "value": "package-lock.json" },
       { "type": "file", "value": "CHANGELOG.md" },
