@@ -1,25 +1,57 @@
 /* pages/about/about.wxss */
 
 .brand {
+  padding: 40rpx 32rpx 36rpx;
+  margin-bottom: 24rpx
+}
+
+/* 题签：四字竖排（右起读），左边贴一枚小印。竖排只用 flex 逐字站，
+   不用 writing-mode —— WKWebView 上偶发不生效，会直接横过来 */
+.brand-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.name {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 48rpx 32rpx 40rpx;
-  margin-bottom: 24rpx
+  justify-content: center;
+}
+.name-ch {
+  font-family: var(--f-kai);
+  font-size: 40rpx;
+  line-height: 1.28;
+  color: var(--ink);
+  letter-spacing: 0;
+}
+.brand-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-left: 36rpx;
 }
 .logo {
-  width: 168rpx;
-  height: 168rpx;
+  width: 132rpx;
+  height: 132rpx;
 }
-.name {
-  margin-top: 24rpx;
-  font-size: 34rpx; font-weight: 700;
-  color: var(--ink);
-  letter-spacing: 1rpx;
+/* 朱砂小印：白文（字是纸色，底是朱砂），不描边，否则小尺寸下像一个红框 */
+.seal {
+  margin-top: 12rpx;
+  width: 46rpx;
+  height: 46rpx;
+  line-height: 46rpx;
+  text-align: center;
+  font-family: var(--f-kai);
+  font-size: 28rpx;
+  color: var(--n-0);
+  background: var(--a-fill);
+  border-radius: 3rpx;
 }
 .slogan {
-  margin-top: 10rpx;
-  font-size: 22rpx; color: var(--ink-3); letter-spacing: 1rpx;
+  margin-top: 22rpx;
+  text-align: center;
+  font-size: 22rpx; color: var(--ink-3); letter-spacing: 3rpx;
 }
 
 .card { margin-bottom: 24rpx }
@@ -122,4 +154,5 @@
   font-size: 22rpx; color: var(--ink-3);
   line-height: 1.7;
 }
+
 

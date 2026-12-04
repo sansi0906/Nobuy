@@ -2,8 +2,13 @@
 <view class="page {{themeClass}}">
 
   <view class="card brand">
-    <image class="logo" src="{{logoPath}}" mode="aspectFit"></image>
-    <view class="name">念起且缓</view>
+    <view class="brand-body">
+      <view class="name"><text class="name-ch" wx:for="{{brandChars}}" wx:key="*this">{{item}}</text></view>
+      <view class="brand-right">
+        <image class="logo" src="{{logoPath}}" mode="aspectFit"></image>
+        <view class="seal">缓</view>
+      </view>
+    </view>
     <view class="slogan">把想买的，先放一放</view>
   </view>
 

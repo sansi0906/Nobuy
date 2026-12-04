@@ -28,11 +28,11 @@ page {
   --a-fill-press: #A0462D;
 
   /* 状态色：各司其职，不串用 */
-  --s-cool-bg: #E7EDF1;
-  --s-cool: #586E7E;
-  --s-done-bg: #E6EEEA;
-  --s-done: #5E7A6E;
-  --s-done-line: #CFDDD5;
+  --s-cool-bg: #E6EBE2;
+  --s-cool: #55695D;
+  --s-done-bg: #E9EADF;
+  --s-done: #5F6C55;
+  --s-done-line: #D5D8C7;
   --s-danger: #C4382F;
   --s-danger-soft: #FDF2F1;
   --s-danger-line: #E9C6C1;
@@ -46,7 +46,7 @@ page {
   /* 印章上的数字：印章是静态 PNG，不跟主题换色，
      所以这两支在深色下也保持不变，否则浅金/浅灰印坯上会糊成一片 */
   --on-accent: #FFFFFF;
-    --seal-ink-off: #6B767E;
+    --seal-ink-off: #8A8378;
   --seal-ink-on: #6A4A12;
 
   /* 字阶：只有 6 档 */
@@ -68,8 +68,8 @@ page {
 
   /* 圆角：3 档 + 胶囊 */
   --r-1: 8rpx;
-  --r-2: 16rpx;
-  --r-3: 24rpx;
+  --r-2: 12rpx;
+  --r-3: 16rpx;
   --r-full: 999rpx;
 
   /* 阴影：纸不浮，只被压住一角，所以是一层很淡的落影，不是两层浮影 */
@@ -279,11 +279,11 @@ page {
     --a-fill: #DE7B4F;
     --a-fill-press: #EC9A73;
 
-    --s-cool-bg: #22303A;
-    --s-cool: #8FB0C6;
-    --s-done-bg: #23332B;
-    --s-done: #93B08F;
-    --s-done-line: #37493D;
+    --s-cool-bg: #232A22;
+    --s-cool: #9DB3A2;
+    --s-done-bg: #2A2E22;
+    --s-done: #A8B694;
+    --s-done-line: #3C4231;
 
     --s-danger: #E4736A;
     --s-danger-soft: #382422;
@@ -326,11 +326,11 @@ page {
   --a-600: #CC5E3A;
   --a-700: #A0462D;
 
-  --s-cool-bg: #E7EDF1;
-  --s-cool: #586E7E;
-  --s-done-bg: #E6EEEA;
-  --s-done: #5E7A6E;
-  --s-done-line: #CFDDD5;
+  --s-cool-bg: #E6EBE2;
+  --s-cool: #55695D;
+  --s-done-bg: #E9EADF;
+  --s-done: #5F6C55;
+  --s-done-line: #D5D8C7;
 
   --s-danger: #C4382F;
   --s-danger-soft: #FDF2F1;
@@ -373,3 +373,4 @@ page {
 
 /* 页面根节点自己铺底色：始终浅色时 page 元素仍是深底，靠这一层盖住 */
 .page { background: var(--n-50); }
+

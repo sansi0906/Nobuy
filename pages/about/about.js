@@ -4,7 +4,9 @@ const { VERSION } = require('../../utils/version.js');
 
 Page(theme.mixin({
   data: {
-    versionText: VERSION
+    versionText: VERSION,
+    // 品牌位竖排：逐字给，不用 writing-mode（WKWebView 上偶发不生效）
+    brandChars: ['念', '起', '且', '缓']
   },
 
   onLoad() {
