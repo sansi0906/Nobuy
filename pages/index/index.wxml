@@ -7,7 +7,7 @@
       <image wx:else class="hero-avatar hero-avatar-default" src="{{logoPath}}" mode="aspectFit"></image>
       <view class="hero-text">
         <view class="hero-name {{profile.nickname ? '' : 'hero-name-empty'}}">{{profile.nickname || '暂无昵称'}}</view>
-        <view class="hero-sub">把想买的，先放一放。</view>
+        <view class="hero-sub">看见喜欢，先缓一缓</view>
       </view>
     </view>
   </view>
@@ -85,9 +85,9 @@
   <view class="empty" wx:else>
     <image class="empty-logo" src="{{logoPath}}" mode="aspectFit"></image>
     <view class="empty-title">{{emptyTitle}}</view>
-    <view class="empty-sub" wx:if="{{tab === 'cooling'}}">把想买的先记下来，过几天再看是不是真的需要</view>
-    <view class="empty-sub" wx:elif="{{tab === 'skipped'}}">忍住的东西会收在这一栏</view>
-    <view class="empty-sub" wx:else>买过的会留在这里，方便回头看</view>
+    <view class="empty-sub" wx:if="{{tab === 'cooling'}}">把心动记成一行字，过几日再来看看</view>
+    <view class="empty-sub" wx:elif="{{tab === 'skipped'}}">放下过的，都收在这一栏</view>
+    <view class="empty-sub" wx:else>买过的也留个脚印，日后好回头</view>
   </view>
 
 </view>
@@ -127,7 +127,7 @@
 <canvas type="2d" id="cardCanvas" class="card-canvas"></canvas>
 <view class="card-mask" wx:if="{{cardVisible}}" catchtap="closeCard">
   <view class="card-box" catchtap="noop">
-    <view class="card-loading" wx:if="{{!cardReady}}">正在生成…</view>
+    <view class="card-loading" wx:if="{{!cardReady}}">正在落笔…</view>
     <image wx:else class="card-img" src="{{cardPath}}" mode="widthFix" show-menu-by-longpress />
     <view class="card-btns">
       <view class="btn btn-ghost" bindtap="closeCard">不用了</view>
@@ -141,11 +141,11 @@
 <view class="onboard-mask" wx:if="{{showOnboard}}" catchtap="closeOnboard">
   <view class="onboard-card" catchtap="noop">
     <image class="onboard-logo" src="{{logoPath}}" mode="aspectFit"></image>
-    <view class="onboard-lead">想买，先记下。</view>
-    <view class="onboard-lead2">冷静期过后，只问一句：有用吗？</view>
-    <view class="onboard-lead3">它不催你，只把冲动往后挪一挪。</view>
-    <view class="onboard-note">不联网、不登录，记录只存在本机</view>
-    <view class="btn btn-primary onboard-btn" catchtap="closeOnboard">开始用</view>
+    <view class="onboard-lead">看见了，先记一笔</view>
+    <view class="onboard-lead2">过几日再来，只问一句：真要它吗</view>
+    <view class="onboard-lead3">不催你，也不劝你，只把心动挪后一点</view>
+    <view class="onboard-note">不联网 · 不登录 · 只存在本机</view>
+    <view class="btn btn-primary onboard-btn" catchtap="closeOnboard">落笔</view>
   </view>
 </view>
 

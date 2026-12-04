@@ -7,32 +7,36 @@
   color: var(--accent-deep);
   line-height: 1.1;
   letter-spacing: 1rpx;
+  font-family: inherit;
 }
 .head-slash { font-size: 28rpx; font-weight: 400; color: var(--ink-3); }
-.head-label { margin-top: 8rpx; font-size: 24rpx; color: var(--ink-2); letter-spacing: 2rpx; }
+.head-label { margin-top: 8rpx; font-family: var(--f-kai); font-size: 24rpx; color: var(--ink-3); letter-spacing: 2rpx; }
 
 /* 两个大数字 */
 .metrics {
   display: flex;
   align-items: center;
   background: var(--n-0);
-  border-radius: 24rpx; padding: 32rpx 0;
+  border: 1rpx solid var(--card-edge);
+  border-radius: var(--r-3); padding: 32rpx 0;
   margin: 32rpx 0 24rpx
 }
 .metric { flex: 1; min-width: 0; text-align: center; }
 .metric-div { width: 1rpx; height: 68rpx; background: var(--line); flex-shrink: 0; }
 .metric-num {
   font-size: 56rpx; font-weight: 700; color: var(--ink); line-height: 1.15;
+  font-family: inherit;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .metric-money { color: var(--accent-deep); }
 .metric-unit { font-size: 24rpx; font-weight: 400; color: var(--ink-2); margin-left: 4rpx }
-.metric-label { margin-top: 12rpx; font-size: 22rpx; color: var(--ink-2); letter-spacing: 1rpx; }
+.metric-label { margin-top: 12rpx; font-family: var(--f-kai); font-size: 22rpx; color: var(--ink-3); letter-spacing: 2rpx; }
 
 /* 分组 */
 .group {
   background: var(--n-0);
-  border-radius: 24rpx; padding: 24rpx 16rpx 12rpx;
+  border: 1rpx solid var(--card-edge);
+  border-radius: var(--r-3); padding: 24rpx 16rpx 12rpx;
   margin-bottom: 24rpx
 }
 .group-head {
@@ -43,16 +47,17 @@
 }
 .group-title { display: flex; align-items: center; }
 .group-glyph {
-  width: 40rpx; height: 40rpx;
-  border-radius: 8rpx; background: var(--accent-soft);
-  color: var(--accent-deep);
+  width: 36rpx; height: 36rpx;
+  border-radius: 2rpx; background: var(--a-fill);
+  color: var(--on-accent);
+  font-family: var(--f-kai);
   font-size: 24rpx; text-align: center;
-  line-height: 40rpx;
-  margin-right: 16rpx;
+  line-height: 36rpx;
+  margin-right: 14rpx;
   letter-spacing: 0;
 }
-.group-name { font-size: 28rpx; font-weight: 600; color: var(--ink); letter-spacing: 2rpx; }
-.group-count { font-size: 22rpx; color: var(--ink-3); letter-spacing: 1rpx; }
+.group-name { font-family: var(--f-kai); font-size: 30rpx; font-weight: 500; color: var(--ink); letter-spacing: 2rpx; }
+.group-count { font-family: var(--f-kai); font-size: 22rpx; color: var(--ink-3); letter-spacing: 1rpx; }
 
 /* 成就格：一枚图 + 一行标签 */
 .coin-grid { display: flex; flex-wrap: wrap; padding-top: 4rpx }
@@ -72,7 +77,9 @@
 
 .seal-label {
   margin-top: 8rpx;
-  font-size: 24rpx; font-weight: 600; color: var(--ink);
+  font-family: var(--f-kai);
+  font-size: 24rpx; font-weight: 500; color: var(--ink);
+  letter-spacing: 1rpx;
   font-variant-numeric: tabular-nums;
 }
 .seal-off .seal-label { color: var(--ink-3); font-weight: 400 }
@@ -83,8 +90,9 @@
 .seal-off .seal-unit { color: var(--ink-3) }
 .seal-state {
   margin-top: 2rpx;
+  font-family: var(--f-kai);
   font-size: 19rpx; color: var(--n-400);
-  letter-spacing: 0;
+  letter-spacing: 1rpx;
   font-variant-numeric: tabular-nums;
 }
 

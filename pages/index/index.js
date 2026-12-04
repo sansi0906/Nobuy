@@ -310,9 +310,9 @@ Page(theme.mixin({
     }
 
     const emptyTitles = {
-      cooling: '还没有在冷静的东西',
-      skipped: '还没忍住过一件',
-      bought:  '还没买过东西'
+      cooling: '还没有记下一笔',
+      skipped: '还没有放下过一件',
+      bought:  '还没有买过的记录'
     };
 
     const month = store.getMonthStats(now);

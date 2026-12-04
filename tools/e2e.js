@@ -459,7 +459,7 @@ async function suite(mp) {
       personaTitle + ' / ' + firstTag);
 
     const footNote = await textOf(await an.$('.foot-note'));
-    record('心迹-本地计算说明', /不上传/.test(footNote), footNote);
+    record('心迹-本地计算说明', /本地完成/.test(footNote) && /不出门/.test(footNote), footNote);
   } catch (e) {
     record('心迹-渲染', false, e.message);
   }
@@ -832,7 +832,7 @@ async function suite(mp) {
     record('决策页-四问渲染', qs.length >= 4, '卡片=' + qs.length);
 
     const tip = await textOf(await decide.$('.head-tip'));
-    record('决策页-副标文案', tip === '买之前，先过一遍', tip);
+    record('决策页-副标文案', tip === '买之前，先问问自己', tip);
 
     const opts = await decide.$$('.opt');
     // 4 问，每题 2-3 个选项：各选第一个
@@ -951,7 +951,7 @@ async function suite(mp) {
   try {
     const page = await openPage(mp, '/pages/index/index', '.empty');
     const emptyTitle = await textOf(await page.$('.empty-title'));
-    record('首页-空态标题', /还没有在冷静的东西/.test(emptyTitle), emptyTitle);
+    record('首页-空态标题', /还没有记下一笔/.test(emptyTitle), emptyTitle);
     record('首页-空态只留一个新增入口',
       (await page.$$('.empty-btn')).length === 0 && (await page.$$('.side-btn')).length === 1,
       '空态按钮 0 / 悬浮按钮 ' + (await page.$$('.side-btn')).length);

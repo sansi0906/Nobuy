@@ -125,7 +125,7 @@ page {
   display: flex; align-items: center;
   background: var(--accent-soft);
   border: 1rpx solid var(--a-100);
-  border-radius: var(--r-2);
+  border-radius: 6rpx;
   padding: 22rpx 24rpx;
   margin-bottom: 24rpx;
 }
@@ -140,7 +140,7 @@ page {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.5; transform: scale(1.25); }
 }
-.due-title { flex-shrink: 0; font-size: 27rpx; color: var(--accent-deep); font-weight: 700; }
+.due-title { flex-shrink: 0; font-family: var(--f-kai); font-size: 28rpx; color: var(--accent-deep); font-weight: 600; letter-spacing: 1rpx; }
 .due-hint {
   flex: 1; min-width: 0; margin-left: 12rpx;
   font-size: 23rpx; color: var(--accent-deep); opacity: 0.75;
@@ -148,7 +148,7 @@ page {
 }
 .due-go {
   flex-shrink: 0; margin-left: 16rpx;
-  font-size: 24rpx; color: var(--accent-deep); font-weight: 600;
+  font-family: var(--f-kai); font-size: 24rpx; color: var(--accent-deep); font-weight: 600; letter-spacing: 1rpx;
 }
 
 /* 卡片依次上浮：靠 --i 变量错开，最多错开 5 档。
@@ -177,7 +177,8 @@ page {
   min-height: 88rpx;
   padding: 0 var(--sp-5);
   box-sizing: border-box;
-  border-radius: 12rpx;
+  border-radius: 8rpx;
+  font-family: var(--f-kai); letter-spacing: 2rpx;
   font-size: var(--t-body);
   line-height: 1.4;
   border: none;
@@ -224,8 +225,8 @@ page {
 /* ============ 状态 tag ============ */
 .tag {
   display: inline-block;
-  padding: 2rpx 14rpx;
-  border-radius: var(--r-full);
+  padding: 3rpx 14rpx;
+  border-radius: 2rpx;
   font-size: var(--t-caption);
   line-height: 1.8;
 }

@@ -19,9 +19,9 @@
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#5D6B74",
+    "color": "#6C675F",
     "selectedColor": "#CC5E3A",
-    "backgroundColor": "#FFFFFF",
+    "backgroundColor": "#FDFBF6",
     "borderStyle": "white",
     "list": [
       { "pagePath": "pages/index/index",  "text": "首页",

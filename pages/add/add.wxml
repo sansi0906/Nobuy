@@ -2,14 +2,14 @@
 <view class="page {{themeClass}}">
 
   <view class="card">
-    <view class="field-label">想买什么</view>
-    <input class="field-input" placeholder="例如：机械键盘" maxlength="30"
+    <view class="field-label">中意了什么</view>
+    <input class="field-input" placeholder="例如：一双看中的鞋" maxlength="30"
            value="{{name}}" bindinput="onNameInput" />
 
     <view class="divider"></view>
 
     <view class="field-label">价格 <text class="opt">（选填）</text></view>
-    <input class="field-input" type="digit" maxlength="10" placeholder="单位元，可留空"
+    <input class="field-input" type="digit" maxlength="10" placeholder="单位元，记不清可留空"
            value="{{price}}" bindinput="onPriceInput" />
 
     <view class="qty-row">
@@ -24,7 +24,7 @@
     <view class="divider"></view>
 
     <view class="field-label">备注</view>
-    <textarea class="field-textarea" placeholder="在哪看到、为什么想买…"
+    <textarea class="field-textarea" placeholder="在哪看见的，当时为什么动心…"
               maxlength="100" value="{{remark}}" bindinput="onRemarkInput" auto-height />
   </view>
 
@@ -51,6 +51,6 @@
 
   <view class="actions">
     <view class="btn btn-ghost" bindtap="onCancel">取消</view>
-    <view class="btn btn-primary" bindtap="onSave">先记下来</view>
+    <view class="btn btn-primary" bindtap="onSave">落笔记下</view>
   </view>
 </view>

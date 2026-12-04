@@ -35,29 +35,32 @@
 }
 .hero-name {
   margin-top: 24rpx;
-  font-size: 40rpx; font-weight: 700;
+  font-family: var(--f-kai);
+  font-size: 42rpx; font-weight: 500;
   color: var(--ink);
-  letter-spacing: 1rpx;
+  letter-spacing: 2rpx;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .hero-name-empty { font-weight: 400; color: var(--ink-3); font-size: 32rpx; }
-.hero-tip { margin-top: 12rpx; font-size: 22rpx; color: var(--ink-3); }
+.hero-tip { margin-top: 12rpx; font-family: var(--f-kai); font-size: 22rpx; color: var(--ink-3); letter-spacing: 1rpx; }
 
 .hero-actions { margin-top: 24rpx; display: flex; justify-content: center; }
 .mini-btn {
   display: inline-block;
-  padding: 12rpx 32rpx;
-  border-radius: 999rpx; background: var(--accent-soft);
-  color: var(--accent-deep);
+  padding: 10rpx 28rpx;
+  border-radius: 2rpx; background: transparent;
+  color: var(--ink-2);
+  font-family: var(--f-kai);
   font-size: 24rpx; font-weight: 500;
+  letter-spacing: 1rpx;
   line-height: 1.6;
   border: 1rpx solid var(--n-200);
 }
 .mini-btn::after { border: none; }
-.mini-btn:active { background: var(--a-100); }
+.mini-btn:active { background: var(--n-25); }
 
 /* 分区标题 */
 .sec-head {
@@ -66,8 +69,8 @@
   justify-content: space-between;
   margin-bottom: 16rpx
 }
-.sec-title { font-size: 24rpx; font-weight: 600; color: var(--ink); }
-.sec-opt { font-size: 22rpx; color: var(--ink-3); }
+.sec-title { font-family: var(--f-kai); font-size: 26rpx; font-weight: 500; color: var(--ink); letter-spacing: 2rpx; }
+.sec-opt { font-family: var(--f-kai); font-size: 22rpx; color: var(--ink-3); }
 
 /* 输入 */
 .input-wrap {
@@ -78,16 +81,18 @@
 }
 .field-input {
   flex: 1;
-  font-size: 28rpx; color: var(--ink);
+  font-family: var(--f-kai);
+  font-size: 30rpx; color: var(--ink); letter-spacing: 1rpx;
   padding: 8rpx 0
 }
 .input-clear {
   width: 48rpx;
   height: 44rpx;
-  border-radius: 50%;
-  background: var(--n-100);
+  border-radius: 4rpx;
+  background: transparent;
+  border: 1rpx solid var(--n-200);
   color: var(--ink-3);
-  font-size: 24rpx; line-height: 42rpx;
+  font-size: 24rpx; line-height: 40rpx;
   text-align: center;
   flex-shrink: 0;
 }
@@ -97,24 +102,26 @@
   margin: 32rpx 0 16rpx
 }
 .divider-text {
-  font-size: 24rpx; color: var(--ink-3);
-  letter-spacing: 1rpx;
+  font-family: var(--f-kai); font-size: 24rpx; color: var(--ink-3);
+  letter-spacing: 2rpx;
 }
 
-/* 胶囊 */
+/* 标签：国风小方签，不用胶囊 */
 .pill-row { display: flex; flex-wrap: wrap; margin: -8rpx }
 .pill {
   margin: 8rpx;
-  padding: 16rpx 24rpx;
-  border-radius: 999rpx; background: var(--n-25);
+  padding: 12rpx 24rpx;
+  border-radius: 2rpx; background: transparent;
   color: var(--ink-2);
-  font-size: 24rpx; border: 1rpx solid var(--n-100);
+  font-family: var(--f-kai);
+  font-size: 26rpx; letter-spacing: 1rpx;
+  border: 1rpx solid var(--n-200);
 }
 .pill-active {
-  background: var(--accent-soft);
-  color: var(--accent-deep);
-  border-color: var(--a-100);
-  font-weight: 600;
+  background: var(--a-fill);
+  color: #fff;
+  border-color: var(--a-fill);
+  font-weight: 500;
 }
 
 .card { margin-bottom: 24rpx }
@@ -131,7 +138,7 @@
 /* 性别只影响昵称推荐，说清楚，免得让人以为画像也按性别算 */
 .card-tip {
   margin: 8rpx 16rpx 0;
-  font-size: 22rpx; line-height: 1.6;
+  font-family: var(--f-kai);
+  font-size: 22rpx; line-height: 1.8; letter-spacing: 1rpx;
   color: var(--ink-3);
 }
-

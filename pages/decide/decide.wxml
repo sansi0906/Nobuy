@@ -5,7 +5,7 @@
     <view class="head-name">{{item.name}}</view>
     <view class="head-price" wx:if="{{item.price}}">¥{{priceText}}<text class="head-qty" wx:if="{{qty > 1}}"> × {{qty}}</text></view>
     <view class="head-total" wx:if="{{hasTotal}}">合计 ¥{{totalText}}</view>
-    <view class="head-tip">买之前，先过一遍</view>
+    <view class="head-tip">买之前，先问问自己</view>
   </view>
 
   <view class="card" wx:for="{{questions}}" wx:key="q" wx:for-index="qi">

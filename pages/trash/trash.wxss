@@ -1,13 +1,13 @@
 /* pages/trash/trash.wxss */
 
 .tip {
-  font-size: 24rpx; color: var(--ink-2);
+  font-family: var(--f-kai); font-size: 24rpx; color: var(--ink-3); letter-spacing: 1rpx;
   padding: 0 8rpx 24rpx
 }
 
 .item { margin-bottom: 20rpx }
 .item-name {
-  font-size: 28rpx; font-weight: 600; color: var(--ink);
+  font-family: var(--f-kai); font-size: 34rpx; font-weight: 500; color: var(--ink); letter-spacing: 1rpx;
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
 .item-price {
@@ -20,29 +20,29 @@
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
 .item-time {
-  margin-top: 12rpx; font-size: 22rpx; color: var(--ink-3);
+  margin-top: 12rpx; font-family: var(--f-kai); font-size: 22rpx; color: var(--ink-3); letter-spacing: 1rpx;
 }
 
 .actions {
   margin-top: 24rpx;
   display: flex;
 }
-.actions .btn { flex: 1; padding: 18rpx 0; font-size: 24rpx; }
+.actions .btn { flex: 1; padding: 18rpx 0; font-size: 26rpx; font-family: var(--f-kai); letter-spacing: 2rpx; border-radius: 8rpx; }
 .btn-restore {
-  background: var(--accent-soft);
-  color: var(--accent-deep);
-  border: 1rpx solid var(--a-100);
+  background: transparent;
+  color: var(--ink-2);
+  border: 1rpx solid var(--n-200);
 }
 .btn-destroy {
-  background: var(--s-danger-soft);
+  background: transparent;
   color: var(--danger);
-  font-weight: 600;
+  font-weight: 500;
   border: 1rpx solid var(--s-danger-line);
 }
 
 .clear-all {
   margin: 32rpx 0 24rpx; text-align: center;
-  font-size: 24rpx; color: var(--danger);
+  font-family: var(--f-kai); font-size: 24rpx; color: var(--danger); letter-spacing: 2rpx;
   padding: 24rpx 0
 }
 .clear-all:active { opacity: 0.7; }
@@ -51,9 +51,9 @@
   margin-top: 160rpx;
   display: flex; flex-direction: column; align-items: center;
 }
-.empty-logo { width: 200rpx; height: 200rpx; opacity: 0.45; }
-.empty-title { margin-top: 28rpx; font-size: 30rpx; font-weight: 700; color: var(--ink); }
-.empty-sub { margin-top: 8rpx; font-size: 24rpx; color: var(--ink-2); }
+.empty-logo { width: 168rpx; height: 168rpx; opacity: 1; }
+.empty-title { margin-top: 28rpx; font-family: var(--f-kai); font-size: 34rpx; font-weight: 500; color: var(--ink); letter-spacing: 2rpx; }
+.empty-sub { margin-top: 10rpx; font-family: var(--f-kai); font-size: 24rpx; color: var(--ink-3); }
 
 /* 兼容老客户端：不用 flex 的 gap，改用相邻按钮外边距 */
 .btn + .btn { margin-left: 24rpx; }

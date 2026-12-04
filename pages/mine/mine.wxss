@@ -12,12 +12,12 @@
 }
 .me-avatar-default { padding: 0; background: transparent; border-radius: 0; }
 .me-info { flex: 1; margin-left: 24rpx }
-.me-name { font-size: 32rpx; font-weight: 700; color: var(--ink); }
-.me-sub { margin-top: 8rpx; font-size: 24rpx; color: var(--ink-3); }
+.me-name { font-family: var(--f-kai); font-size: 36rpx; font-weight: 500; color: var(--ink); letter-spacing: 2rpx; }
+.me-sub { margin-top: 8rpx; font-family: var(--f-kai); font-size: 24rpx; color: var(--ink-3); letter-spacing: 1rpx; }
 .me-arrow { font-size: 40rpx; color: var(--ink-3); }
 
 /* 通用卡 */
-.card { background: var(--n-0); border-radius: 24rpx; padding: 8rpx 32rpx; margin-bottom: 24rpx }
+.card { background: var(--n-0); border-radius: var(--r-3); border: 1rpx solid var(--card-edge); padding: 8rpx 32rpx; margin-bottom: 24rpx }
 .sec-title { font-size: 24rpx; color: var(--ink-2); padding: 24rpx 0 8rpx }
 
 .row {
@@ -25,10 +25,10 @@
   padding: 24rpx 0; border-bottom: 1rpx solid var(--line);
 }
 .row:last-child { border-bottom: none; }
-.row-label { font-size: 28rpx; color: var(--ink); }
+.row-label { font-family: var(--f-kai); font-size: 30rpx; color: var(--ink); letter-spacing: 1rpx; }
 .row-right { display: flex; align-items: center; }
 /* 行的右侧附加值（外观当前档位）：比标签低一档的灰，跟在箭头前面 */
-.row-value { font-size: 26rpx; color: var(--ink-3); margin-right: 10rpx; }
+.row-value { font-size: 24rpx; color: var(--ink-3); margin-right: 10rpx; }
 .row-danger .row-label { color: var(--danger); font-weight: 600; }
 .row-danger .row-arrow { color: var(--danger); }
 .row-arrow { font-size: 32rpx; color: var(--ink-3); }
@@ -36,7 +36,7 @@
 .row-arrow-down { transform: rotate(90deg); }
 /* 展开出来的子项：左侧让出 24rpx，标签降一档，跟父项区分 */
 .row-sub { padding: 22rpx 0 22rpx 24rpx; }
-.row-sub .row-label { font-size: 26rpx; color: var(--ink-2); }
+.row-sub .row-label { font-size: 27rpx; color: var(--ink-2); }
 /* 展开瞬间只做淡入上移，高度仍按实际内容撑开（B 方案：不做高度过渡） */
 .data-panel { animation: data-in .18s ease both; }
 @keyframes data-in {
@@ -98,15 +98,15 @@
 }
 .qr-title {
   margin-top: 24rpx;
-  font-size: 28rpx; font-weight: 600; color: var(--ink);
+  font-family: var(--f-kai); font-size: 34rpx; font-weight: 500; color: var(--ink); letter-spacing: 3rpx;
 }
 .qr-sub {
   margin-top: 8rpx;
-  font-size: 24rpx; color: var(--ink-2);
+  font-family: var(--f-kai); font-size: 24rpx; color: var(--ink-2); letter-spacing: 1rpx;
 }
 .qr-tip {
   margin-top: 16rpx;
-  font-size: 22rpx; color: var(--ink-3);
+  font-family: var(--f-kai); font-size: 22rpx; color: var(--ink-3); letter-spacing: 1rpx;
 }
 
 /* 时长 pills */
@@ -121,6 +121,6 @@
 
 .footer {
   margin-top: 32rpx; text-align: center;
-  font-size: 22rpx; color: var(--ink-3);
+  font-family: var(--f-kai); font-size: 22rpx; color: var(--ink-3); letter-spacing: 2rpx;
 }
 
