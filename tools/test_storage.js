@@ -190,6 +190,12 @@ eq('恢复是覆盖不是合并', (function () {
   store.importBackup(full);
   return store.getAll().map(it => it.id).sort();
 })(), ['f1', 'f2', 'f3']);
+// 同一个 id 出现两次：不能让两条共用一个身份，否则后一条永远改不动
+const dup = store.parseBackup('NOBUY1:{"wishList":[{"id":"same","name":"a"},{"id":"same","name":"b"}]}');
+eq('重复 id 被数出来', dup.dupIds, 1);
+eq('重复的两条一条不少', dup.data.wishList.length, 2);
+ok('重复的那条换发了新身份', dup.data.wishList[0].id !== dup.data.wishList[1].id);
+ok('恰好只有一条被换', dup.data.wishList[0].id === 'same');
 
 // ================= 撤销快照 =================
 console.log('撤销：我没买');

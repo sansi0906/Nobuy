@@ -480,10 +480,22 @@ function parseBackup(text) {
   }
   const bad = data.wishList.filter(it => !it || typeof it !== 'object' || !it.id || !it.name);
   if (bad.length > 0) return { ok: false, reason: 'items' };
+  // id 重复会让两条记录共用一个身份：getById 只认第一条，后来那条再也改不动、删不掉。
+  // 备份可能是手改的、也可能是几次合并拼出来的，不能指望它自己干净，重复的换发新身份。
+  const seen = Object.create(null);
+  let dupIds = 0;
   const list = data.wishList.map(it => {
     const item = Object.assign({}, it, {
       state: VALID_STATES.indexOf(it.state) >= 0 ? it.state : 'cooling'
     });
+    let id = String(item.id);
+    if (seen[id]) {
+      id = createId();
+      while (seen[id]) id = createId();
+      dupIds++;
+    }
+    item.id = id;
+    seen[id] = true;
     // 时间字段必须是有限数字：字符串、null、NaN 都会让倒计时与排序失去意义。
     // 缺 createTime 用此刻补；缺 endTime 按默认 24 小时冷静期补，至少不会永远卡在「还剩」。
     const created = Number(item.createTime);
@@ -503,6 +515,7 @@ function parseBackup(text) {
     trashed: list.filter(it => it.state === 'trashed').length,
     decided: list.filter(it => it.state === 'skipped' || it.state === 'bought').length,
     categoryCount: categories.length,
+    dupIds,
     data: {
       wishList: list,
       categories,

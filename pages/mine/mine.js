@@ -163,9 +163,13 @@ Page(theme.mixin({
           return;
         }
         this.onShow();
+        // 编号重复被自动改写这件事要说一声：否则用户对比备份与界面会觉得"少了什么"
+        const dupNote = result.dupIds
+          ? `\n\n其中 ${result.dupIds} 条记录的编号和别的重复，已自动换成新编号，不影响使用。`
+          : '';
         wx.showModal({
           title: '已恢复',
-          content: `共 ${result.count} 条记录已写回本地。`,
+          content: `共 ${result.count} 条记录已写回本地。${dupNote}`,
           showCancel: false,
           confirmText: '知道了'
         });
