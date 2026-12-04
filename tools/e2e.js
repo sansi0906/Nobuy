@@ -321,7 +321,7 @@ async function suite(mp) {
     await (await page.$('.deck-later')).tap();
     await sleep(600);
     record('首页-稍后决定收起卡片', (await page.$$('.deck')).length === 0 &&
-      /1 件到点了/.test(await textOf(await page.$('.due-title'))),
+      /1 件已到期/.test(await textOf(await page.$('.due-title'))),
       '卡片=' + (await page.$$('.deck')).length + ' 提示条=' + (await page.$$('.due')).length);
 
     // 记录应该落在当天
@@ -406,7 +406,7 @@ async function suite(mp) {
       const p = await mp.currentPage();
       const bar = await p.$('.due');
       const title = bar ? await textOf(await p.$('.due-title')) : '';
-      record('到期条-' + pair[1], !!bar && /1 件到点了/.test(title), title || '未出现');
+      record('到期条-' + pair[1], !!bar && /1 件已到期/.test(title), title || '未出现');
     }
 
     // 从其他 tab 点条：回首页并把浮卡叫出来

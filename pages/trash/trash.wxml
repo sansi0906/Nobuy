@@ -1,9 +1,9 @@
 <!--pages/trash/trash.wxml-->
 <view class="page {{themeClass}}">
   <view class="due" wx:if="{{dueCount > 0}}" bindtap="goDue"
-        aria-role="button" aria-label="{{dueCount}} 件到点了，去决定">
+        aria-role="button" aria-label="{{dueCount}} 件已到期，去决定">
     <view class="due-dot"></view>
-    <view class="due-title">{{dueCount}} 件到点了</view>
+    <view class="due-title">{{dueCount}} 件已到期</view>
     <view class="due-hint" wx:if="{{dueHint}}">{{dueHint}}</view>
     <view class="due-go">去决定 ›</view>
   </view>
