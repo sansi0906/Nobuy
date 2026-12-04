@@ -1058,6 +1058,17 @@ async function suite(mp) {
     record('庭前-静置超过 5 条全部加载',
       d.list.length === 8 && d.displayList.length === 8 && cards.length === 8,
       'list=' + d.list.length + ' displayList=' + d.displayList.length + ' 卡片=' + cards.length);
+
+    // 下拉刷新曾把 shown 复位成 5：页面又装得下一屏、没有底可触，刷新一次就永久只剩 5 条
+    await mp.evaluate(() => new Promise((res) => {
+      wx.startPullDownRefresh({ success: res, fail: res });
+    }));
+    await sleep(2000);
+    const d2 = await page.data();
+    const cards2 = await page.$$('.item');
+    record('庭前-下拉刷新后不退回 5 条',
+      d2.displayList.length === 8 && cards2.length === 8,
+      'displayList=' + d2.displayList.length + ' 卡片=' + cards2.length);
   } catch (e) {
     record('庭前-静置超过 5 条全部加载', false, e.message);
   }

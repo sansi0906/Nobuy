@@ -139,7 +139,10 @@ Page(theme.mixin({
   onUnload() { if (this.data.timer) clearInterval(this.data.timer); },
   onPullDownRefresh() {
     this._scrollTop = 0;
-    this.setData({ shown: 5, showTopBtn: false });
+    // 只复位滚动与「回到顶部」，不动 shown：
+    // 复位成 5 会把已经翻出来的条目又收回去，而页面一屏只装得下 5 条时
+    // 又没有「底」可触，下拉一次就永久只剩 5 条
+    this.setData({ showTopBtn: false });
     this.refresh();
     wx.stopPullDownRefresh();
   },
@@ -406,7 +409,9 @@ Page(theme.mixin({
     this.setData(payload);
 
     if (listChanged) wx.nextTick(() => this.measureListTop());
-    if (listChanged) wx.nextTick(() => this.ensureFill());
+    // 补量看的是「还有没露出来的条目」，与列表内容变没变无关：
+    // 下拉刷新会把 shown 之前的取值保留下来，页面又可能又矮回一屏，得再补一次
+    if (shown < list.length) wx.nextTick(() => this.ensureFill());
     this.syncBadge(pendingCount);
   },
 

@@ -12,17 +12,17 @@
     "pages/about/about"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#FBF8F2",
-    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "@navBg",
+    "navigationBarTextStyle": "@navText",
     "navigationBarTitleText": "念起且缓",
-    "backgroundColor": "#FBF8F2",
-    "backgroundTextStyle": "dark"
+    "backgroundColor": "@bg",
+    "backgroundTextStyle": "@bgText"
   },
   "tabBar": {
-    "color": "#8C857A",
-    "selectedColor": "#BF5330",
-    "backgroundColor": "#FDFBF6",
-    "borderStyle": "white",
+    "color": "@tabColor",
+    "selectedColor": "@tabSelectedColor",
+    "backgroundColor": "@tabBg",
+    "borderStyle": "@tabBorder",
     "list": [
       { "pagePath": "pages/index/index",  "text": "庭前",
         "iconPath": "images/tab_home.png",  "selectedIconPath": "images/tab_home_on.png" },
