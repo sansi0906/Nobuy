@@ -24,7 +24,7 @@
   <view class="clear-all" wx:if="{{list.length > 0}}" bindtap="clearTrash">清空回收站</view>
 
   <view class="empty" wx:else>
-    <image class="empty-logo" src="{{dropPath}}" mode="aspectFit"></image>
+    <image class="empty-logo" src="{{logoPath}}" mode="aspectFit"></image>
     <view class="empty-title">回收站是空的</view>
   </view>
 </view>

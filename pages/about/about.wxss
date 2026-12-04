@@ -32,21 +32,24 @@
   margin-left: 36rpx;
 }
 .logo {
-  width: 132rpx;
-  height: 132rpx;
+  width: 176rpx;
+  height: 176rpx;
 }
-/* 朱砂小印：白文（字是纸色，底是朱砂），不描边，否则小尺寸下像一个红框 */
+/* 朱砂小印：白文（字是朱砂印底上的纸色），不描边否则小尺寸下像一个红框。
+   用 flex 居中而不用 line-height —— 后者在真机上会和楷体的字形下沉打架，字会偏出印面 */
 .seal {
   margin-top: 12rpx;
-  width: 46rpx;
-  height: 46rpx;
-  line-height: 46rpx;
-  text-align: center;
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--f-kai);
-  font-size: 28rpx;
-  color: var(--n-0);
+  font-size: 34rpx;
+  line-height: 1;
+  color: var(--on-accent);
   background: var(--a-fill);
-  border-radius: 3rpx;
+  border-radius: 2rpx;
 }
 .slogan {
   margin-top: 22rpx;

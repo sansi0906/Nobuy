@@ -49,9 +49,9 @@ async function paint(canvas, ctx, opt) {
   ctx.fillStyle = COLORS.bg;
   ctx.fillRect(0, 0, W, H);
 
-  // 顶部：左 logo，右日期（分享卡只有 96px，用单颗墨滴，涟漪在这个尺寸会糊）
-  const logo = await loadImage(canvas, opt.logoPath || '/images/logo_drop.png');
-  if (logo) ctx.drawImage(logo, PAD, 100, 96, 96);
+  // 顶部：左 logo，右日期（120px 是涟漪还能读出线形的最小尺寸，再小就糊成灰影）
+  const logo = await loadImage(canvas, opt.logoPath || '/images/logo.png');
+  if (logo) ctx.drawImage(logo, PAD, 84, 120, 120);
   ctx.textAlign = 'right';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = COLORS.ink3;

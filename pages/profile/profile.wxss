@@ -27,7 +27,8 @@
   background: var(--accent-soft);
 }
 .avatar-default {
-  padding: 10rpx;
+  padding: 8rpx;
+  border-radius: 18rpx;
   box-sizing: border-box;
   background: var(--accent-soft);
   border: 2rpx solid var(--n-100);

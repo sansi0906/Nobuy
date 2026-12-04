@@ -100,7 +100,7 @@
 
 /* ---- 空态 ---- */
 .empty { display: flex; flex-direction: column; align-items: center; padding: 72rpx 32rpx }
-.empty-logo { width: 132rpx; height: 132rpx; opacity: 0.9 }
+.empty-logo { width: 176rpx; height: 176rpx; opacity: 0.9 }
 .empty-title { margin-top: 24rpx; font-size: 28rpx; font-weight: 600; color: var(--ink); }
 .empty-sub { margin-top: 10rpx; font-size: 24rpx; color: var(--ink-3); text-align: center; }
 .empty-btn {

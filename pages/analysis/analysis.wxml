@@ -15,7 +15,7 @@
 
   <!-- 一条都没有：先让人去记 -->
   <view class="card empty" wx:if="{{total === 0}}">
-    <image class="empty-logo" src="{{dropPath}}" mode="aspectFit"></image>
+    <image class="empty-logo" src="{{logoPath}}" mode="aspectFit"></image>
     <view class="empty-title">还没有可以分析的东西</view>
     <view class="empty-sub">先记一条想买的，这里才慢慢有话可说</view>
     <view class="empty-btn" bindtap="goRecord">去记一条</view>
