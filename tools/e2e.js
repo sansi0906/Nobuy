@@ -1023,23 +1023,51 @@ function summarize() {
   if (passed !== results.length) process.exitCode = 1;
 }
 
-// 跑完把工具退出。实测（tools/ide_trace.ps1）：
-//   - 一个项目窗口会拉起 12–21 个进程，常驻内存 690 MB（就在项目列表页）到 3.5 GB（开着项目）；
-//   - `cli quit` 0.2 秒退干净，回收站 0 条，只往磁盘写 12 个配置文件 / 1 MB；
-//   - 不退出就一直占着，下一轮也不必重启，但内存和后台写入都留着。
-// 所以只退出「本轮自己拉起来的」窗口：用户本来就开着的，不替他关。
-function quitIde() {
+// 跑完动不动工具，默认「什么都不做」，把选择权留给使用者。
+// 实测（tools/ide_trace.ps1）一个项目窗口是 12–21 个进程：
+//   - 开着项目：约 3.5 GB；
+//   - cli close（退回项目列表，工具不退出）：约 690 MB，省 2.8 GB，但下次要点开项目；
+//   - cli quit（整个工具退出）：0 MB，0.3 秒，回收站 0 条。
+// 注意：Electron 的主进程与渲染进程是一体的，单独杀子进程只会把窗口搞白/搞崩，
+// 想省内存只有「关项目窗口」或「退工具」两个档，没有中间态。
+function ideCommand(cmd, label) {
   const { spawnSync } = require('child_process');
   const t0 = Date.now();
-  spawnSync('cmd.exe', ['/c', '.\\cli.bat quit'],
+  spawnSync('cmd.exe', ['/c', '.\\cli.bat ' + cmd],
     { cwd: IDE_DIR, stdio: 'ignore', windowsHide: true, timeout: 20000 });
-  console.log('已退出开发者工具（' + ((Date.now() - t0) / 1000).toFixed(1) + ' 秒）');
+  console.log(label + '（' + ((Date.now() - t0) / 1000).toFixed(1) + ' 秒）');
+}
+
+// 同一时刻只能有一个 e2e 连着 9420：两个客户端同时抢会话，
+// 后进来的那个会一直等到 `timeout waiting for automator response`，
+// 看起来像「工具坏了」，其实只是上一个进程没退干净。用锁文件挡掉。
+const LOCK_FILE = require('path').join(__dirname, '.e2e.lock');
+
+function acquireLock() {
+  const fs = require('fs');
+  try {
+    const pid = parseInt(fs.readFileSync(LOCK_FILE, 'utf8'), 10);
+    if (pid && pid !== process.pid) {
+      let alive = false;
+      try { process.kill(pid, 0); alive = true; } catch (e) { alive = false; }
+      if (alive) {
+        console.error('已有一个 e2e 在跑（PID ' + pid + '），先等它结束。');
+        console.error('确认是僵死进程的话：Stop-Process -Id ' + pid + ' -Force');
+        process.exit(2);
+      }
+    }
+  } catch (e) { /* 没有锁文件 */ }
+  fs.writeFileSync(LOCK_FILE, String(process.pid));
+}
+
+function releaseLock() {
+  try { require('fs').unlinkSync(LOCK_FILE); } catch (e) { /* 已删 */ }
 }
 
 async function main() {
   const argv = process.argv.slice(2);
   const forceFresh = argv.indexOf('--fresh') >= 0;
-  const keepOpen = argv.indexOf('--keep') >= 0;
+  acquireLock();
   const session = await openSession(forceFresh);
   let mp = session.mp;
   try {
@@ -1057,12 +1085,20 @@ async function main() {
   }
   summarize();
 
-  if (!keepOpen && session.startedByUs) quitIde();
-  else if (keepOpen) console.log('按 --keep 保留开发者工具窗口');
-  else console.log('工具是本轮之前就开着的，保留原窗口不动');
+  // 默认保持现场：窗口留给使用者，下一次跑还能直接复用
+  if (argv.indexOf('--quit') >= 0) {
+    ideCommand('quit', '已退出开发者工具');
+  } else if (argv.indexOf('--close') >= 0) {
+    // 只收项目的渲染进程，工具不退出：3.5 GB → 0.69 GB，回到项目列表还能再点开
+    ideCommand('close --project "' + PROJECT_PATH + '"', '已关闭项目窗口（工具仍开着）');
+  } else {
+    console.log('开发者工具保持运行，下一轮可直接复用（--close 收起项目窗口，--quit 退出工具）');
+  }
+  releaseLock();
 }
 
 main().catch((e) => {
+  releaseLock();
   console.error('自动化失败：' + e.message);
   console.error('检查开发者工具「服务端口」是否开启（设置 → 安全设置）。');
   process.exitCode = 1;
