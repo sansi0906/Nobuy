@@ -32,14 +32,14 @@ function themeClass() {
   return 'theme-' + resolve();
 }
 
-// 品牌图：墨滴在深色底上会看不见，深色换成朱砂水滴那版
+// 品牌图：设计稿方形主图（自带圆角底和深色背景，深浅两种主题都能直接用同一个文件）
 function logoPath() {
-  return resolve() === 'dark' ? '/images/logo_dark.png' : '/images/logo.png';
+  return '/images/logo.png';
 }
 
-// 小尺寸（头像、空态、分享卡）只用那颗墨滴：涟漪缩到 70px 以下会糊成灰影
+// 老接口保留：全站统一用同一张，不再做"只留滴"的裁切版
 function dropPath() {
-  return resolve() === 'dark' ? '/images/logo_drop_dark.png' : '/images/logo_drop.png';
+  return logoPath();
 }
 
 function modeLabel() {

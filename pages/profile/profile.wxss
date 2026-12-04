@@ -27,11 +27,11 @@
   background: var(--accent-soft);
 }
 .avatar-default {
-  padding: 8rpx;
-  border-radius: 18rpx;
+  padding: 0;
+  border-radius: 0;
   box-sizing: border-box;
-  background: var(--accent-soft);
-  border: 2rpx solid var(--n-100);
+  background: transparent;
+  border: none;
 }
 .hero-name {
   margin-top: 24rpx;

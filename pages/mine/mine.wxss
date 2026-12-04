@@ -10,7 +10,7 @@
   flex-shrink: 0; background: var(--accent-soft);
   padding: 4rpx; box-sizing: border-box;
 }
-.me-avatar-default { border-radius: 14rpx; }
+.me-avatar-default { padding: 0; background: transparent; border-radius: 0; }
 .me-info { flex: 1; margin-left: 24rpx }
 .me-name { font-size: 32rpx; font-weight: 700; color: var(--ink); }
 .me-sub { margin-top: 8rpx; font-size: 24rpx; color: var(--ink-3); }

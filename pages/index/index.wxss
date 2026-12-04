@@ -9,9 +9,9 @@
   flex-shrink: 0; background: var(--n-0); box-sizing: border-box;
 }
 .hero-avatar-default {
-  padding: 4rpx; background: var(--accent-soft);
-  /* 默认位放的是品牌图，方裁才不切涟漪；用户自己的头像仍是圆的 */
-  border-radius: 14rpx;
+  padding: 0; background: transparent;
+  /* 默认位放的是品牌图标本身（自带圆角底），不要再垫底色和圆裁；用户自己的头像仍是圆的 */
+  border-radius: 0;
 }
 .hero-text { flex: 1; margin-left: 24rpx }
 .hero-name { font-size: 34rpx; font-weight: 700; color: var(--ink); letter-spacing: 1rpx; }
