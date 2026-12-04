@@ -9,12 +9,15 @@ page {
   --n-50: #FBF8F2;
   --n-100: #E8E1D4;
   --n-200: #D9D0BE;
-  --n-400: #9C968B;
+  --n-400: #7A7365;
   --n-600: #6C675F;
   --n-900: #3A3A38;
 
   /* 字体：楷体只给大字与批注，正文仍是黑体，保证可读性 */
   --f-kai: "Kaiti SC", "STKaiti", "KaiTi", "楷体", serif;
+  /* 数字不进楷体：楷体的数字笔画软、宽度不齐，金额与天数会发飘。
+     这里显式给一套无衬线，别依赖 inherit（父级是楷体时就会跟着变楷体） */
+  --f-num: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
 
   /* 强调色：全站唯一一支雾蓝灰 */
   --a-50: #F7E5DA;
@@ -318,7 +321,7 @@ page {
   --n-50: #FBF8F2;
   --n-100: #E8E1D4;
   --n-200: #D9D0BE;
-  --n-400: #9C968B;
+  --n-400: #7A7365;
   --n-600: #6C675F;
   --n-900: #3A3A38;
 

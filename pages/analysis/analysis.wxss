@@ -17,7 +17,7 @@
 .note-line + .note-line { margin-top: 6rpx; }
 .note-dim { color: var(--ink-2); }
 .note-num {
-  font-family: var(--f-num, inherit); font-size: 32rpx; font-weight: 600;
+  font-family: var(--f-num); font-size: 32rpx; font-weight: 600;
   font-variant-numeric: tabular-nums;
   padding: 0 2rpx;
 }
@@ -47,8 +47,8 @@
 }
 .bar-name-money { width: 168rpx; font-size: 22rpx; }
 .bar-track {
-  flex: 1; height: 4rpx; margin: 0 16rpx;
-  background: var(--n-25); border-radius: 0; overflow: hidden;
+  flex: 1; height: 9rpx; margin: 0 16rpx;
+  background: var(--n-100); border-radius: 0; overflow: hidden;
 }
 .bar-fill {
   height: 100%; min-width: 6rpx;
@@ -57,14 +57,14 @@
 }
 .bar-val {
   width: 52rpx; flex-shrink: 0; text-align: right;
-  font-size: 24rpx; color: var(--ink); font-weight: 600;
+  font-size: 26rpx; color: var(--ink); font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 /* 分类行右侧：上面件数、下面金额，一个数也不用拆成两句 */
 .bar-num { width: 128rpx; flex-shrink: 0; text-align: right; }
 .bar-num .bar-val { width: auto; }
 .bar-money {
-  margin-top: 2rpx; font-size: 20rpx; color: var(--ink-3);
+  margin-top: 4rpx; font-size: 22rpx; color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
 
@@ -73,11 +73,11 @@
 .promo-next { display: flex; align-items: center; }
 .promo-num {
   font-size: 72rpx; font-weight: 600; color: var(--accent-deep); line-height: 1;
-  font-family: inherit;
+  font-family: var(--f-num);
   font-variant-numeric: tabular-nums;
   min-width: 120rpx;
 }
-.promo-unit { font-size: 24rpx; margin-left: 6rpx; color: var(--ink-3); font-family: inherit; }
+.promo-unit { font-size: 24rpx; margin-left: 6rpx; color: var(--ink-3); font-family: var(--f-num); }
 .promo-body { flex: 1; margin-left: 16rpx; }
 .promo-name { font-family: var(--f-kai); font-size: 28rpx; color: var(--ink); font-weight: 500; letter-spacing: 1rpx; }
 .promo-note { margin-top: 6rpx; font-size: 22rpx; color: var(--ink-3); line-height: 1.5; }

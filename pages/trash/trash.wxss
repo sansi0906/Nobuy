@@ -13,7 +13,7 @@
 .item-price {
   margin-top: 8rpx; font-size: 28rpx; font-weight: 600; color: var(--accent-deep);
   white-space: nowrap;
-  font-family: inherit;
+  font-family: var(--f-num);
 }
 .item-remark {
   margin-top: 8rpx; font-size: 24rpx; color: var(--ink-2);
@@ -47,9 +47,10 @@
 }
 .clear-all:active { opacity: 0.7; }
 
+/* 空态在"剩下的屏幕"里站中间：只给固定 margin-top 会贴着顶部，底下一大片空 */
 .empty {
-  margin-top: 160rpx;
-  display: flex; flex-direction: column; align-items: center;
+  min-height: 66vh; padding-bottom: 80rpx; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .empty-logo { width: 168rpx; height: 168rpx; opacity: 1; }
 .empty-title { margin-top: 28rpx; font-family: var(--f-kai); font-size: 34rpx; font-weight: 500; color: var(--ink); letter-spacing: 2rpx; }

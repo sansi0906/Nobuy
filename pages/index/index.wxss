@@ -5,7 +5,7 @@
 .hero { padding: 8rpx 8rpx 24rpx }
 .hero-row { display: flex; align-items: center; }
 .hero-avatar {
-  width: 104rpx; height: 104rpx; border-radius: 50%;
+  width: 120rpx; height: 120rpx; border-radius: 50%;
   flex-shrink: 0; background: var(--n-0); box-sizing: border-box;
 }
 .hero-avatar-default {
@@ -37,7 +37,7 @@
 .result-text { font-size: 24rpx; color: var(--ink-2); }
 .result-strong {
   color: var(--ink); font-weight: 700; font-size: 30rpx;
-  font-family: inherit;
+  font-family: var(--f-num);
 }
 .result-dot { margin: 0 10rpx; color: var(--ink-3); }
 .result-arrow { font-size: 26rpx; color: var(--ink-3); }
@@ -60,7 +60,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8rpx 0;
+  padding: 16rpx 0;
   font-size: 30rpx; color: var(--ink-3);
   font-family: var(--f-kai);
   letter-spacing: 2rpx;
@@ -82,8 +82,8 @@
 }
 .seg-count {
   display: inline-block; margin-left: 8rpx;
-  font-size: 20rpx; font-weight: 500; color: var(--accent-deep);
-  font-family: var(--f-num, inherit);
+  font-size: 22rpx; font-weight: 500; color: var(--accent-deep);
+  font-family: var(--f-num);
 }
 .seg-active .seg-count { color: var(--accent); }
 
@@ -200,9 +200,9 @@
   font-size: 32rpx; font-weight: 600; color: var(--ink);
   text-align: right; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis;
-  font-family: inherit;
+  font-family: var(--f-num);
 }
-.item-qty { font-size: 22rpx; font-weight: 400; color: var(--ink-3); font-family: inherit; }
+.item-qty { font-size: 22rpx; font-weight: 400; color: var(--ink-3); font-family: var(--f-num); }
 
 /* 备注：夹在名字和倒计时之间 */
 .item-remark {
@@ -225,7 +225,7 @@
 }
 .cd-value {
   font-size: 26rpx; font-weight: 700;
-  font-family: inherit;
+  font-family: var(--f-num);
 }
 .cd-value-counting { color: var(--accent); }
 .cd-value-expired { color: var(--accent-deep); }
@@ -288,7 +288,7 @@
 .onboard-btn { margin-top: 28rpx }
 
 /* 空状态 */
-.empty { margin-top: 96rpx; display: flex; flex-direction: column; align-items: center; }
+.empty { min-height: 64vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 80rpx; box-sizing: border-box; }
 .empty-logo { width: 176rpx; height: 176rpx; opacity: 1; }
 .empty-title { margin-top: 32rpx; font-family: var(--f-kai); font-size: 34rpx; font-weight: 500; color: var(--ink); letter-spacing: 2rpx; }
 .empty-sub { margin-top: 12rpx; font-family: var(--f-kai); font-size: 24rpx; color: var(--ink-3); text-align: center; line-height: 1.8; letter-spacing: 1rpx; }
@@ -360,7 +360,7 @@
 .deck-money { display: flex; align-items: baseline; margin-top: 6rpx; }
 .deck-price {
   font-size: 40rpx; color: var(--n-900);
-  font-family: inherit;
+  font-family: var(--f-num);
   font-variant-numeric: tabular-nums;
 }
 .deck-qty { margin-left: 8rpx; font-size: 24rpx; color: var(--n-400); }

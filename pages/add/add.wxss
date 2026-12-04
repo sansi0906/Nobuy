@@ -55,7 +55,8 @@
 }
 .dur-pill {
   margin: 8rpx;
-  padding: 12rpx 28rpx;
+  min-height: 64rpx; padding: 0 26rpx;
+  display: inline-flex; align-items: center;
   border-radius: 2rpx; background: transparent;
   color: var(--ink-2);
   font-family: var(--f-kai); font-size: 28rpx; letter-spacing: 1rpx;

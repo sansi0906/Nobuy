@@ -110,7 +110,8 @@
 .pill-row { display: flex; flex-wrap: wrap; margin: -8rpx }
 .pill {
   margin: 8rpx;
-  padding: 12rpx 24rpx;
+  min-height: 64rpx; padding: 0 24rpx;
+  display: inline-flex; align-items: center;
   border-radius: 2rpx; background: transparent;
   color: var(--ink-2);
   font-family: var(--f-kai);
