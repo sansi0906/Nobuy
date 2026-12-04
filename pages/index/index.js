@@ -544,7 +544,7 @@ Page(theme.mixin({
       title: '移入回收站？',
       content: (item ? '「' + item.name + '」' : '这条记录') + '会移入回收站，之后还能还原',
       confirmText: '移入',
-      confirmColor: '#C4382F',
+      confirmColor: theme.dangerText(),
       success: (res) => {
         if (!res.confirm) return;
         store.trash(id);

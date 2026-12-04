@@ -135,7 +135,7 @@ Page(theme.mixin({
       title: '删除「' + name + '」？',
       content,
       confirmText: '删除',
-      confirmColor: '#C4382F',
+      confirmColor: theme.dangerText(),
       success: (res) => {
         if (!res.confirm) return;
         const r = store.deleteCategory(name);

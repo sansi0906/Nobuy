@@ -115,5 +115,27 @@ if (offenders.length) {
   console.log('\n  ✓ 数字字体栈已显式化，页面里没有 font-family: inherit');
 }
 
+// ---- 原生弹窗的安全色：showModal 不吃 CSS 变量，js 里写死浅色红会在深色弹窗上变暗
+// 唯一允许出现这两个十六进制值的地方是 utils/theme.js（dangerText 的定义处）
+const hardCodedDanger = [];
+(function walk(dir) {
+  for (const name of fs.readdirSync(dir)) {
+    const p = path.join(dir, name);
+    if (fs.statSync(p).isDirectory()) walk(p);
+    else if (name.endsWith('.js') && path.basename(p) !== 'theme.js') {
+      fs.readFileSync(p, 'utf8').split(/\r?\n/).forEach((line, i) => {
+        if (/#C4382F|#E4736A/i.test(line)) hardCodedDanger.push(`${path.relative(ROOT, p)}:${i + 1}`);
+      });
+    }
+  }
+})(path.join(ROOT, 'pages'));
+if (hardCodedDanger.length) {
+  console.log(`\n  ✗ ${hardCodedDanger.length} 处 showModal 危险色写死（应改 theme.dangerText()）：`);
+  hardCodedDanger.forEach(o => console.log('      ' + o));
+  fail++;
+} else {
+  console.log('\n  ✓ 弹窗危险色都跟随主题，没有写死的浅色红');
+}
+
 console.log(fail ? `\n${fail} 项不达标` : '\n全部达标');
 process.exit(fail ? 1 : 0);

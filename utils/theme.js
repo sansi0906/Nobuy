@@ -70,6 +70,13 @@ function applyNav() {
   }
 }
 
+// 原生 showModal 不吃 CSS 变量，危险按钮的红得自己按主题挑：
+// 浅色用 #C4382F（与 --s-danger 一致），深色用提亮后的 #E4736A（与 --s-danger 深色值一致）。
+// 不这么做的话，深色弹窗上那颗「删除」会暗成一团，看不出是危险操作。
+function dangerText() {
+  return resolve() === 'dark' ? '#E4736A' : '#C4382F';
+}
+
 function setMode(mode) {
   const m = mode === 'light' ? 'light' : 'auto';
   try { wx.setStorageSync(KEY, m); } catch (e) { /* 忽略 */ }
@@ -119,6 +126,7 @@ module.exports = {
   logoPath,
   dropPath,
   resolve,
+  dangerText,
   applyNav,
   mixin,
   refreshPages

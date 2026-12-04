@@ -43,7 +43,7 @@ Page(theme.mixin({
     const id = e.currentTarget.dataset.id;
     wx.showModal({
       title: '彻底删除？', content: '删掉后无法恢复',
-      confirmText: '彻底删除', confirmColor: '#C4382F',
+      confirmText: '彻底删除', confirmColor: theme.dangerText(),
       success: (res) => {
         if (res.confirm) { store.destroy(id); this.refresh(); }
       }
@@ -56,7 +56,7 @@ Page(theme.mixin({
       title: '清空回收站？',
       content: this.data.list.length + ' 条记录将彻底删除，无法恢复',
       confirmText: '全部删除',
-      confirmColor: '#C4382F',
+      confirmColor: theme.dangerText(),
       success: (res) => {
         if (!res.confirm) return;
         if (!store.clearTrashed()) {

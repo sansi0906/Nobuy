@@ -154,7 +154,7 @@ Page(theme.mixin({
       title: '恢复这份备份？',
       content: `${detail}\n\n恢复会覆盖当前全部数据，覆盖后找不回来。`,
       confirmText: '覆盖恢复',
-      confirmColor: '#C4382F',
+      confirmColor: theme.dangerText(),
       success: (r) => {
         if (!r.confirm) return;
         const result = store.importBackup(text);
@@ -184,13 +184,16 @@ Page(theme.mixin({
       title: '清空所有数据？',
       content: '包括冷静中、没买、已买、回收站，以及分类、昵称头像，全部删光，不可恢复',
       confirmText: '全部清空',
-      confirmColor: '#C4382F',
+      confirmColor: theme.dangerText(),
       success: (res) => {
         if (res.confirm) {
           wx.showModal({
             title: '清空前先备份？',
             content: '会删光清单、回收站、分类、昵称头像，删了找不回。想留一份，先点取消，回上一页点「导出备份」，导出完再回来清空。',
-            confirmText: '直接清空', cancelText: '先去备份', confirmColor: '#C4382F',
+            // 取消按钮就是"取消"：这里不能写「先去备份」——在 modal 回调里调
+            // shareFileMessage 常常因为不在用户手势栈上直接失败，按钮会像坏了一样。
+            // 想让路去备份，就在正文里告诉人怎么走，按钮只管"这一下不做"。
+            confirmText: '直接清空', confirmColor: theme.dangerText(),
             success: (r2) => {
               if (r2.confirm) {
                 const ok = store.clearAll();
