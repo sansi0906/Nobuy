@@ -52,7 +52,6 @@ Page(theme.mixin({
     showTopBtn: false, // 已翻过一页且不在顶部时才出现「回到顶部」
     counts: { cooling: 0, skipped: 0, bought: 0 },
     pendingCount: 0,
-    overdueHint: '',
     // 到期浮动卡：一件一张，左右滑动切换，操作完少一张
     deck: [], deckCurrent: null, deckAt: 0,
     deckVisible: false, deckX: 0, deckRot: 0, deckDragging: false,
@@ -327,10 +326,6 @@ Page(theme.mixin({
     const expiredItems = all
       .filter(it => (it.state || 'cooling') === 'cooling' && now > it.endTime)
       .sort((a, b) => a.endTime - b.endTime);
-    // 到点提示只报一句「最久多久」，明细交给逐个决定的流程
-    const maxOverdue = expiredItems.length
-      ? Math.floor((now - expiredItems[0].endTime) / 86400000) : 0;
-    const overdueHint = maxOverdue >= 1 ? '最久已过 ' + maxOverdue + ' 天' : '';
     // 到期浮动卡：一件一张（今天「稍后决定」过的不再出现，过零点自动失效）
     const dismissed = this._deckDismissed || readDeckLater();
     const deck = expiredItems
@@ -350,7 +345,7 @@ Page(theme.mixin({
     const deckAt = Math.min(this.data.deckAt || 0, Math.max(deck.length - 1, 0));
 
     const payload = {
-      counts, pendingCount, overdueHint,
+      counts, pendingCount,
       deck, deckAt,
       deckCurrent: deck[deckAt] || null,
       deckVisible: deck.length > 0 && this.data.tab === 'cooling',

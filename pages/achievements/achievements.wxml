@@ -1,5 +1,5 @@
 <!--pages/achievements/achievements.wxml-->
-<view class="page {{themeClass}}">
+<view class="page page-sub {{themeClass}}">
 
   <!-- 顶部：点亮进度 -->
   <view class="head">

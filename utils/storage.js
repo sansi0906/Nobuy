@@ -121,8 +121,11 @@ function formatMoney(v) {
   if (n > 1e9) return '—';          // 十亿以上视为异常数据，不展示
   if (n >= 100000000) return trimNum(n / 100000000) + '亿';
   if (n >= 10000) return trimNum(n / 10000) + '万';
-  const int = Math.floor(n);
-  const dec = Math.round((n - int) * 100);
+  // 换算成整分再拆整数与小数：均值这类除以得来的数可能是 1.995，
+  // 用 (n - 整数) * 100 会因浮点误差舍入到 100，显示成「1.100」
+  const cents = Math.round(n * 100);
+  const int = Math.floor(cents / 100);
+  const dec = cents % 100;
   const intText = String(int).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   return dec > 0 ? intText + '.' + (dec < 10 ? '0' + dec : dec) : intText;
 }
@@ -145,7 +148,11 @@ const DURATIONS = [
 
 function formatCountdown(endTime, now) {
   now = now || Date.now();
-  const diff = endTime - now;
+  // 坏备份里的 endTime 可能不是数字，减法出 NaN 会直接显示「还剩 NaN 小时」；
+  // 认不出时间就当已到期，让用户去决定，比挂一个 NaN 好
+  const t = Number(endTime);
+  if (!isFinite(t)) return { phase: 'expired', text: '冷静期已过' };
+  const diff = t - now;
   if (diff <= 0) {
     const d = Math.floor(-diff / 86400000);
     return {
@@ -471,9 +478,18 @@ function parseBackup(text) {
   }
   const bad = data.wishList.filter(it => !it || typeof it !== 'object' || !it.id || !it.name);
   if (bad.length > 0) return { ok: false, reason: 'items' };
-  const list = data.wishList.map(it => Object.assign({}, it, {
-    state: VALID_STATES.indexOf(it.state) >= 0 ? it.state : 'cooling'
-  }));
+  const list = data.wishList.map(it => {
+    const item = Object.assign({}, it, {
+      state: VALID_STATES.indexOf(it.state) >= 0 ? it.state : 'cooling'
+    });
+    // 时间字段必须是有限数字：字符串、null、NaN 都会让倒计时与排序失去意义。
+    // 缺 createTime 用此刻补；缺 endTime 按默认 24 小时冷静期补，至少不会永远卡在「还剩」。
+    const created = Number(item.createTime);
+    item.createTime = isFinite(created) && created > 0 ? created : Date.now();
+    const end = Number(item.endTime);
+    item.endTime = isFinite(end) && end > 0 ? end : item.createTime + 86400000;
+    return item;
+  });
   const categories = Array.isArray(data.categories)
     ? data.categories.filter(c => typeof c === 'string' && c.trim()).slice(0, MAX_CATEGORIES)
     : [];

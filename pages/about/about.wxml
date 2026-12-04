@@ -1,5 +1,5 @@
 <!--pages/about/about.wxml-->
-<view class="page {{themeClass}}">
+<view class="page page-sub {{themeClass}}">
 
   <view class="card brand">
     <view class="brand-body">

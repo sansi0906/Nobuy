@@ -1,5 +1,5 @@
 <!--pages/add/add.wxml-->
-<view class="page {{themeClass}}">
+<view class="page page-sub {{themeClass}}">
 
   <view class="card">
     <view class="field-label">中意了什么</view>

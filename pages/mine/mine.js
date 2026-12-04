@@ -12,7 +12,7 @@ Page(theme.mixin({
     totalAchievements: 0,
     dataOpen: false,
     qrVisible: false,
-    dueCount: 0, dueHint: ''
+    dueCount: 0
   },
 
   onShow() {
@@ -23,8 +23,7 @@ Page(theme.mixin({
       achievements,
       unlockedCount: achievements.filter(a => a.unlocked).length,
       totalAchievements: achievements.length,
-      dueCount: due.count,
-      dueHint: due.days >= 1 ? '最久已过 ' + due.days + ' 天' : ''
+      dueCount: due.count
     });
   },
 

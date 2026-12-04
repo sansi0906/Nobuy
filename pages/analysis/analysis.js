@@ -15,7 +15,7 @@ Page(theme.mixin({
     buckets: [],
     promo: { name: '', days: 0, note: '', last: null },
     persona: { enough: false, need: 0, title: '', tags: [], line: '' },
-    dueCount: 0, dueHint: ''
+    dueCount: 0
   },
 
   onShow() {
@@ -23,7 +23,6 @@ Page(theme.mixin({
     const due = store.getDueInfo();
     this.setData({
       dueCount: due.count,
-      dueHint: due.days >= 1 ? '最久已过 ' + due.days + ' 天' : '',
       total: ins.total,
       skipped: ins.skipped,
       savedText: ins.savedText,

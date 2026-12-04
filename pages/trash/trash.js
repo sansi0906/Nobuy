@@ -3,12 +3,13 @@ const theme = require('../../utils/theme.js');
 const store = require('../../utils/storage.js');
 
 Page(theme.mixin({
-  data: { list: [], dueCount: 0, dueHint: '' },
+  data: { list: [], dueCount: 0 },
   onShow() { this.refresh(); this.refreshDue(); },
-  // 到期条：其他 tab 也显示，点它回首页把浮卡叫出来
+  // 到期条：其他 tab 也显示，点它回首页把浮卡叫出来。
+  // 只报件数——「最久已过 N 天」的副标已按定稿删掉，别再把天数背进 data
   refreshDue() {
     const due = store.getDueInfo();
-    this.setData({ dueCount: due.count, dueHint: due.days >= 1 ? '最久已过 ' + due.days + ' 天' : '' });
+    this.setData({ dueCount: due.count });
   },
   goDue() {
     const app = getApp();

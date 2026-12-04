@@ -52,6 +52,12 @@ eq('不四舍五入到 100 万', store.formatMoney(999999), '99.99万');
 eq('亿位缩写', store.formatMoney(1.5e8), '1.5亿');
 eq('异常大数', store.formatMoney(1.1e68), '—');
 eq('负数按 0', store.formatMoney(-5), '0');
+// 均值是除出来的，可能带三位以上小数；旧写法 (n-整数)*100 会因浮点误差
+// 把 1.995 舍成 100 分，输出「1.100」。现在先合到整分再拆，小数只会落在 00–99
+eq('三位小数向下舍到分', store.formatMoney(1.994), '1.99');
+eq('三位小数进位到整元', store.formatMoney(1.996), '2');
+eq('两位小数照常补零', store.formatMoney(19.9), '19.90');
+eq('整数不带小数点', store.formatMoney(99), '99');
 
 // ================= 数量与统计 =================
 console.log('数量：统计口径');
@@ -153,6 +159,12 @@ eq('引导状态恢复', wx.getStorageSync('onboardDone'), true);
 ok('缺字段的记录被拒', !store.parseBackup('NOBUY1:{"wishList":[{"name":"no id"}]}').ok);
 ok('状态非法时回落 cooling', store.parseBackup('NOBUY1:{"wishList":[{"id":"z1","name":"z","state":"weird"}]}').data.wishList[0].state === 'cooling');
 ok('纯 JSON 也可读', store.parseBackup('{"wishList":[{"id":"z2","name":"z2"}]}').ok);
+// 手工改坏的备份（缺时间/时间写成字符串）不该让条目永远卡在「还剩 NaN 小时」
+const badTime = store.parseBackup('NOBUY1:{"wishList":[{"id":"z3","name":"z3"},{"id":"z4","name":"z4","createTime":"1700000000000","endTime":"x"}]}');
+eq('缺时间也补出数字 createTime', typeof badTime.data.wishList[0].createTime, 'number');
+ok('缺 endTime 按 24 小时补', badTime.data.wishList[0].endTime > badTime.data.wishList[0].createTime);
+eq('字符串 createTime 转成数字', typeof badTime.data.wishList[1].createTime, 'number');
+ok('非法 endTime 也补出数字', isFinite(badTime.data.wishList[1].endTime));
 eq('恢复是覆盖不是合并', (function () {
   store.add({ id: 'old', name: '旧的' });
   store.importBackup(full);
@@ -228,6 +240,10 @@ eq('createId 不重复', store.createId() !== store.createId(), true);
 eq('formatDateTime 长度', store.formatDateTime(now).length, 16);
 eq('倒计时 phase=计数中', store.formatCountdown(now + 2 * DAY, now).phase, 'counting');
 eq('倒计时 phase=已过期', store.formatCountdown(now - 1000, now).phase, 'expired');
+// 坏备份里 endTime 可能缺失或不是数字，绝不能把 NaN 拼进文案
+eq('endTime 为 undefined 按已到期', store.formatCountdown(undefined, now).text, '冷静期已过');
+eq('endTime 为非数字按已到期', store.formatCountdown('abc', now).phase, 'expired');
+eq('endTime 为数字字符串仍能算', store.formatCountdown(String(now + 2 * DAY), now).phase, 'counting');
 eq('成就共 18 枚（坚持组隐藏）', store.getAchievements().length, 18);
 
 reset();

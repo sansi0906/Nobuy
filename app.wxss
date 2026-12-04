@@ -125,6 +125,13 @@ page {
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* 非 tab 页专用：这类页面内容直抵屏幕底，最后一行按钮会落进 iOS home indicator
+   的伸手区，既压住也容易误触。多留一条安全区，普通机型上 env() 为 0，不会多出空。
+   tab 页不加 —— 底部有 tabBar 自己撑着，加了反而在滚动尽头空出一条。 */
+.page-sub {
+  padding-bottom: calc(var(--sp-7) + env(safe-area-inset-bottom));
+}
+
 /* 到期提示条：首页与其余三个 tab 共用一套样式，保证同一条提示长一个样 */
 .due {
   display: flex; align-items: center;

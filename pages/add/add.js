@@ -162,6 +162,9 @@ Page(theme.mixin({
   },
 
   onSave() {
+    // 写库成功后 600ms 才返回上一页，这段时间按钮还亮着，连点两下会记成两条一样的。
+    // 闸门放在校验之后：校验没过只是提示，不该把用户锁在「保存中」。
+    if (this._saving) return;
     const name = (this.data.name || '').trim();
     if (!name) { wx.showToast({ title: '先写个名字吧', icon: 'none' }); return; }
     if (name.length > 30) { wx.showToast({ title: '名字别超过 30 字', icon: 'none' }); return; }
@@ -171,6 +174,7 @@ Page(theme.mixin({
     const hours = this.data.durations[this.data.selected].hours;
     const now = Date.now();
 
+    this._saving = true;
     const ok = store.add({
       id: store.createId(),
       name,
@@ -184,6 +188,7 @@ Page(theme.mixin({
     });
 
     if (!ok) {
+      this._saving = false;   // 写失败放开闸门，让人能再试一次
       wx.showToast({ title: '保存失败，手机本地空间可能不足', icon: 'none' });
       return;
     }
