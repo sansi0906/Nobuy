@@ -85,7 +85,7 @@
   font-size: 22rpx; font-weight: 500; color: var(--accent-deep);
   font-family: var(--f-num);
 }
-.seg-active .seg-count { color: var(--accent); }
+.seg-active .seg-count { color: var(--accent-deep); }
 
 /* 卡片展开的操作条：三等分文字按钮，用左边线分隔（不用 gap，兼容老基础库） */
 .item-actions {
@@ -177,16 +177,14 @@
   flex: 1; min-width: 0;
   display: flex; align-items: center;
 }
-/* 分类：挪到第二行当眉批，只留字，不套框 —— 20rpx 的方签在真机上会糊成毛边 */
+/* 分类眉批：站在名字前面，只留字不套框，靠 14rpx 的留白与名字分开。
+   同一支楷体、只低一号、只淡一档 —— 像批在行边的小字，不跟名字抢起笔 */
 .item-cat {
   flex-shrink: 0;
-  font-size: 22rpx; color: var(--ink-3);
-  letter-spacing: 1rpx;
-}
-.item-cat-dot {
-  flex-shrink: 0;
-  margin: 0 10rpx;
-  font-size: 22rpx; color: var(--ink-3);
+  margin-right: 14rpx;
+  font-family: var(--f-kai);
+  font-size: 24rpx; color: var(--ink-3);
+  letter-spacing: 2rpx;
 }
 .item-name {
   flex: 1; min-width: 0;
@@ -366,7 +364,7 @@
 .deck-qty { margin-left: 8rpx; font-size: 24rpx; color: var(--n-400); }
 /* 没填价格的按 ¥0 展示，压暗一点，不和真实价格抢眼 */
 .deck-price-zero { color: var(--n-400); font-size: 32rpx; }
-.deck-meta { margin-top: 6rpx; font-size: 23rpx; color: var(--a-600); }
+.deck-meta { margin-top: 6rpx; font-size: 23rpx; color: var(--a-700); }
 .deck-btns { display: flex; margin-top: 22rpx; }
 .deck-btn {
   flex: 1; height: 84rpx; border-radius: 8rpx;

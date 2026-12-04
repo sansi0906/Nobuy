@@ -7,7 +7,7 @@
   margin-bottom: 16rpx
 }
 .opt { color: var(--ink-3); font-size: 22rpx; }
-.opt-star { color: var(--a-600); }
+.opt-star { color: var(--a-700); }
 
 .field-input {
   font-family: var(--f-kai); font-size: 34rpx; color: var(--ink); letter-spacing: 1rpx;

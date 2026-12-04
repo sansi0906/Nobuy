@@ -6,7 +6,6 @@
       <view class="name"><text class="name-ch" wx:for="{{brandChars}}" wx:key="*this">{{item}}</text></view>
       <view class="brand-right">
         <image class="logo" src="{{logoPath}}" mode="aspectFit"></image>
-        <view class="seal">缓</view>
       </view>
     </view>
     <view class="slogan">看见喜欢，先缓一缓</view>

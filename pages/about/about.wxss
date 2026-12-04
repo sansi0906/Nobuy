@@ -18,10 +18,12 @@
   align-items: center;
   justify-content: center;
 }
+/* 四字与右边的 logo 齐高：44rpx × 4 = 176rpx，正好等于 .logo 的高度。
+   字号从 40 收到 36，笔画照样清楚，但不再比 logo 更抢眼 */
 .name-ch {
   font-family: var(--f-kai);
-  font-size: 40rpx;
-  line-height: 1.28;
+  font-size: 36rpx;
+  line-height: 44rpx;
   color: var(--ink);
   letter-spacing: 0;
 }
@@ -34,22 +36,6 @@
 .logo {
   width: 176rpx;
   height: 176rpx;
-}
-/* 朱砂小印：白文（字是朱砂印底上的纸色），不描边否则小尺寸下像一个红框。
-   用 flex 居中而不用 line-height —— 后者在真机上会和楷体的字形下沉打架，字会偏出印面 */
-.seal {
-  margin-top: 12rpx;
-  width: 56rpx;
-  height: 56rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--f-kai);
-  font-size: 34rpx;
-  line-height: 1;
-  color: var(--on-accent);
-  background: var(--a-fill);
-  border-radius: 2rpx;
 }
 .slogan {
   margin-top: 22rpx;
