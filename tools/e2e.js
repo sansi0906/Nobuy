@@ -470,7 +470,12 @@ async function suite(mp) {
   try {
     const mine = await openPage(mp, '/pages/mine/mine', '.me');
     const meName = await textOf(await mine.$('.me-name'));
-    record('我的-无昵称占位文案', meName === '点这里设置昵称和头像', meName);
+    record('我的-无昵称占位文案', meName === '头像与昵称', meName);
+    // 没设置时右侧是「设置」两个字、且没有箭头：点进去是补资料，不是进二级页
+    const meAct = await textOfFirst(mine, '.me-act');
+    record('我的-未设置时右侧写设置且无箭头',
+      meAct === '设置' && (await mine.$$('.me-arrow')).length === 0,
+      '右侧=' + meAct + ' 箭头=' + (await mine.$$('.me-arrow')).length);
 
     record('我的-已无冷静记录卡',
       (await mine.$$('.record-card')).length === 0 && (await mine.$$('.sum-num')).length === 0,
@@ -626,12 +631,12 @@ async function suite(mp) {
     const saved = (await mp.callWxMethod('getStorageSync', 'userProfile')) || {};
     record('资料-昵称保存生效', saved.nickname === 'E2E 昵称', '昵称=' + saved.nickname);
 
-    // 回到我的页应显示昵称与副标
+    // 回到我的页：昵称回显，右侧两个字从「设置」变「修改」
     const mine = await openPage(mp, '/pages/mine/mine', '.me-name');
     const meName = await textOf(await mine.$('.me-name'));
-    const meSub = await textOfFirst(mine, '.me-sub');
-    record('我的-昵称与副标回显', meName === 'E2E 昵称' && meSub === '修改头像与昵称',
-      meName + ' / ' + meSub);
+    const meAct = await textOfFirst(mine, '.me-act');
+    record('我的-昵称回显且右侧变修改', meName === 'E2E 昵称' && meAct === '修改',
+      meName + ' / ' + meAct);
   } catch (e) {
     record('资料-昵称保存生效', false, e.message);
   }

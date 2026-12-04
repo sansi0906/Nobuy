@@ -13,7 +13,7 @@
 
   <view class="card intro">
     <view class="sec-title">工具简介</view>
-    <view class="intro-lead">想买，和有用，常常是两回事。</view>
+    <view class="intro-lead">想买和有用，常常是两回事。</view>
     <view class="intro-body">把心动的东西先记下来，给它一段冷静期。时间到了，再问问自己：这件东西，是真的有用，还是只是想要？留下还是放手，由你亲手决定。</view>
     <view class="intro-body">它不劝你，也不替你决定，只是把那一刻往后放一放，让冲动先过去。</view>
     <view class="intro-sign">一个帮你减少冲动消费的小工具</view>

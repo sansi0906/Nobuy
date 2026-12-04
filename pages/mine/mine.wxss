@@ -13,8 +13,10 @@
 .me-avatar-default { padding: 0; background: transparent; border-radius: 0; }
 .me-info { flex: 1; margin-left: 24rpx }
 .me-name { font-family: var(--f-kai); font-size: 36rpx; font-weight: 500; color: var(--ink); letter-spacing: 2rpx; }
-.me-sub { margin-top: 8rpx; font-family: var(--f-kai); font-size: 24rpx; color: var(--ink-3); letter-spacing: 1rpx; }
-.me-arrow { font-size: 40rpx; color: var(--ink-3); }
+/* 没设置时标题是个占位标签，压灰一档，别让它读成真昵称 */
+.me-name-empty { color: var(--ink-3); font-weight: 400; }
+/* 右侧只留两个字：「设置」或「修改」。用朱砂，和页面里其它可点的字同一色 */
+.me-act { flex-shrink: 0; margin-left: 16rpx; font-family: var(--f-kai); font-size: 26rpx; color: var(--accent-deep); letter-spacing: 2rpx; }
 
 /* 通用卡 */
 .card { background: var(--n-0); border-radius: var(--r-3); border: 1rpx solid var(--card-edge); padding: 8rpx 32rpx; margin-bottom: 24rpx }

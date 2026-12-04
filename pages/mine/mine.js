@@ -16,8 +16,11 @@ Page(theme.mixin({
 
   onShow() {
     const achievements = store.getAchievements();
+    const profile = store.getProfile();
     this.setData({
-      profile: store.getProfile(),
+      profile,
+      // 头像和昵称任意一个有内容就算"设置过了"，右侧从「设置」变「修改」
+      meSet: !!(profile.nickname || profile.avatar),
       achievements,
       unlockedCount: achievements.filter(a => a.unlocked).length,
       totalAchievements: achievements.length
