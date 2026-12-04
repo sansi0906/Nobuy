@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>列表分类三种排法</title>
+<style>
+  :root{
+    --paper:#FDFBF6; --card:#FDFBF6; --line:#E8E1D4; --edge:#DDD4C2;
+    --ink:#3A3A38; --ink2:#6C675F; --ink3:#9C968B;
+    --a:#CC5E3A; --a7:#A0462D; --a50:#F7E5DA;
+    --kai:"Kaiti SC","STKaiti","KaiTi","楷体",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#EFEAE0;font-family:-apple-system,"PingFang SC",sans-serif;padding:28px 0 40px}
+  .wrap{width:750px;margin:0 auto}
+  .cap{font:600 15px/1.4 -apple-system,"PingFang SC";color:#6C675F;margin:0 0 10px 4px;letter-spacing:.5px}
+  .cap em{font-style:normal;color:#9C968B;font-weight:400}
+  .screen{background:var(--paper);border:1px solid var(--edge);border-radius:8px;padding:28px 28px 20px;margin-bottom:30px}
+  .screen.plain{border:none;background:transparent;padding:0 0 8px}
+
+  /* 条目卡：压边，不落影 */
+  .item{position:relative;background:var(--card);border:1px solid var(--edge);border-radius:16px;
+        padding:28px 28px 26px 34px;margin-bottom:20px}
+  .item::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:4px;background:var(--a);border-radius:0}
+  .item.expired::before{background:var(--a7)}
+
+  .row1{display:flex;align-items:baseline;justify-content:space-between}
+  .title{flex:1;min-width:0;display:flex;align-items:center}
+  .name{flex:1;min-width:0;font-family:var(--kai);font-size:34px;font-weight:500;color:var(--ink);
+        letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .price{flex-shrink:0;margin-left:20px;font-size:32px;font-weight:600;color:var(--ink);white-space:nowrap}
+  .price small{font-size:22px;font-weight:400;color:var(--ink3)}
+
+  .row2{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+  .left{display:flex;align-items:center;min-width:0}
+  .cd{font-size:26px;font-weight:700;color:var(--a7)}
+  .cd.counting{color:var(--a)}
+  .mdot{font-size:22px;color:var(--ink3);margin:0 10px}
+
+  /* A 现状：20px 描边方签 */
+  .catA{flex-shrink:0;margin-right:12px;padding:3px 10px;font-size:20px;color:var(--ink3);
+        letter-spacing:1px;border:1px solid #D9D0BE;border-radius:2px}
+
+  /* B 分类移到第二行 */
+  .catB{font-size:22px;color:var(--ink3);letter-spacing:1px}
+
+  /* C 名字前无框眉批 */
+  .catC{flex-shrink:0;margin-right:14px;font-size:22px;color:var(--ink3);letter-spacing:2px}
+
+  /* D 对比：24px 描边方签（只放大不换形） */
+  .catD{flex-shrink:0;margin-right:12px;padding:4px 12px;font-size:24px;color:var(--ink2);
+        letter-spacing:1px;border:1px solid #D9D0BE;border-radius:2px}
+</style>
+
+<div class="wrap">
+
+  <div class="cap">A｜现状：名字前 20px 描边方签 <em>— 框线糊在 10px 的字上，像毛边</em></div>
+  <div class="screen">
+    <div class="item expired">
+      <div class="row1">
+        <div class="title"><span class="catA">服饰</span><span class="name">羊绒围巾</span></div>
+        <div class="price">¥599</div>
+      </div>
+      <div class="row2"><div class="left"><div class="cd">冷静期已过 3 天</div><div style="margin-left:16px;font-size:24px;color:var(--a7);font-weight:600">去决定 ›</div></div></div>
+    </div>
+    <div class="item">
+      <div class="row1">
+        <div class="title"><span class="catA">美妆</span><span class="name">精华水 150ml</span></div>
+        <div class="price">¥780</div>
+      </div>
+      <div class="row2"><div class="left"><div class="cd counting">还剩 1 天 23 小时</div></div></div>
+    </div>
+  </div>
+
+  <div class="cap">B｜分类挪到第二行，与时限并排 <em>— 名字独占主行，扫读最快</em></div>
+  <div class="screen">
+    <div class="item expired">
+      <div class="row1">
+        <div class="title"><span class="name">羊绒围巾</span></div>
+        <div class="price">¥599</div>
+      </div>
+      <div class="row2"><div class="left"><span class="catB">服饰</span><span class="mdot">·</span><div class="cd">冷静期已过 3 天</div><div style="margin-left:16px;font-size:24px;color:var(--a7);font-weight:600">去决定 ›</div></div></div>
+    </div>
+    <div class="item">
+      <div class="row1">
+        <div class="title"><span class="name">精华水 150ml</span></div>
+        <div class="price">¥780</div>
+      </div>
+      <div class="row2"><div class="left"><span class="catB">美妆</span><span class="mdot">·</span><div class="cd counting">还剩 1 天 23 小时</div></div></div>
+    </div>
+  </div>
+
+  <div class="cap">C｜去掉框，名字前留一行眉批 <em>— 保留临近关系，只留字形和留白</em></div>
+  <div class="screen">
+    <div class="item expired">
+      <div class="row1">
+        <div class="title"><span class="catC">服饰</span><span class="name">羊绒围巾</span></div>
+        <div class="price">¥599</div>
+      </div>
+      <div class="row2"><div class="left"><div class="cd">冷静期已过 3 天</div><div style="margin-left:16px;font-size:24px;color:var(--a7);font-weight:600">去决定 ›</div></div></div>
+    </div>
+    <div class="item">
+      <div class="row1">
+        <div class="title"><span class="catC">美妆</span><span class="name">精华水 150ml</span></div>
+        <div class="price">¥780</div>
+      </div>
+      <div class="row2"><div class="left"><div class="cd counting">还剩 1 天 23 小时</div></div></div>
+    </div>
+  </div>
+
+  <div class="cap">D｜只把方签放大到 24px <em>— 对照，看是不是尺寸问题</em></div>
+  <div class="screen">
+    <div class="item expired">
+      <div class="row1">
+        <div class="title"><span class="catD">服饰</span><span class="name">羊绒围巾</span></div>
+        <div class="price">¥599</div>
+      </div>
+      <div class="row2"><div class="left"><div class="cd">冷静期已过 3 天</div></div></div>
+    </div>
+    <div class="item">
+      <div class="row1">
+        <div class="title"><span class="catD">美妆</span><span class="name">精华水 150ml</span></div>
+        <div class="price">¥780</div>
+      </div>
+      <div class="row2"><div class="left"><div class="cd counting">还剩 1 天 23 小时</div></div></div>
+    </div>
+  </div>
+
+</div>
+</html>

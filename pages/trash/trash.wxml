@@ -4,7 +4,6 @@
         aria-role="button" aria-label="{{dueCount}} 件已到期，去决定">
     <view class="due-dot"></view>
     <view class="due-title">{{dueCount}} 件已到期</view>
-    <view class="due-hint" wx:if="{{dueHint}}">{{dueHint}}</view>
     <view class="due-go">去决定 ›</view>
   </view>
   <view class="tip" wx:if="{{list.length > 0}}">删掉的想法先放在这里，随时可以还原。</view>

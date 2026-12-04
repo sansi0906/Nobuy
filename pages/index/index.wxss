@@ -177,16 +177,16 @@
   flex: 1; min-width: 0;
   display: flex; align-items: center;
 }
-/* 分类：小方签，不填底只描一线，像盖在纸角的名目 */
+/* 分类：挪到第二行当眉批，只留字，不套框 —— 20rpx 的方签在真机上会糊成毛边 */
 .item-cat {
   flex-shrink: 0;
-  margin-right: 12rpx;
-  padding: 3rpx 10rpx;
-  font-size: 20rpx; color: var(--ink-3);
+  font-size: 22rpx; color: var(--ink-3);
   letter-spacing: 1rpx;
-  background: transparent;
-  border: 1rpx solid var(--n-200);
-  border-radius: 2rpx;
+}
+.item-cat-dot {
+  flex-shrink: 0;
+  margin: 0 10rpx;
+  font-size: 22rpx; color: var(--ink-3);
 }
 .item-name {
   flex: 1; min-width: 0;

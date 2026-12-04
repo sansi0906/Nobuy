@@ -140,12 +140,7 @@ page {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.5; transform: scale(1.25); }
 }
-.due-title { flex-shrink: 0; font-family: var(--f-kai); font-size: 28rpx; color: var(--accent-deep); font-weight: 600; letter-spacing: 1rpx; }
-.due-hint {
-  flex: 1; min-width: 0; margin-left: 12rpx;
-  font-size: 23rpx; color: var(--accent-deep); opacity: 0.75;
-  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-}
+.due-title { flex: 1; min-width: 0; font-family: var(--f-kai); font-size: 28rpx; color: var(--accent-deep); font-weight: 600; letter-spacing: 1rpx; }
 .due-go {
   flex-shrink: 0; margin-left: 16rpx;
   font-family: var(--f-kai); font-size: 24rpx; color: var(--accent-deep); font-weight: 600; letter-spacing: 1rpx;

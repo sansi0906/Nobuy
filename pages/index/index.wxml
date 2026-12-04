@@ -16,7 +16,6 @@
   <view class="due" wx:if="{{dueVisible}}" bindtap="deckReopen">
     <view class="due-dot"></view>
     <view class="due-title">{{pendingCount}} 件已到期</view>
-    <view class="due-hint" wx:if="{{overdueHint}}">{{overdueHint}}</view>
     <view class="due-go">去决定 ›</view>
   </view>
   <view class="result-bar" wx:elif="{{showResultBar}}" bindtap="goAchievements">
@@ -44,23 +43,26 @@
   <view class="list-wrap {{deckVisible ? 'list-under-deck' : ''}}" wx:if="{{list.length > 0}}">
     <block wx:for="{{displayList}}" wx:key="id">
     <view class="card item item-{{item.phase}}" data-id="{{item.id}}" bindtap="toggleActions">
-      <!-- 第一行：分类·名称 / 价格×数量 -->
+      <!-- 第一行：名称 / 价格×数量（分类挪到第二行开头，名字独占主行） -->
       <view class="item-row1">
         <view class="item-title">
-          <view class="item-cat" wx:if="{{item.category}}">{{item.category}}</view>
           <view class="item-name">{{item.name}}</view>
         </view>
         <view class="item-price" wx:if="{{item.price}}">¥{{item.priceText}}<text wx:if="{{item.qtyText > 1}}" class="item-qty"> ×{{item.qtyText}}</text></view>
       </view>
       <!-- 备注（有才显示） -->
       <view class="item-remark" wx:if="{{item.remark}}">{{item.remark}}</view>
-      <!-- 第二行：剩余时间（过期多一个去决定入口）/ 删除 -->
+      <!-- 第二行：分类 · 剩余时间（过期多一个去决定入口）/ 删除 -->
       <view class="item-row2">
-        <view class="item-row2-left" wx:if="{{tab === 'cooling'}}">
-          <view class="cd-value cd-value-{{item.phase}}">{{item.countdownText}}</view>
-          <view class="cd-cta" wx:if="{{item.phase === 'expired'}}">去决定 ›</view>
+        <view class="item-row2-left">
+          <text class="item-cat" wx:if="{{item.category}}">{{item.category}}</text>
+          <text class="item-cat-dot" wx:if="{{item.category}}">·</text>
+          <block wx:if="{{tab === 'cooling'}}">
+            <view class="cd-value cd-value-{{item.phase}}">{{item.countdownText}}</view>
+            <view class="cd-cta" wx:if="{{item.phase === 'expired'}}">去决定 ›</view>
+          </block>
+          <view class="item-date" wx:else>{{item.state === 'skipped' ? '忍住了' : '没忍住'}} · {{item.createDate}}</view>
         </view>
-        <view class="item-date" wx:else>{{item.state === 'skipped' ? '忍住了' : '没忍住'}} · {{item.createDate}}</view>
         <view class="item-del" data-id="{{item.id}}" catchtap="moveToTrash" aria-role="button" aria-label="移入回收站">
           <image class="del-icon" src="/images/icon_delete.png" mode="aspectFit" />
         </view>
