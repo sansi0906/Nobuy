@@ -12,18 +12,24 @@
   </view>
 
   <view class="card intro">
-    <view class="sec-title">工具简介</view>
+    <view class="sec-title">程序简介</view>
     <view class="intro-lead">想买和有用，常常是两回事。</view>
-    <view class="intro-body">把心动的东西先记下来，给它一段冷静期。时间到了，再问问自己：这件东西，是真的有用，还是只是想要？留下还是放手，由你亲手决定。</view>
-    <view class="intro-body">它不劝你，也不替你决定，只是把那一刻往后放一放，让冲动先过去。</view>
-    <view class="intro-sign">一个帮你减少冲动消费的小工具</view>
+    <view class="intro-body">
+      <view class="intro-line">把心动的东西先记下来，给它一段冷静期。</view>
+      <view class="intro-line">时间到了，再问问自己：这件东西，是真的有用，还是只是想要？</view>
+      <view class="intro-line">留下还是放手，由你亲手决定。</view>
+    </view>
+    <view class="intro-body">
+      <view class="intro-line">它不劝你，也不替你决定，只是把那一刻往后放一放，让冲动先过去。</view>
+    </view>
+    <view class="intro-sign">一个帮你减少冲动消费的小程序</view>
   </view>
 
   <view class="card">
     <view class="sec-title">功能简介</view>
     <view class="feat"><text class="feat-no">01</text><text class="feat-key">记一条</text><text class="feat-desc">名称、价格、数量、分类、备注</text></view>
     <view class="feat"><text class="feat-no">02</text><text class="feat-key">选冷静期</text><text class="feat-desc">24 小时到 15 天，自己挑一段</text></view>
-    <view class="feat"><text class="feat-no">03</text><text class="feat-key">到期决定</text><text class="feat-desc">留待来日 / 遂了心意，遂了先过四个问题，可跳过</text></view>
+    <view class="feat"><text class="feat-no">03</text><text class="feat-key">到期决定</text><text class="feat-desc">留待来日 / 遂了心意，答四问，可跳过</text></view>
     <view class="feat"><text class="feat-no">04</text><text class="feat-key">留下记录</text><text class="feat-desc">分类、拾遗、素念与成就</text></view>
   </view>
 

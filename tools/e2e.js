@@ -549,14 +549,14 @@ async function suite(mp) {
     const titleTexts = [];
     for (const t of aboutTitles) titleTexts.push(await textOf(t));
     const titleAll = titleTexts.join('|');
-    record('关于-三段结构（工具/功能/存储）',
-      aboutTitles.length === 3 && /工具简介/.test(titleAll) && /功能简介/.test(titleAll) && /存储说明/.test(titleAll),
+    record('关于-三段结构（程序/功能/存储）',
+      aboutTitles.length === 3 && /程序简介/.test(titleAll) && /功能简介/.test(titleAll) && /存储说明/.test(titleAll),
       '分节=' + titleAll);
 
     const lead = await textOfFirst(about, '.intro-lead');
     const sign = await textOfFirst(about, '.intro-sign');
-    record('关于-工具简介引语与落款',
-      /想买/.test(lead) && /有用/.test(lead) && /小工具/.test(sign),
+    record('关于-程序简介引语与落款',
+      /想买/.test(lead) && /有用/.test(lead) && /小程序/.test(sign),
       lead.slice(0, 14) + '… / ' + sign);
 
     const feats = await about.$$('.feat');
@@ -1037,6 +1037,31 @@ async function suite(mp) {
     record('庭前-浮卡按钮轻点可用（带 3px 抖动）', false, e.message);
   }
 
+  // ---------------- 庭前-静置超过 5 条要全都能看到 ----------------
+  // 首屏只渲染 5 条，靠触底再加载；5 条恰好装满一屏时页面滚不动、永远触不到底，
+  // 第 6 条起就再也不会出现。这里塞 8 条，验证首屏会自己补到全部可见。
+  try {
+    const many = [];
+    for (let i = 0; i < 8; i++) {
+      many.push({
+        id: 'e2e_many_' + i, name: '多条测试' + (i + 1), price: 10 + i, qty: 1, remark: '', category: '数码',
+        state: 'cooling', createTime: now - i * 1000, endTime: now + (i + 1) * DAY
+      });
+    }
+    await mp.callWxMethod('setStorageSync', 'wishList', many);
+    await mp.callWxMethod('setStorageSync', 'deckLater', '');
+    await mp.reLaunch('/pages/index/index');
+    await sleep(1500);
+    const page = await mp.currentPage();
+    const d = await page.data();
+    const cards = await page.$$('.item');
+    record('庭前-静置超过 5 条全部加载',
+      d.list.length === 8 && d.displayList.length === 8 && cards.length === 8,
+      'list=' + d.list.length + ' displayList=' + d.displayList.length + ' 卡片=' + cards.length);
+  } catch (e) {
+    record('庭前-静置超过 5 条全部加载', false, e.message);
+  }
+
   // 清场
   await mp.callWxMethod('removeStorageSync', 'wishList');
   await mp.callWxMethod('removeStorageSync', 'onboardDone');
@@ -1136,3 +1161,4 @@ main().catch((e) => {
   console.error('检查开发者工具「服务端口」是否开启（设置 → 安全设置）。');
   process.exitCode = 1;
 });
+

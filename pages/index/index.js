@@ -146,9 +146,36 @@ Page(theme.mixin({
 
   // 触底加载下一批（每次 5 条）
   onReachBottom() {
+    this.loadMore();
+  },
+
+  loadMore() {
     if (this.data.shown >= this.data.list.length) return;
-    this.setData({ shown: this.data.shown + 5 });
+    this.setData({ shown: Math.min(this.data.shown + 5, this.data.list.length) });
     this.refresh();
+  },
+
+  // 首屏 5 条如果没把页面撑出一屏，就没有「底」可以触，
+  // 结果第 6 条起永远加载不出来（记录一多，看上去像只剩 5 条）。
+  // 所以每次渲染后量一次：还没超出一屏、而后面还有记录，就再补 5 条。
+  ensureFill() {
+    if (this.data.shown >= this.data.list.length) return;
+    let viewH = 0;
+    try {
+      const sys = wx.getSystemInfoSync();
+      viewH = (sys && sys.windowHeight) || 0;
+    } catch (e) { /* 拿不到就不补，触底照旧可用 */ }
+    if (!viewH) return;
+    const q = wx.createSelectorQuery();
+    q.select('.page').boundingClientRect();
+    q.exec((res) => {
+      const rect = res && res[0];
+      if (!rect) return;
+      if (rect.height > viewH + 2) return;   // 已经能滚了，交给触底
+      if (this.data.shown >= this.data.list.length) return;
+      this.setData({ shown: Math.min(this.data.shown + 5, this.data.list.length) });
+      this.refresh();
+    });
   },
 
   switchTab(e) {
@@ -379,6 +406,7 @@ Page(theme.mixin({
     this.setData(payload);
 
     if (listChanged) wx.nextTick(() => this.measureListTop());
+    if (listChanged) wx.nextTick(() => this.ensureFill());
     this.syncBadge(pendingCount);
   },
 
