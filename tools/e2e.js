@@ -370,20 +370,20 @@ async function suite(mp) {
     const seg = await page.$$('.seg-item');
     record('首页-三段 tab', seg.length === 3, 'tab=' + seg.length);
 
-    // 切到「我买了」
+    // 切到「遂了心意」
     await seg[2].tap();
     await sleep(500);
     const boughtNames = await page.$$('.item');
     const boughtDate = await textOfFirst(page, '.item .item-date');
-    record('首页-我买了 tab 文案', boughtNames.length === 1 && /没忍住/.test(boughtDate),
+    record('首页-遂了心意 tab 文案', boughtNames.length === 1 && /遂了心意/.test(boughtDate),
       '条数=' + boughtNames.length + ' 文案=' + boughtDate);
 
-    // 切到「我没买」
+    // 切到「留待来日」
     const seg2 = await page.$$('.seg-item');
     await seg2[1].tap();
     await sleep(500);
     const skipDate = await textOfFirst(page, '.item .item-date');
-    record('首页-我没买 tab 文案', /忍住了/.test(skipDate), '文案=' + skipDate);
+    record('首页-留待来日 tab 文案', /留待来日/.test(skipDate), '文案=' + skipDate);
 
     // 切回冷静中
     const seg3 = await page.$$('.seg-item');
@@ -648,7 +648,7 @@ async function suite(mp) {
     const nope = await textOf(await detail.$('.btn-nope'));
     const buy = await textOf(await detail.$('.btn-buy'));
     const cdText = await textOfFirst(detail, '.cd-text');
-    record('详情-冷静中渲染', /E2E 冷静中/.test(dName) && nope === '我没买' && buy === '我买了',
+    record('详情-冷静中渲染', /E2E 冷静中/.test(dName) && nope === '留待来日' && buy === '遂了心意',
       dName + ' / ' + nope + ' / ' + buy);
     record('详情-倒计时文案', /还剩/.test(cdText), cdText);
 

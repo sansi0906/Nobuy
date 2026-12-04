@@ -43,8 +43,8 @@ Page(theme.mixin({
     tab: 'cooling',
     tabs: [
       { key: 'cooling', label: '冷静中' },
-      { key: 'skipped', label: '我没买' },
-      { key: 'bought',  label: '我买了' }
+      { key: 'skipped', label: '留待来日' },
+      { key: 'bought',  label: '遂了心意' }
     ],
     list: [],          // 当前栏全部记录
     displayList: [],   // 实际渲染的一页
@@ -315,8 +315,8 @@ Page(theme.mixin({
 
     const emptyTitles = {
       cooling: '还没有记下一笔',
-      skipped: '还没有放下过一件',
-      bought:  '还没有买过的记录'
+      skipped: '还没有哪一件留待来日',
+      bought:  '还没有哪一件遂了心意'
     };
 
     const month = store.getMonthStats(now);

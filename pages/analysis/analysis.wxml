@@ -15,8 +15,8 @@
   <block wx:else>
     <!-- 汇总：改成三句话 —— 三栏数字竖着排是对账单，说出来才像一句随笔 -->
     <view class="card note-card">
-      <view class="note-line">你记下了 <text class="note-num">{{total}}</text> 件，其中有 <text class="note-num">{{skipped}}</text> 件最后没买。</view>
-      <view class="note-line">这些没买的，合起来是 <text class="note-num sum-money">¥{{savedText}}</text>。</view>
+      <view class="note-line">你记下了 <text class="note-num">{{total}}</text> 件，其中有 <text class="note-num">{{skipped}}</text> 件留待来日。</view>
+      <view class="note-line">这些留待来日的，合起来是 <text class="note-num sum-money">¥{{savedText}}</text>。</view>
       <view class="note-line note-dim">剩下的都还记着，什么时候想清楚都可以。</view>
     </view>
 
