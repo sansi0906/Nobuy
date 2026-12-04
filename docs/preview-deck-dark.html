@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>浮卡 · 深色对比（改前 / 改后）</title>
+<style>
+  /* 尺寸换算：小程序 750rpx = 375px，这里 1rpx = 0.5px */
+  :root {
+    --dark-bg: #12181C;
+    --dark-card: #1A2126;
+    --dark-line: #2A353C;
+    --dark-ink: #E6EEF2;
+    --dark-sub: #78868F;
+    --dark-accent: #DE7B4F;
+    --light-bg: #EEF1F3;
+    --light-card: #FFFFFF;
+    --light-line: #DDE4E9;
+    --light-ink: #1B2329;
+    --light-sub: #7A8791;
+    --light-accent: #CC5E3A;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 20px 40px;
+    background: #0B0F12; color: #C9D3DA;
+    font: 13px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  h1 { font-size: 16px; font-weight: 600; color: #E8EFF3; margin: 0 0 4px; }
+  .note { color: #7C8A94; margin: 0 0 22px; font-size: 12px; }
+  .row { display: flex; gap: 26px; flex-wrap: wrap; }
+  .col { width: 300px; }
+  .cap { font-size: 12px; color: #93A1AB; margin: 0 0 8px; display: flex; justify-content: space-between; }
+  .cap b { color: #D8E2E8; font-weight: 600; }
+
+  .screen {
+    position: relative; height: 470px; overflow: hidden;
+    border-radius: 18px; border: 1px solid #263138;
+    display: flex; flex-direction: column;
+  }
+  .screen.dark { background: var(--dark-bg); }
+  .screen.light { background: var(--light-bg); }
+
+  .bar { height: 34px; display: flex; align-items: center; padding: 0 14px; font-size: 12px; }
+  .dark .bar { color: var(--dark-ink); }
+  .light .bar { color: var(--light-ink); }
+
+  .list { padding: 6px 20px 0; }
+  .item {
+    border-radius: 14px; padding: 11px 13px; margin-bottom: 9px;
+  }
+  .dark .item { background: var(--dark-card); border: 1px solid var(--dark-line); }
+  .light .item { background: var(--light-card); border: 1px solid var(--light-line); }
+  .item .t { font-size: 13px; font-weight: 600; }
+  .dark .item .t { color: var(--dark-ink); }
+  .light .item .t { color: var(--light-ink); }
+  .item .s { font-size: 11px; margin-top: 2px; }
+  .dark .item .s { color: var(--dark-sub); }
+  .light .item .s { color: var(--light-sub); }
+
+  .tabbar {
+    margin-top: auto; height: 52px; display: flex;
+    border-top: 1px solid;
+  }
+  .dark .tabbar { background: #171E23; border-color: #232E35; }
+  .light .tabbar { background: #FFFFFF; border-color: #E3E9ED; }
+  .tabbar span {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+  }
+  .dark .tabbar span { color: #74828B; }
+  .light .tabbar span { color: #8C99A2; }
+  .tabbar span.on { color: var(--dark-accent); }
+
+  /* ---- 浮卡本体 ---- */
+  .deck { position: absolute; left: 24px; right: 24px; }
+  .deck.pos-old { bottom: 88px; }   /* 176rpx */
+  .deck.pos-new { bottom: 104px; }  /* 208rpx */
+
+  .behind { position: absolute; border-radius: 15px; border: 1px solid; }
+  .b1 { left: 9px; right: 9px; top: -7px; bottom: 7px; }
+  .b2 { left: 20px; right: 20px; top: -13px; bottom: 13px; }
+
+  .card { position: relative; border-radius: 15px; padding: 13px 15px 11px; border: 1px solid; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .cat { font-size: 11px; border-radius: 4px; padding: 2px 6px; }
+  .count { font-size: 11px; }
+  .name { margin-top: 7px; font-size: 18px; font-weight: 700; }
+  .money { display: flex; align-items: baseline; margin-top: 3px; }
+  .price { font-size: 20px; font-family: "Songti SC", serif; }
+  .qty { margin-left: 4px; font-size: 12px; }
+  .meta { margin-top: 3px; font-size: 11.5px; }
+  .btns { display: flex; margin-top: 11px; }
+  .btn { flex: 1; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; }
+  .buy { margin-right: 8px; }
+  .skip { color: #fff; }
+  .later { margin-top: 5px; padding: 7px 0; text-align: center; font-size: 11.5px; }
+  .hint { position: absolute; left: 0; right: 0; top: -24px; text-align: center; font-size: 11px; }
+
+  /* 深色 · 改前 */
+  .dark .deck.old .card { background: #232E36; border-color: #3B4A55; box-shadow: 0 13px 30px rgba(0,0,0,.62), 0 0 0 0.5px rgba(255,255,255,.04); }
+  .dark .deck.old .behind { background: #1D262D; border-color: #323F49; }
+  .dark .deck.old .b1 { opacity: .98; }
+  .dark .deck.old .b2 { background: #182027; opacity: .9; }
+  .dark .deck.old .cat { background: rgba(255,255,255,.08); color: #C2CED6; }
+  .dark .deck.old .count { color: #8C9AA4; }
+  .dark .deck.old .name, .dark .deck.old .price { color: #E6EEF2; }
+  .dark .deck.old .qty, .dark .deck.old .later, .dark .deck.old .hint { color: #A6B3BC; }
+  .dark .deck.old .meta { color: var(--dark-accent); }
+  .dark .deck.old .buy { background: rgba(255,255,255,.07); border: 1px solid #3B4A55; color: #E6EEF2; }
+  .dark .deck.old .skip { background: var(--dark-accent); }
+
+  /* 深色 · 改后 */
+  .dark .deck.new .card {
+    background: #2B3944; border-color: #4A5D6B;
+    background-image: linear-gradient(180deg, rgba(204,94,58,.10), rgba(204,94,58,0) 38%);
+    box-shadow:
+      0 15px 36px rgba(0,0,0,.72),
+      0 3px 8px rgba(0,0,0,.45),
+      0 0 0 0.5px rgba(204,94,58,.22),
+      inset 0 0.5px 0 rgba(255,255,255,.12);
+  }
+  .dark .deck.new .behind { background: #1A222A; border-color: #2E3B45; }
+  .dark .deck.new .b1 { opacity: 1; }
+  .dark .deck.new .b2 { background: #151C22; opacity: .92; }
+  .dark .deck.new .cat { background: rgba(255,255,255,.10); color: #CBD7DF; }
+  .dark .deck.new .count { color: #9AA8B2; }
+  .dark .deck.new .name, .dark .deck.new .price { color: #F2F7FA; }
+  .dark .deck.new .qty, .dark .deck.new .later, .dark .deck.new .hint { color: #B2BFC8; }
+  .dark .deck.new .meta { color: var(--dark-accent); }
+  .dark .deck.new .buy { background: rgba(255,255,255,.09); border: 1px solid #4A5D6B; color: #E9F1F5; }
+  .dark .deck.new .skip { background: var(--dark-accent); }
+
+  /* 浅色 · 改后（位置抬高，视觉保持原样） */
+  .light .deck.new .card { background: var(--light-card); border-color: var(--light-line); box-shadow: 0 9px 24px rgba(27,35,41,.14); }
+  .light .deck.new .behind { background: var(--light-card); border-color: var(--light-line); }
+  .light .deck.new .b1 { opacity: .9; }
+  .light .deck.new .b2 { opacity: .6; }
+  .light .deck.new .cat { background: #EEF1F3; color: #5D6A73; }
+  .light .deck.new .count { color: var(--light-sub); }
+  .light .deck.new .name, .light .deck.new .price { color: var(--light-ink); }
+  .light .deck.new .qty, .light .deck.new .later, .light .deck.new .hint { color: var(--light-sub); }
+  .light .deck.new .meta { color: var(--light-accent); }
+  .light .deck.new .buy { background: #EEF1F3; border: 1px solid var(--light-line); color: var(--light-ink); }
+  .light .deck.new .skip { background: var(--light-accent); }
+
+  .legend { margin-top: 26px; font-size: 12px; color: #8794 9E; color: #87949E; }
+  .legend li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+  <h1>首页浮卡 · 深色加突出 + 位置上提</h1>
+  <p class="note">按 750rpx = 375px 等比还原，左：改前（#232E36 / 底距 176rpx），中：改后（#2B3944 / 底距 208rpx），右：浅色确认没有连带变化。</p>
+
+  <div class="row">
+    <div class="col">
+      <p class="cap"><b>改前</b><span>深色 · 底距 88px</span></p>
+      <div class="screen dark">
+        <div class="bar">首页</div>
+        <div class="list">
+          <div class="item"><div class="t">机械键盘</div><div class="s">数码 · 冷静中</div></div>
+          <div class="item"><div class="t">哑铃 20kg</div><div class="s">健身 · 冷静中</div></div>
+          <div class="item"><div class="t">咖啡豆</div><div class="s">食品 · 已买</div></div>
+        </div>
+        <div class="deck old pos-old">
+          <div class="behind b2"></div>
+          <div class="behind b1"></div>
+          <div class="card">
+            <div class="hint">左右滑动 · 今天先不决定 · 还有 2 件</div>
+            <div class="top"><div class="cat">数码</div><div class="count">1 / 3</div></div>
+            <div class="name">机械键盘</div>
+            <div class="money"><div class="price">¥1,288</div><div class="qty">×1</div></div>
+            <div class="meta">冷静期已过 3 天</div>
+            <div class="btns"><div class="btn buy">这件我买了</div><div class="btn skip">这件我没买</div></div>
+            <div class="later">稍后决定</div>
+          </div>
+        </div>
+        <div class="tabbar"><span class="on">首页</span><span>心迹</span><span>回收站</span><span>我的</span></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <p class="cap"><b>改后</b><span>深色 · 底距 104px</span></p>
+      <div class="screen dark">
+        <div class="bar">首页</div>
+        <div class="list">
+          <div class="item"><div class="t">机械键盘</div><div class="s">数码 · 冷静中</div></div>
+          <div class="item"><div class="t">哑铃 20kg</div><div class="s">健身 · 冷静中</div></div>
+          <div class="item"><div class="t">咖啡豆</div><div class="s">食品 · 已买</div></div>
+        </div>
+        <div class="deck new pos-new">
+          <div class="behind b2"></div>
+          <div class="behind b1"></div>
+          <div class="card">
+            <div class="hint">左右滑动 · 今天先不决定 · 还有 2 件</div>
+            <div class="top"><div class="cat">数码</div><div class="count">1 / 3</div></div>
+            <div class="name">机械键盘</div>
+            <div class="money"><div class="price">¥1,288</div><div class="qty">×1</div></div>
+            <div class="meta">冷静期已过 3 天</div>
+            <div class="btns"><div class="btn buy">这件我买了</div><div class="btn skip">这件我没买</div></div>
+            <div class="later">稍后决定</div>
+          </div>
+        </div>
+        <div class="tabbar"><span class="on">首页</span><span>心迹</span><span>回收站</span><span>我的</span></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <p class="cap"><b>浅色 · 改后</b><span>只上移，色值不变</span></p>
+      <div class="screen light">
+        <div class="bar">首页</div>
+        <div class="list">
+          <div class="item"><div class="t">机械键盘</div><div class="s">数码 · 冷静中</div></div>
+          <div class="item"><div class="t">哑铃 20kg</div><div class="s">健身 · 冷静中</div></div>
+          <div class="item"><div class="t">咖啡豆</div><div class="s">食品 · 已买</div></div>
+        </div>
+        <div class="deck new pos-new">
+          <div class="behind b2"></div>
+          <div class="behind b1"></div>
+          <div class="card">
+            <div class="hint">左右滑动 · 今天先不决定 · 还有 2 件</div>
+            <div class="top"><div class="cat">数码</div><div class="count">1 / 3</div></div>
+            <div class="name">机械键盘</div>
+            <div class="money"><div class="price">¥1,288</div><div class="qty">×1</div></div>
+            <div class="meta">冷静期已过 3 天</div>
+            <div class="btns"><div class="btn buy">这件我买了</div><div class="btn skip">这件我没买</div></div>
+            <div class="later">稍后决定</div>
+          </div>
+        </div>
+        <div class="tabbar"><span>首页</span><span>心迹</span><span>回收站</span><span>我的</span></div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="legend">
+    <li>· 卡片底 #232E36 → #2B3944，比列表卡亮一档，先有面差；</li>
+    <li>· 顶部一层朱砂暖光渐变 + 1rpx 内高光，模拟上方来光，边缘不再糊进背景；</li>
+    <li>· 投影从单层改双层加深，外圈加 1rpx 淡朱砂描边，和页面底色分开；</li>
+    <li>· 后面两张压暗（#1A222A / #151C22），叠放层次更清楚；</li>
+    <li>· 底距 176rpx → 208rpx（约上提 16px），清单让位从 380rpx → 412rpx。</li>
+  </ul>
+</body>
+</html>

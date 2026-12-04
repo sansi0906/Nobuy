@@ -298,7 +298,9 @@
 .deck {
   position: fixed;
   left: 48rpx; right: 48rpx;
-  bottom: calc(176rpx + env(safe-area-inset-bottom));
+  /* 抬高 32rpx：离开底栏更远，浮卡与清单之间有呼吸；
+     同时 hint 与卡顶不会被底栏的圆角/安全区压到 */
+  bottom: calc(208rpx + env(safe-area-inset-bottom));
   z-index: 40;
 }
 .deck-behind {
@@ -373,39 +375,50 @@
   text-align: center; font-size: 22rpx; color: var(--n-400);
 }
 /* 浮卡悬在底部时给清单留出空间，避免最后一条被卡片压住 */
-.list-under-deck { padding-bottom: 380rpx; }
+.list-under-deck { padding-bottom: 412rpx; }
 
-/* 深色模式：卡片底比列表卡再亮一档，边线提亮，投影压实。
-   否则浮卡、列表卡、页面底三层都是近黑，卡片看着像贴在背景上的一块补丁。 */
+/* 深色模式：浮卡要「浮起来」靠三样东西，不是把颜色调亮一点就完事。
+   1) 底色比列表卡亮一档（#2B3944 vs #1F272E），先有面差；
+   2) 顶沿一条 1rpx 高光 + 一层朱砂暖光，模拟上方来光，卡片边缘不至于糊进背景；
+   3) 投影压深压实，外圈再套一圈极淡的朱砂边，和地色分开。
+   后面两层同步压暗，「一张叠一张」的层次才看得出来。 */
 @media (prefers-color-scheme: dark) {
   .deck-card {
-    background: #232E36;
-    border-color: #3B4A55;
-    box-shadow: 0 26rpx 60rpx rgba(0, 0, 0, 0.62), 0 0 0 1rpx rgba(255, 255, 255, 0.04);
+    background: #2B3944;
+    border-color: #4A5D6B;
+    background-image: linear-gradient(180deg, rgba(204, 94, 58, 0.10), rgba(204, 94, 58, 0) 38%);
+    box-shadow:
+      0 30rpx 72rpx rgba(0, 0, 0, 0.72),
+      0 6rpx 16rpx rgba(0, 0, 0, 0.45),
+      0 0 0 1rpx rgba(204, 94, 58, 0.22),
+      inset 0 1rpx 0 rgba(255, 255, 255, 0.12);
   }
   /* 后面两层压暗，形成「一张叠一张」的层次，而不是同色叠加糊成一片 */
-  .deck-behind { background: #1D262D; border-color: #323F49; }
-  .deck-behind-1 { opacity: 0.98; }
-  .deck-behind-2 { background: #182027; opacity: 0.9; }
+  .deck-behind { background: #1A222A; border-color: #2E3B45; }
+  .deck-behind-1 { opacity: 1; }
+  .deck-behind-2 { background: #151C22; opacity: 0.92; }
   .deck-cat {
-    background: rgba(255, 255, 255, 0.08);
-    color: #C2CED6;
+    background: rgba(255, 255, 255, 0.10);
+    color: #CBD7DF;
   }
-  .deck-count { color: #8C9AA4; }
+  .deck-count { color: #9AA8B2; }
+  .deck-name { color: #F2F7FA; }
+  .deck-price { color: #F2F7FA; }
   .deck-btn-buy {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: #3B4A55;
-    color: #E6EEF2;
+    background: rgba(255, 255, 255, 0.09);
+    border-color: #4A5D6B;
+    color: #E9F1F5;
   }
-  .deck-btn-buy:active { background: rgba(255, 255, 255, 0.13); }
-  .deck-later { color: #A6B3BC; }
-  .deck-price-zero { color: #8C9AA4; }
-  .deck-hint { color: #8C9AA4; }
+  .deck-btn-buy:active { background: rgba(255, 255, 255, 0.15); }
+  .deck-later { color: #B2BFC8; }
+  .deck-price-zero { color: #93A1AB; }
+  .deck-hint { color: #9AA8B2; }
 }
 
 /* 「始终浅色」时系统可能是深色：浮层不在 .page 里，必须自己把浅色盖回来 */
 .deck.theme-light .deck-card {
   background: var(--n-0); border-color: var(--n-100);
+  background-image: none;
   box-shadow: 0 18rpx 48rpx rgba(27, 35, 41, 0.14);
 }
 .deck.theme-light .deck-behind { background: var(--n-0); border-color: var(--n-100); }
