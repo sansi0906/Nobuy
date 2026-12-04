@@ -9,7 +9,7 @@
 }
 .head-price {
   margin-top: 10rpx; font-size: 44rpx; color: var(--ink); font-weight: 600;
-  font-family: "Songti SC", "Noto Serif CJK SC", "Times New Roman", serif;
+  font-family: inherit;
 }
 .head-qty { font-size: 24rpx; font-weight: 400; color: var(--ink-2); }
 .head-total { margin-top: 4rpx; font-size: 24rpx; color: var(--ink-2); }

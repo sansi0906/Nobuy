@@ -2,15 +2,19 @@
 page {
   /* ============ 设计 token（见 UI设计\NoBuy-视觉设计规范.md） ============ */
 
-  /* 中性色阶：雾蓝灰，冷而低饱和 */
-  --n-0: #FFFFFF;
-  --n-25: #F4F7F9;
-  --n-50: #EEF1F3;
-  --n-100: #DDE4E9;
-  --n-200: #C6D2DA;
-  --n-400: #93A1AA;
-  --n-600: #5D6B74;
-  --n-900: #1B2329;
+  /* 中性色阶：纸与墨，暖、低饱和（2.0.0 随笔版）
+     原来那套雾蓝灰冷而克制，像报表；换成暖纸后，整页更像一张摊开的便签 */
+  --n-0: #FDFBF6;
+  --n-25: #F7F2E9;
+  --n-50: #FBF8F2;
+  --n-100: #E8E1D4;
+  --n-200: #D9D0BE;
+  --n-400: #9C968B;
+  --n-600: #6C675F;
+  --n-900: #3A3A38;
+
+  /* 字体：楷体只给大字与批注，正文仍是黑体，保证可读性 */
+  --f-kai: "Kaiti SC", "STKaiti", "KaiTi", "楷体", serif;
 
   /* 强调色：全站唯一一支雾蓝灰 */
   --a-50: #F7E5DA;
@@ -68,9 +72,9 @@ page {
   --r-3: 24rpx;
   --r-full: 999rpx;
 
-  /* 阴影：2 档，只用中性色 */
-  --sh-1: 0 6rpx 20rpx rgba(34, 40, 44, 0.05);
-  --sh-2: 0 16rpx 48rpx rgba(34, 40, 44, 0.12);
+  /* 阴影：纸不浮，只被压住一角，所以是一层很淡的落影，不是两层浮影 */
+  --sh-1: 0 8rpx 18rpx rgba(92, 78, 55, 0.07);
+  --sh-2: 0 16rpx 40rpx rgba(92, 78, 55, 0.13);
 
   /* 动效：一条曲线 + 三档时长，全站统一 */
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -150,6 +154,7 @@ page {
   background: var(--n-0);
   border-radius: var(--r-3);
   padding: var(--sp-5);
+  border: 1rpx solid var(--line);
   box-shadow: var(--sh-1);
   animation: card-in var(--dur-3) var(--ease-out) forwards;
   animation-delay: calc(var(--i, 0) * 60ms);
@@ -231,11 +236,23 @@ page {
   background: var(--n-25);
 }
 
-/* 大数字与日期：衬线，做「账本/杂志」对比 */
+/* 大数字：不再用衬线对齐的数字（那是账本），回到黑体、字距略松
+   名字沿用 .num-serif，避免逐页改 wxml */
 .num-serif {
-  font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "Times New Roman", serif;
+  font-family: inherit;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
+  letter-spacing: 0.5rpx;
+}
+
+/* 随笔体：只有大字和那句批注用楷，正文仍是黑体 */
+.kai,
+.hero-name,
+.persona-title,
+.name,
+.slogan,
+.lead,
+.page-lead {
+  font-family: var(--f-kai);
 }
 
 /* ============ 深色模式 ============ */
@@ -294,14 +311,14 @@ page {
 /* 页面根节点挂 theme-light 时，把整套浅色 token 重新盖一层。
    优先级高于上面 @media 里的 page 选择器，所以系统是深色也能拉回浅色。 */
 .page.theme-light {
-  --n-0: #FFFFFF;
-  --n-25: #F4F7F9;
-  --n-50: #EEF1F3;
-  --n-100: #DDE4E9;
-  --n-200: #C6D2DA;
-  --n-400: #93A1AA;
-  --n-600: #5D6B74;
-  --n-900: #1B2329;
+  --n-0: #FDFBF6;
+  --n-25: #F7F2E9;
+  --n-50: #FBF8F2;
+  --n-100: #E8E1D4;
+  --n-200: #D9D0BE;
+  --n-400: #9C968B;
+  --n-600: #6C675F;
+  --n-900: #3A3A38;
 
   --a-50: #F7E5DA;
   --a-100: #F1D2C1;
@@ -325,8 +342,8 @@ page {
   --s-gold-bg: #FBF3E2;
   --s-gold-line: #E8D3A6;
 
-  --sh-1: 0 6rpx 20rpx rgba(34, 40, 44, 0.05);
-  --sh-2: 0 16rpx 48rpx rgba(34, 40, 44, 0.12);
+  --sh-1: 0 8rpx 18rpx rgba(92, 78, 55, 0.07);
+  --sh-2: 0 16rpx 40rpx rgba(92, 78, 55, 0.13);
 
   /* 别名必须跟着重声明：--ink 这类是 var(--n-900) 的「计算值」，
      在 page 元素上已经按深色算死了，子节点继承的是结果而不是表达式。

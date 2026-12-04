@@ -13,7 +13,7 @@
 .item-price {
   margin-top: 8rpx; font-size: 28rpx; font-weight: 600; color: var(--accent-deep);
   white-space: nowrap;
-  font-family: "Songti SC", "Noto Serif CJK SC", "Times New Roman", serif;
+  font-family: inherit;
 }
 .item-remark {
   margin-top: 8rpx; font-size: 24rpx; color: var(--ink-2);
