@@ -16,19 +16,6 @@
     </view>
   </view>
 
-  <!-- 性别：决定下面的昵称推荐 -->
-  <view class="card">
-    <view class="sec-head">
-      <view class="sec-title">我是</view>
-    </view>
-    <view class="pill-row">
-      <view wx:for="{{genders}}" wx:key="key"
-            class="pill {{gender === item.key ? 'pill-active' : ''}}"
-            data-g="{{item.key}}" bindtap="pickGender">{{item.label}}</view>
-    </view>
-    <view class="card-tip">只决定下面推荐的昵称，不参与任何统计和判断。</view>
-  </view>
-
   <!-- 昵称 -->
   <view class="card">
     <view class="sec-head">

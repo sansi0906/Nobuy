@@ -2,32 +2,22 @@ const theme = require('../../utils/theme.js');
 // pages/profile/profile.js
 const store = require('../../utils/storage.js');
 
-const PRESETS = {
-  male:   ['省钱大王', '攒钱小哥', '极简先生', '不买主义', '理性下单人'],
-  female: ['省钱小妮', '攒钱小能手', '极简少女', '不买主义', '抠门小当家'],
-  other:  ['冷静消费者', '攒钱达人', '极简主义者', '不买闲人', '佛系攒钱人']
-};
+// 现成的昵称：两字、念着松，不跟性别绑。原来按男女各给一套，
+// 靠「小妮 / 小哥」分性别只是把刻板印象写进代码，还会让文案越写越像吆喝。
+const PRESETS = ['清和', '月白', '松间', '归晚', '小满'];
 
 Page(theme.mixin({
   data: {
     avatar: '',
     nickname: '',
-    gender: '',        // '' | 'male' | 'female' | 'other'
-    presets: PRESETS.other,
-    genders: [
-      { key: 'male',   label: '男生' },
-      { key: 'female', label: '女生' },
-      { key: 'other',  label: '不设' }
-    ]
+    presets: PRESETS
   },
 
   onLoad() {
     const p = store.getProfile();
     this.setData({
       avatar: p.avatar || '',
-      nickname: p.nickname || '',
-      gender: p.gender || '',
-      presets: PRESETS[p.gender] || PRESETS.other
+      nickname: p.nickname || ''
     });
   },
 
@@ -76,11 +66,6 @@ Page(theme.mixin({
     this.setData({ nickname: '' });
   },
 
-  pickGender(e) {
-    const g = e.currentTarget.dataset.g;
-    this.setData({ gender: g, presets: PRESETS[g] || PRESETS.other });
-  },
-
   pickPreset(e) {
     this.setData({ nickname: e.currentTarget.dataset.name });
   },
@@ -92,8 +77,7 @@ Page(theme.mixin({
     this._saving = true;
     const saved = store.saveProfile({
       avatar: this.data.avatar,
-      nickname,
-      gender: this.data.gender
+      nickname
     });
     if (!saved) {
       this._saving = false;

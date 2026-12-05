@@ -635,6 +635,13 @@ async function suite(mp) {
   // ---------------- 个人资料 ----------------
   try {
     const profile = await openPage(mp, '/pages/profile/profile', '.field-input');
+    // 预设昵称：一组通用、两字；不再按性别分三套
+    const presetTexts = (await profile.$$('.pill')).length
+      ? await Promise.all((await profile.$$('.pill')).map((el) => el.text()))
+      : [];
+    record('资料-预设昵称一组通用',
+      presetTexts.length === 5 && presetTexts.join('/') === '清和/月白/松间/归晚/小满',
+      '预设=' + presetTexts.join('/'));
     const input = await profile.$('.field-input');
     await input.input('E2E 昵称');
     await sleep(400);
