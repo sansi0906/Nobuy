@@ -290,23 +290,33 @@
 .empty-logo { width: 176rpx; height: 176rpx; opacity: 1; }
 .empty-title { margin-top: 32rpx; font-family: var(--f-kai); font-size: 34rpx; font-weight: 500; color: var(--ink); letter-spacing: 2rpx; }
 .empty-sub { margin-top: 12rpx; font-family: var(--f-kai); font-size: 24rpx; color: var(--ink-3); text-align: center; line-height: 1.8; letter-spacing: 1rpx; }
-.empty-btn { margin-top: 44rpx; width: 420rpx; }
+/* 空态入口：朱砂描边 + 极淡朱砂底，不用实底——右下那颗「+」已经是朱砂实心，两个实心会打架。
+   原来只有 1rpx 灰边（--n-200）配 27rpx 小字，压在米色纸上几乎看不见，
+   等于空态仍然只有那颗「+」可用。 */
+.empty-btn {
+  margin-top: 44rpx; width: 400rpx; height: 90rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--f-kai); font-size: 29rpx; font-weight: 600; letter-spacing: 4rpx;
+  color: var(--a-700);
+  border: 1rpx solid var(--a-600); border-radius: 10rpx;
+  background: transparent;
+}
+.empty-btn:active { background: var(--a-50); border-color: var(--a-700); }
 
-/* 右下角竖排两颗：同一尺寸、同一金色语言，固定在屏幕右下，不随滚动 */
+/* 右下角只剩一颗「+」，不再套白色底托：
+   底托是浅色写死的，深色模式下会变成一块比按钮更抢眼的亮矩形，
+   而且整块热区会压住最后一张卡的删除键。按钮自己就是图标本身，容器只管定位。 */
 .side-btns {
-  position: fixed; right: 20rpx; bottom: 32rpx;
-  display: flex; flex-direction: column;
-  padding: 14rpx;
-  background: rgba(253, 251, 246, 0.95);
-  border-radius: 10rpx;
-  box-shadow: 0 10rpx 30rpx rgba(92, 78, 55, 0.12);
+  position: fixed; right: 24rpx;
+  bottom: calc(40rpx + env(safe-area-inset-bottom));
   z-index: 30;
+  pointer-events: none;   /* 容器不吃触摸，只有按钮本体可点 */
 }
 .side-btn {
   width: 96rpx; height: 96rpx;
   display: flex; align-items: center; justify-content: center;
+  pointer-events: auto;
 }
-.side-btn + .side-btn { margin-top: 14rpx; }
 .side-icon { width: 96rpx; height: 96rpx; display: block; }
 .side-btn:active { opacity: 0.82; }
 
@@ -392,6 +402,9 @@
   text-align: center; font-size: 22rpx; color: var(--n-400);
 }
 /* 浮卡悬在底部时给清单留出空间，避免最后一条被卡片压住 */
+/* 清单底部留白：最后一屏要能把最后一张卡滚到「+」上方，
+   不然按钮一直压着卡片的剩余时间与删除键 */
+.list-wrap { padding-bottom: calc(180rpx + env(safe-area-inset-bottom)); }
 .list-under-deck { padding-bottom: 412rpx; }
 
 /* 深色模式：浮卡要「浮起来」靠三样东西，不是把颜色调亮一点就完事。

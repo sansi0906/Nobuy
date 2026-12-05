@@ -89,6 +89,9 @@
     <view class="empty-sub" wx:if="{{tab === 'cooling'}}">把心动记成一行字，过几日再来看看</view>
     <view class="empty-sub" wx:elif="{{tab === 'skipped'}}">留待来日的，都收在这一栏</view>
     <view class="empty-sub" wx:else>遂了心意的，也留个脚印</view>
+    <!-- 空态里给一个带字的入口：右下那颗「+」对新人不一定认得出来 -->
+    <view class="empty-btn" wx:if="{{tab === 'cooling'}}" bindtap="goAdd"
+          aria-role="button" aria-label="记下第一笔">记下第一笔</view>
   </view>
 
 </view>
@@ -150,13 +153,12 @@
   </view>
 </view>
 
-<!-- 右下角两颗按钮：写在 .page 之外，fixed 才是相对屏幕，滚动不会带走 -->
+<!-- 右下角只留一颗「+」：写在 .page 之外，fixed 才是相对屏幕，滚动不会带走。
+     回到顶部不再占位，改成再点一下底栏「庭前」（见 index.js 的 onTabItemTap） -->
 <view class="side-btns">
-  <view class="side-btn" wx:if="{{displayList.length > 5 && !deckVisible}}"
-        bindtap="scrollTop" aria-role="button" aria-label="回到顶部">
-    <image class="side-icon" src="/images/icon_top_gold.png" mode="aspectFit" />
-  </view>
-  <view class="side-btn" bindtap="goAdd" aria-role="button" aria-label="记一条">
+  <!-- 庭前空态里已经有带字的「记下第一笔」，这里的「+」就收起来，免得两个入口抢同一件事 -->
+  <view class="side-btn" wx:if="{{!(tab === 'cooling' && displayList.length === 0)}}"
+        bindtap="goAdd" aria-role="button" aria-label="记一条">
     <image class="side-icon" src="/images/icon_plus.png" mode="aspectFit" />
   </view>
 </view>

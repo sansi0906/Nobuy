@@ -975,9 +975,11 @@ async function suite(mp) {
     const page = await openPage(mp, '/pages/index/index', '.empty');
     const emptyTitle = await textOf(await page.$('.empty-title'));
     record('庭前-空态标题', /还没有记下一笔/.test(emptyTitle), emptyTitle);
-    record('庭前-空态只留一个新增入口',
-      (await page.$$('.empty-btn')).length === 0 && (await page.$$('.side-btn')).length === 1,
-      '空态按钮 0 / 悬浮按钮 ' + (await page.$$('.side-btn')).length);
+    // 2.0.0 起空态主入口改成带字的「记下第一笔」，右下那颗「+」在庭前空态里收起，只留一个入口
+    const ctaCount = (await page.$$('.empty-btn')).length;
+    const sideCount = (await page.$$('.side-btn')).length;
+    record('庭前-空态只留一个新增入口', ctaCount === 1 && sideCount === 0,
+      '空态按钮 ' + ctaCount + ' / 悬浮按钮 ' + sideCount);
   } catch (e) {
     record('庭前-空态标题', false, e.message);
   }
@@ -1284,6 +1286,24 @@ async function suite(mp) {
     record('决定页-连点两下只提示一次', false, e.message);
   } finally {
     try { await mp.callWxMethod('removeStorageSync', 'e2e_toast_n'); } catch (e) { /* 忽略 */ }
+  }
+
+  // ---------------- 空态：带字的入口能进新增页 ----------------
+  try {
+    await mp.callWxMethod('setStorageSync', 'wishList', []);
+    await mp.callWxMethod('setStorageSync', 'onboardDone', 1);
+    await mp.reLaunch('/pages/index/index');
+    await sleep(1500);
+    const page = await mp.currentPage();
+    const cta = await page.$('.empty-btn');
+    const label = cta ? (await cta.text()).trim() : '';
+    record('空态-带字入口在且文案对', label === '记下第一笔', '文案=' + (label || '无'));
+    if (cta) await cta.tap();
+    await sleep(1200);
+    const after = await mp.currentPage();
+    record('空态-点带字入口进新增页', after && after.path === 'pages/add/add', '当前页=' + (after && after.path));
+  } catch (e) {
+    record('空态-带字入口在且文案对', false, e.message);
   }
 
   // 清场

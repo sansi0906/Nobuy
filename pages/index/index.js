@@ -50,7 +50,6 @@ Page(theme.mixin({
     list: [],          // 当前栏全部记录
     displayList: [],   // 实际渲染的一页
     shown: 5,          // 首屏 5 条，触底再 +5
-    showTopBtn: false, // 已翻过一页且不在顶部时才出现「回到顶部」
     counts: { cooling: 0, skipped: 0, bought: 0 },
     pendingCount: 0,
     // 到期浮动卡：一件一张，左右滑动切换，操作完少一张
@@ -95,50 +94,32 @@ Page(theme.mixin({
     if (this.data.cardVisible) this.setData({ cardVisible: false });
   },
 
-  // 回到顶部
+  // 回到顶部：不再占一颗悬浮按钮，走微信里现成的肌肉记忆——再点一下当前 tab
   scrollTop() {
     this._scrollTop = 0;
-    if (this.data.showTopBtn) this.setData({ showTopBtn: false });
     wx.pageScrollTo({ scrollTop: 0, duration: 240 });
   },
 
-  // 记录滚动位置，并据此决定「回到顶部」是否露出
+  // 点当前 tab 时触发（含已经停在这一页又点一次），只认庭前那一个
+  onTabItemTap(e) {
+    if (!e || e.index !== 0) return;
+    if (this.data.tab !== 'cooling') {
+      // 停在留待来日/遂了心意时，先把人送回静置，再回顶，动作才和「庭前」这个位置对得上
+      this.setData({ tab: 'cooling', openId: '', shown: 5 });
+      this.refresh();
+    }
+    this.scrollTop();
+  },
+
   onPageScroll(e) {
     this._scrollTop = e.scrollTop || 0;
-    this.syncTopBtn();
-  },
-
-  syncTopBtn() {
-    // 条件：加载超过 5 条，且清单本身已经向上滑过屏幕顶端（首屏那一段看不见了）
-    const top = this._listTop;
-    // 兜底：量距失败或时机不对时不要算出负数，否则回到顶部会常亮
-    const limit = Math.max(typeof top === 'number' ? top - 8 : 200, 80);
-    const show = this.data.displayList.length > 5 && (this._scrollTop || 0) > limit;
-    if (show !== this.data.showTopBtn) this.setData({ showTopBtn: show });
-  },
-
-  // 量一次清单相对页面顶端的位置，首屏高度各机型不同，不能写死
-  measureListTop() {
-    const q = wx.createSelectorQuery();
-    q.select('.list-wrap').boundingClientRect();
-    q.selectViewport().scrollOffset();      // 和滚动位置同一次查询，避免拿到错位的基准
-    q.exec((res) => {
-      const rect = res && res[0];
-      const vp = res && res[1];
-      if (!rect) return;
-      const scroll = (vp && vp.scrollTop) || 0;
-      this._scrollTop = scroll;
-      this._listTop = rect.top + scroll;
-      this.syncTopBtn();
-    });
   },
   onUnload() { if (this.data.timer) clearInterval(this.data.timer); },
   onPullDownRefresh() {
     this._scrollTop = 0;
-    // 只复位滚动与「回到顶部」，不动 shown：
+    // 只复位滚动，不动 shown：
     // 复位成 5 会把已经翻出来的条目又收回去，而页面一屏只装得下 5 条时
     // 又没有「底」可触，下拉一次就永久只剩 5 条
-    this.setData({ showTopBtn: false });
     this.refresh();
     wx.stopPullDownRefresh();
   },
@@ -166,11 +147,14 @@ Page(theme.mixin({
     } catch (e) { /* 拿不到就不补，触底照旧可用 */ }
     if (!viewH) return;
     const q = wx.createSelectorQuery();
-    q.select('.page').boundingClientRect();
+    // 量「最后一张卡片的底边」而不是整页高度：清单底部现在留了给悬浮「+」的空白，
+    // 那截空白会让页面天然高于一屏，按整页高度判断就永远认为「已经能滚」，再也补不满。
+    q.selectAll('.item').boundingClientRect();
     q.exec((res) => {
-      const rect = res && res[0];
-      if (!rect) return;
-      if (rect.height > viewH + 2) return;   // 已经能滚了，交给触底
+      const cards = res && res[0];
+      if (!cards || !cards.length) return;
+      const last = cards[cards.length - 1];
+      if (last.bottom > viewH + 2) return;   // 最后一张已经出屏，说明能滚了，交给触底
       if (this.data.shown >= this.data.list.length) return;
       this.setData({ shown: Math.min(this.data.shown + 5, this.data.list.length) });
       this.refresh();
@@ -180,7 +164,7 @@ Page(theme.mixin({
   switchTab(e) {
     // 切栏时收起所有展开的卡片；进入任一栏先把「＋」摆出来
     this._scrollTop = 0;
-    this.setData({ tab: e.currentTarget.dataset.tab, openId: '', shown: 5, showTopBtn: false });
+    this.setData({ tab: e.currentTarget.dataset.tab, openId: '', shown: 5 });
     this.refresh();
   },
 
@@ -402,14 +386,8 @@ Page(theme.mixin({
     if (shown !== this.data.shown) payload.shown = shown;
     payload.displayList = list.slice(0, shown);
 
-    // 列表内容没变就别再量一次位置：30 秒一轮的定时刷新原本每轮都做
-    // createSelectorQuery，既多了一次布局读取，也可能拿旧滚动值覆盖掉
-    // 用户刚滚到的新位置，让「回到顶部」闪一下
-    const listChanged = sig !== this.data.listSig;
-
     this.setData(payload);
 
-    if (listChanged) wx.nextTick(() => this.measureListTop());
     // 补量看的是「还有没露出来的条目」，与列表内容变没变无关：
     // 下拉刷新会把 shown 之前的取值保留下来，页面又可能又矮回一屏，得再补一次
     if (shown < list.length) wx.nextTick(() => this.ensureFill());
