@@ -1,17 +1,22 @@
 <!--pages/add/add.wxml-->
+<!-- 新增：只问四件事——中意了什么、多少钱、几个、在哪看见的。
+     名字与备注都限制长度，是为了后面成果卡出图时单行能排下、不折成三行。 -->
 <view class="page page-sub {{themeClass}}">
 
   <view class="card">
     <view class="field-label">中意了什么</view>
+    <!-- 名称必填，上限 30；空名在 add.js 里拦，不在输入框上拦，免得打字一半就被截断 -->
     <input class="field-input" placeholder="例如：一双看中的鞋" maxlength="30"
            value="{{name}}" bindinput="onNameInput" />
 
     <view class="divider"></view>
 
+    <!-- 价格选填：很多人是路过看见，记不清具体数字。留空时卡片不显示金额，也不参与省下多少的统计 -->
     <view class="field-label">价格 <text class="opt">（选填）</text></view>
     <input class="field-input" type="digit" maxlength="10" placeholder="单位元，记不清可留空"
            value="{{price}}" bindinput="onPriceInput" />
 
+    <!-- 数量单独一行，不用键盘输入：上下限是 1 和 99，点按比敲数字误操作少 -->
     <view class="qty-row">
       <view class="qty-label">数量</view>
       <view class="qty-ctrl">
@@ -23,12 +28,15 @@
 
     <view class="divider"></view>
 
+    <!-- 备注 100 字、auto-height：不设固定高度，几行字就撑几行，空着也不占位 -->
     <view class="field-label">备注</view>
     <textarea class="field-textarea" placeholder="在哪看见的，当时为什么动心…"
               maxlength="100" value="{{remark}}" bindinput="onRemarkInput" auto-height />
   </view>
 
   <view class="card dur-card">
+    <!-- 分类：点一下选中，长按进管理（改名/删除），最后那个「＋ 自定义」用来新建。
+         名字超过 6 字会被裁到 6 字（不弹提示），数量满 20 个才会拦下来。 -->
     <view class="field-label">分类
       <text class="cat-manage" bindtap="manageAll">管理</text>
     </view>
@@ -41,6 +49,8 @@
   </view>
 
   <view class="card dur-card">
+    <!-- 冷静期四档（24 小时 / 3 天 / 7 天 / 15 天）。默认档取档案里的 defaultDuration，
+         缺这个字段或越界时落到第 2 档；这里选的只覆盖本次，不回写默认值。 -->
     <view class="field-label">冷静期 <text class="opt">到期再决定</text></view>
     <view class="dur-row">
       <view wx:for="{{durations}}" wx:key="hours" id="{{index}}"
@@ -49,6 +59,7 @@
     </view>
   </view>
 
+  <!-- 主动作叫「落笔记下」，不用「保存」：这一步是把念头写到纸上，不是提交一份表单 -->
   <view class="actions">
     <view class="btn btn-ghost" bindtap="onCancel">取消</view>
     <view class="btn btn-primary" bindtap="onSave">落笔记下</view>
