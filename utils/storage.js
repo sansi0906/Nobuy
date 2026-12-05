@@ -182,15 +182,19 @@ function formatCountdown(endTime, now) {
 // 冷静了多久：卡片上那格「冷静了」的值。
 // 不足一天按小时说，否则记下五分钟就写「1 天」，与事实差得远。
 function formatHoldText(fromTs, toTs) {
-  const from = Number(fromTs) || Number(toTs) || 0;
-  const to = Number(toTs) || 0;
+  const from = Number(fromTs);
+  const to = Number(toTs);
+  // 两头时间有一个认不出来，就宁可不写：原来 from 会回落成 to，
+  // 差值变成 0 再被抬成「1 分钟」，等于替用户编了一个不存在的时长。
+  if (!isFinite(from) || !isFinite(to) || to <= 0) return '—';
   const diff = Math.max(0, to - from);
   const days = Math.floor(diff / DAY_MS);
   if (days >= 1) return days + ' 天';
   const hours = Math.floor(diff / 3600000);
   if (hours >= 1) return hours + ' 小时';
-  const minutes = Math.max(1, Math.floor(diff / 60000));
-  return minutes + ' 分钟';
+  // 不足 1 小时不写「N 分钟」：记下五分钟就放下，卡片上「冷静了 5 分钟」
+  // 读着像自嘲，也容易让人以为程序在偷笑。
+  return '不到 1 小时';
 }
 
 function formatDateTime(ts) {

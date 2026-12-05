@@ -117,6 +117,19 @@ async function openPage(mp, url, selector) {
     if (curPath !== url) await ensureIndex(mp);
   } else if (TAB_PAGES.indexOf(url) >= 0) {
     await mp.switchTab(url);
+    // automator 的 switchTab 偶尔 resolve 了但页面没切过来（还停在上一个 tab），
+    // 后面所有断言就会跑在错误的页面上、恰好也通过。必须等到路径真的对上。
+    const want = url.slice(1);
+    let hit = false;
+    for (let i = 0; i < 20; i++) {
+      const p = await mp.currentPage();
+      if (p && p.path === want) { hit = true; break; }
+      await sleep(200);
+      if (i === 6 || i === 14) {
+        try { await mp.switchTab(url); } catch (e) { /* 再试一次 */ }
+      }
+    }
+    if (!hit) throw new Error('切页没到位：' + url);
   } else if (curPath === basePath) {
     await mp.reLaunch(url);          // 同页不同记录：只能重载这一页
   } else {
@@ -1138,6 +1151,139 @@ async function suite(mp) {
       '卡片=' + cards.length + ' 空态=' + (emptyTitle ? '有' : '无') + ' 异常=' + (excs[0] || '无'));
   } catch (e) {
     record('庭前-坏条目被跳过、正常记录照常显示', false, e.message);
+  }
+
+  // ---------------- 角标：到期数跨 tab 同步 ----------------
+  // badge.js 是这轮抽出来的新模块，「人停在别的 tab 时角标不亮」正是修掉的缺陷，
+  // 之前一条断言都没有。这里拦 setTabBarBadge / removeTabBarBadge 记账。
+  try {
+    await clearLogs(mp);
+    await mp.callWxMethod('removeStorageSync', 'e2e_badge');
+    await mp.mockWxMethod('setTabBarBadge', function (o) {
+      try {
+        const arr = wx.getStorageSync('e2e_badge') || [];
+        arr.push({ t: 'set', index: o.index, text: String(o.text) });
+        wx.setStorageSync('e2e_badge', arr);
+      } catch (e) { /* 忽略 */ }
+    });
+    await mp.mockWxMethod('removeTabBarBadge', function (o) {
+      try {
+        const arr = wx.getStorageSync('e2e_badge') || [];
+        arr.push({ t: 'remove', index: o.index });
+        wx.setStorageSync('e2e_badge', arr);
+      } catch (e) { /* 忽略 */ }
+    });
+    const mkDue = (id, name) => ({
+      id, name, price: 10, qty: 1, remark: '', category: '其他',
+      state: 'cooling', createTime: now - 5 * DAY, endTime: now - DAY
+    });
+    await mp.callWxMethod('setStorageSync', 'wishList', [mkDue('e2e_bd_1', '角标甲'), mkDue('e2e_bd_2', '角标乙')]);
+    await mp.callWxMethod('setStorageSync', 'deckLater', '');
+    await mp.reLaunch('/pages/index/index');
+    await sleep(1600);
+    let calls = (await mp.callWxMethod('getStorageSync', 'e2e_badge')) || [];
+    let last = calls[calls.length - 1] || {};
+    record('角标-到期 2 条亮 2', last.t === 'set' && last.text === '2', JSON.stringify(last));
+
+    const before = calls.length;
+    await openPage(mp, '/pages/mine/mine', '.row');
+    await sleep(900);
+    calls = (await mp.callWxMethod('getStorageSync', 'e2e_badge')) || [];
+    record('角标-数字没变不重复喊桥', calls.length === before, '累计调用 ' + calls.length + ' 次');
+
+    await mp.callWxMethod('setStorageSync', 'wishList', []);
+    await openPage(mp, '/pages/index/index');
+    await sleep(1200);
+    calls = (await mp.callWxMethod('getStorageSync', 'e2e_badge')) || [];
+    last = calls[calls.length - 1] || {};
+    record('角标-清空后撤掉', last.t === 'remove', JSON.stringify(last));
+  } catch (e) {
+    record('角标-到期 2 条亮 2', false, e.message);
+  } finally {
+    try { await mp.restoreWxMethod('setTabBarBadge'); } catch (e) { /* 忽略 */ }
+    try { await mp.restoreWxMethod('removeTabBarBadge'); } catch (e) { /* 忽略 */ }
+    try { await mp.callWxMethod('removeStorageSync', 'e2e_badge'); } catch (e) { /* 忽略 */ }
+  }
+
+  // ---------------- 底栏配色：系统深色下两态都要对上 ----------------
+  // applyTabBar 是「页面浅、底栏深」那个缝的唯一补丁，只有手工验过。
+  // 这里把系统主题伪装成深色，跑 auto / light 两态，直接比对四个色值。
+  try {
+    await mp.callWxMethod('setStorageSync', 'e2e_sys_theme', 'dark');
+    await mp.callWxMethod('removeStorageSync', 'e2e_tabstyle');
+    await mp.mockWxMethod('getSystemInfoSync', function () {
+      const t = wx.getStorageSync('e2e_sys_theme') || 'light';
+      return {
+        theme: t, platform: 'devtools', SDKVersion: '3.6.0',
+        windowWidth: 375, windowHeight: 667, screenWidth: 375, screenHeight: 667,
+        pixelRatio: 2, statusBarHeight: 20, safeArea: { top: 20, bottom: 667, left: 0, right: 375 }
+      };
+    });
+    await mp.mockWxMethod('setTabBarStyle', function (o) {
+      try {
+        const arr = wx.getStorageSync('e2e_tabstyle') || [];
+        arr.push({ bg: o.backgroundColor, color: o.color, sel: o.selectedColor, border: o.borderStyle });
+        wx.setStorageSync('e2e_tabstyle', arr);
+      } catch (e) { /* 忽略 */ }
+    });
+    const lastStyle = async () => {
+      const arr = (await mp.callWxMethod('getStorageSync', 'e2e_tabstyle')) || [];
+      return arr[arr.length - 1] || {};
+    };
+    await mp.callWxMethod('setStorageSync', 'themeMode', 'auto');
+    await mp.reLaunch('/pages/index/index');
+    await sleep(1500);
+    let st = await lastStyle();
+    record('底栏-系统深色跟随时给深色',
+      st.bg === '#1C1812' && st.color === '#BDB5A7' && st.sel === '#DE7B4F' && st.border === 'black',
+      JSON.stringify(st));
+
+    await mp.callWxMethod('setStorageSync', 'themeMode', 'light');
+    await mp.reLaunch('/pages/index/index');
+    await sleep(1500);
+    st = await lastStyle();
+    record('底栏-系统深色但选始终浅色时按住浅色',
+      st.bg === '#FDFBF6' && st.color === '#6C675F' && st.sel === '#BF5330' && st.border === 'white',
+      JSON.stringify(st));
+  } catch (e) {
+    record('底栏-系统深色跟随时给深色', false, e.message);
+  } finally {
+    try { await mp.callWxMethod('removeStorageSync', 'e2e_sys_theme'); } catch (e) { /* 忽略 */ }
+    try { await mp.callWxMethod('removeStorageSync', 'e2e_tabstyle'); } catch (e) { /* 忽略 */ }
+    try { await mp.callWxMethod('setStorageSync', 'themeMode', 'auto'); } catch (e) { /* 忽略 */ }
+    try { await mp.restoreWxMethod('getSystemInfoSync'); } catch (e) { /* 忽略 */ }
+    try { await mp.restoreWxMethod('setTabBarStyle'); } catch (e) { /* 忽略 */ }
+  }
+
+  // ---------------- 决定页：连点两下只记一次 ----------------
+  try {
+    await mp.callWxMethod('setStorageSync', 'wishList', [{
+      id: 'e2e_tap', name: '连点测试', price: 10, qty: 1, remark: '', category: '其他',
+      state: 'cooling', createTime: now - DAY, endTime: now - 1000
+    }]);
+    await mp.callWxMethod('removeStorageSync', 'e2e_toast_n');
+    await mp.mockWxMethod('showToast', function (o) {
+      try {
+        const n = (wx.getStorageSync('e2e_toast_n') || 0) + 1;
+        wx.setStorageSync('e2e_toast_n', n);
+        wx.setStorageSync('e2e_toast', (o && o.title) || '');
+      } catch (e) { /* 忽略 */ }
+    });
+    await openPage(mp, '/pages/index/index');
+    await mp.navigateTo('/pages/decide/decide?id=e2e_tap');
+    await sleep(1200);
+    const page = await mp.currentPage();
+    const btn = await page.$('.btn-buy');
+    if (btn) { await btn.tap(); await btn.tap(); }
+    await sleep(500);
+    const toastN = await mp.callWxMethod('getStorageSync', 'e2e_toast_n');
+    const taps = await getItem(mp, 'e2e_tap');
+    record('决定页-连点两下只提示一次', toastN === 1 && taps.state === 'bought',
+      'toast=' + toastN + ' 状态=' + taps.state);
+  } catch (e) {
+    record('决定页-连点两下只提示一次', false, e.message);
+  } finally {
+    try { await mp.callWxMethod('removeStorageSync', 'e2e_toast_n'); } catch (e) { /* 忽略 */ }
   }
 
   // 清场

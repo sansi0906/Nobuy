@@ -19,7 +19,9 @@ Page(theme.mixin({
   restore(e) {
     const id = e.currentTarget.dataset.id;
     wx.showModal({
-      title: '还原这条想法？', content: '会回到静置，冷静期重新算 3 天',
+      // 还原固定回 3 天，是刻意的「重新静置」缓冲，不跟用户的默认档位走；
+      // 所以文案要说清是「重新静置 3 天」，不能写成「按你的设置重新算」。
+      title: '还原这条想法？', content: '会回到静置，重新静置 3 天',
       success: (res) => {
         if (res.confirm) {
           const now = Date.now();

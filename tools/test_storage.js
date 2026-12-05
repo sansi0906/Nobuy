@@ -431,13 +431,24 @@ eq('导入-回传重复编号条数', dupResult.dupIds, 1);
 eq('导入-重复编号只留一条原号', store.getAll().filter(i => i.id === 'dup').length, 1);
 eq('导入-总条数没丢', dupResult.count, 2);
 
+// 写不进去时必须说「失败」，不能回一个「已恢复」让人以为数据回来了
+reset();
+quotaFull = true;
+const quotaRes = store.importBackup(dupBackup);
+quotaFull = false;
+eq('导入-空间不足时明确失败', quotaRes.ok, false);
+eq('导入-空间不足给 quota 原因', quotaRes.reason, 'quota');
+
 console.log('文案：倒计时与冷静时长');
 eq('倒计时-不足 1 小时不说 0 小时', store.formatCountdown(now + 20 * 60000, now).text, '还剩不到 1 小时');
 eq('倒计时-59 分钟同样', store.formatCountdown(now + 59 * 60000, now).text, '还剩不到 1 小时');
 eq('倒计时-满 1 小时照常', store.formatCountdown(now + 60 * 60000, now).text, '还剩 1 小时');
-eq('冷静时长-5 分钟按分钟说', store.formatHoldText(now, now + 5 * 60000), '5 分钟');
+eq('冷静时长-5 分钟不写分钟', store.formatHoldText(now, now + 5 * 60000), '不到 1 小时');
+eq('冷静时长-59 分钟同样', store.formatHoldText(now, now + 59 * 60000), '不到 1 小时');
 eq('冷静时长-3 小时', store.formatHoldText(now, now + 3 * 3600000), '3 小时');
 eq('冷静时长-30 小时按天说', store.formatHoldText(now, now + 30 * 3600000), '1 天');
+eq('冷静时长-缺 createTime 不编数字', store.formatHoldText(undefined, now), '—');
+eq('冷静时长-时间为空不编数字', store.formatHoldText('', ''), '—');
 
 console.log('文本：按字截断');
 eq('截断-6 个 emoji 不劈半', store.clipText('😀😀😀😀😀😀😀😀', 6), '😀😀😀😀😀😀');

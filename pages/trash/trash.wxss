@@ -11,7 +11,8 @@
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
 .item-price {
-  margin-top: 8rpx; font-size: 28rpx; font-weight: 600; color: var(--accent-deep);
+  /* 价格不再用朱砂：一屏两条时红字＋红删除＋红清空，危险色被价格抢走 */
+  margin-top: 8rpx; font-size: 28rpx; font-weight: 500; color: var(--ink-2);
   white-space: nowrap;
   font-family: var(--f-num);
 }

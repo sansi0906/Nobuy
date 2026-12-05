@@ -98,7 +98,7 @@ async function paint(canvas, ctx, opt) {
   // 三列微信息：数值在上，标签在下（840 版心等分三列，列宽 280）
   const cols = [
     { x: PAD, value: opt.qtyText || '1 件', label: '件数' },
-    { x: 400, value: opt.daysText || '1 天', label: '冷静了' },
+    { x: 400, value: opt.daysText || '—', label: '冷静了' },
     { x: 680, value: opt.category || '其他', label: '分类' }
   ];
   cols.forEach(c => {
