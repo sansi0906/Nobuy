@@ -71,6 +71,9 @@ Page(theme.mixin({
   // ---- 编辑态 ----
   startEdit() {
     const item = this.data.item;
+    // 记录不存在（脏链接、刚被清空）时不能进编辑态：原来这里直接读 item.name，
+    // 抛 TypeError，页面先白一下再被 load 的返回顶回去。
+    if (!item) return;
     this.setData({
       editing: true,
       nameDraft: item.name,
@@ -129,9 +132,10 @@ Page(theme.mixin({
   saveEdit() {
     const name = (this.data.nameDraft || '').trim();
     if (!name) { wx.showToast({ title: '先写个名字吧', icon: 'none' }); return; }
+    if (store.textLength(name) > 30) { wx.showToast({ title: '名字别超过 30 字', icon: 'none' }); return; }
     const patch = {
-      name,
-      remark: (this.data.remarkDraft || '').trim().slice(0, 100),
+      name: store.clipText(name, 30),
+      remark: store.clipText((this.data.remarkDraft || '').trim(), 100),
       price: store.sanitizePrice(this.data.priceDraft),
       qty: store.sanitizeQty(this.data.qtyDraft),
       category: this.data.categoryDraft || store.FALLBACK_CATEGORY
@@ -163,9 +167,13 @@ Page(theme.mixin({
 
   decideNo() {
     const item = this.data.item;
+    if (!item) return;
     const savedMoney = store.validPrice(item.price) * store.qtyOf(item);
     const decidedAt = Date.now();
-    store.update(item.id, { state: 'skipped', decidedAt });
+    if (!store.update(item.id, { state: 'skipped', decidedAt })) {
+      wx.showToast({ title: '没记上，本地空间可能不足', icon: 'none' });
+      return;
+    }
     const title = savedMoney > 0
       ? '又忍住一件 · 省下 ¥' + store.formatMoney(savedMoney)
       : '又忍住一件，好样的';
@@ -189,7 +197,7 @@ Page(theme.mixin({
   cardOptsFromItem(item) {
     const savedMoney = store.validPrice(item.price) * store.qtyOf(item);
     const decidedAt = item.decidedAt || Date.now();
-    const days = Math.max(1, Math.ceil((decidedAt - (item.createTime || decidedAt)) / DAY_MS));
+    const holdText = store.formatHoldText(item.createTime, decidedAt);
     const parts = this.moneyParts(savedMoney);
     return {
       hasMoney: savedMoney > 0,
@@ -197,7 +205,7 @@ Page(theme.mixin({
       moneyDec: parts.dec,
       dateText: dateText(decidedAt).replace(/-/g, '.'),
       qtyText: store.qtyOf(item) + ' 件',
-      daysText: days + ' 天',
+      daysText: holdText,
       category: item.category || store.FALLBACK_CATEGORY,
       itemName: item.name,
       qrPath: '/images/miniprogram_qr_pad.png',

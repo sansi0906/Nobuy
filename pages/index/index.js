@@ -2,6 +2,7 @@ const theme = require('../../utils/theme.js');
 // pages/index/index.js
 const store = require('../../utils/storage.js');
 const card = require('../../utils/card.js');
+const badge = require('../../utils/badge.js');
 
 const ADD_DAYS = 3;
 const DAY_MS = 86400000;
@@ -83,12 +84,7 @@ Page(theme.mixin({
       if (hasDue && this.data.tab !== 'cooling') this.setData({ tab: 'cooling' });
     }
     this.refresh();
-    // 从其他 tab 的到期条点过来：把浮卡重新叫出来（等同点庭前那条橙条）
-    const app = getApp();
-    if (app && app.globalData && app.globalData.deckReopen) {
-      app.globalData.deckReopen = false;
-      this.deckReopen();
-    }
+    // 从「到期提示条」点过来：把浮卡重新叫出来（等同手动撤销「待从容」）
     this.setData({ profile: store.getProfile() });
     if (this.data.timer) clearInterval(this.data.timer);
     const timer = setInterval(() => this.refresh(), 30000);
@@ -205,7 +201,11 @@ Page(theme.mixin({
     const item = (this.data.list || []).filter((x) => x.id === id)[0];
     if (!item) return;
     const decidedAt = Date.now();
-    store.update(id, { state: 'skipped', decidedAt });
+    // 写失败就别报「又忍住一件」：刷新后那条还在静置栏，提示会和事实相反
+    if (!store.update(id, { state: 'skipped', decidedAt })) {
+      wx.showToast({ title: '没记上，本地空间可能不足', icon: 'none' });
+      return;
+    }
     const saved = store.validPrice(item.price) * store.qtyOf(item);
     wx.showToast({
       title: saved > 0 ? '又忍住一件 · 省下 ¥' + store.formatMoney(saved) : '又忍住一件，好样的',
@@ -247,7 +247,8 @@ Page(theme.mixin({
   cardOptsFromItem(item) {
     const savedMoney = store.validPrice(item.price) * store.qtyOf(item);
     const decidedAt = item.decidedAt || Date.now();
-    const days = Math.max(1, Math.ceil((decidedAt - (item.createTime || decidedAt)) / DAY_MS));
+    // 记下五分钟就点留待来日，原来会写「冷静了 1 天」；不足一天改按小时说
+    const holdText = store.formatHoldText(item.createTime, decidedAt);
     const parts = this.moneyParts(savedMoney);
     return {
       hasMoney: savedMoney > 0,
@@ -255,7 +256,7 @@ Page(theme.mixin({
       moneyDec: parts.dec,
       dateText: dateText(decidedAt).replace(/-/g, '.'),
       qtyText: store.qtyOf(item) + ' 件',
-      daysText: days + ' 天',
+      daysText: holdText,
       category: item.category || store.FALLBACK_CATEGORY,
       itemName: item.name,
       qrPath: '/images/miniprogram_qr_pad.png',
@@ -412,20 +413,11 @@ Page(theme.mixin({
     // 补量看的是「还有没露出来的条目」，与列表内容变没变无关：
     // 下拉刷新会把 shown 之前的取值保留下来，页面又可能又矮回一屏，得再补一次
     if (shown < list.length) wx.nextTick(() => this.ensureFill());
-    this.syncBadge(pendingCount);
+    badge.sync();
   },
 
-  // tabBar 角标：有过期项时提示，做决定后自动消失
-  // 数字没变就不喊一次桥（每 30 秒定时刷新都会走到这里）
-  syncBadge(pendingCount) {
-    if (this._badgeCount === pendingCount) return;
-    this._badgeCount = pendingCount;
-    if (pendingCount > 0) {
-      wx.setTabBarBadge({ index: 0, text: String(pendingCount), fail: () => {} });
-    } else {
-      wx.removeTabBarBadge({ index: 0, fail: () => {} });
-    }
-  },
+  // 角标逻辑已抽到 utils/badge.js：四个 tab 页 onShow 都会调，
+  // 停在别的栏时新到期的件也能点亮，不必等滑回庭前。
 
   // ---- 到期浮动卡 ----
   // 左滑下一张 / 右滑上一张；卡片跟着手指走，松手不过阈值就弹回
@@ -513,7 +505,11 @@ Page(theme.mixin({
   deckSkip() {
     const it = this.data.deckCurrent;
     if (!it) return;
-    store.update(it.id, { state: 'skipped', decidedAt: Date.now() });
+    // 同「我没买」：写失败时不能装作记下了
+    if (!store.update(it.id, { state: 'skipped', decidedAt: Date.now() })) {
+      wx.showToast({ title: '没记上，本地空间可能不足', icon: 'none' });
+      return;
+    }
     wx.showToast({
       title: it.hasPrice ? '又忍住一件 · 省下 ¥' + it.priceText : '又忍住一件，好样的',
       icon: 'none', duration: 1200
@@ -525,7 +521,10 @@ Page(theme.mixin({
   deckBought() {
     const it = this.data.deckCurrent;
     if (!it) return;
-    store.update(it.id, { state: 'bought', decidedAt: Date.now() });
+    if (!store.update(it.id, { state: 'bought', decidedAt: Date.now() })) {
+      wx.showToast({ title: '没记上，本地空间可能不足', icon: 'none' });
+      return;
+    }
     wx.showToast({ title: '已记下这次购买', icon: 'none', duration: 1200 });
     this.dropDeckCard(it.id);
   },

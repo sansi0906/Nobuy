@@ -33,7 +33,14 @@ Page(theme.mixin({
 
   onLoad(q) {
     const item = store.getById(q.id);
-    if (!item) { wx.navigateBack(); return; }
+    if (!item) {
+      // 直接 reLaunch 进来时页面栈只有它自己，navigateBack 会失败，
+      // 人就停在一张只有背景色的白页上；退不回去就回庭前。
+      wx.navigateBack({
+        fail: () => wx.switchTab({ url: '/pages/index/index', fail: () => {} })
+      });
+      return;
+    }
     const qty = store.qtyOf(item);
     const total = store.validPrice(item.price) * qty;
     this.setData({
@@ -55,7 +62,12 @@ Page(theme.mixin({
   },
 
   confirm() {
-    store.update(this.data.id, { state: 'bought', decidedAt: Date.now() });
+    if (this._saved) return;     // 连点两下只记一次
+    if (!store.update(this.data.id, { state: 'bought', decidedAt: Date.now() })) {
+      wx.showToast({ title: '没记上，本地空间可能不足', icon: 'none' });
+      return;
+    }
+    this._saved = true;
     wx.showToast({ title: '已记下这次购买', icon: 'none' });
     // 留 800ms 让人看见 toast 再跳。这段时间里「再想想」仍然可点 ——
     // 若真有人点了，这条定时器必须能被 cancel 掉，否则他会自己退回详情后

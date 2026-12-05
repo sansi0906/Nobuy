@@ -68,6 +68,32 @@ function applyNav() {
       });
     } catch (e) { /* 忽略 */ }
   }
+  // 导航栏之后紧跟着把底栏也按住：theme.json 只管「跟系统」，
+  // 用户选「始终浅色」而系统是深色时，原生 tabBar 会被 theme.json 拉深，
+  // 页面却是浅的。setTabBarStyle 能改底色/文字/边框（改不了图标图片），
+  // 这里按解析结果把四个颜色重新摆一遍，把这个缝补上。
+  applyTabBar();
+}
+
+// 底栏配色：与 theme.json 里的 tabBg / tabColor / tabSelectedColor / tabBorder 一一对应。
+// 两处都写是因为职责不同：theme.json 管冷启动第一帧（还没跑 JS），这里管运行期覆盖。
+const TAB_COLORS = {
+  light: { backgroundColor: '#FDFBF6', color: '#6C675F', selectedColor: '#BF5330', borderStyle: 'white' },
+  dark:  { backgroundColor: '#1C1812', color: '#BDB5A7', selectedColor: '#DE7B4F', borderStyle: 'black' }
+};
+
+function applyTabBar() {
+  if (typeof wx.setTabBarStyle !== 'function') return;   // 基础库 < 1.9.0
+  const c = TAB_COLORS[resolve()] || TAB_COLORS.light;
+  try {
+    wx.setTabBarStyle({
+      backgroundColor: c.backgroundColor,
+      color: c.color,
+      selectedColor: c.selectedColor,
+      borderStyle: c.borderStyle,
+      fail() {}
+    });
+  } catch (e) { /* 非 tab 页或插件页调用会失败，忽略 */ }
 }
 
 // 原生 showModal 不吃 CSS 变量，危险按钮的红得自己按主题挑：
@@ -128,6 +154,7 @@ module.exports = {
   resolve,
   dangerText,
   applyNav,
+  applyTabBar,
   mixin,
   refreshPages
 };

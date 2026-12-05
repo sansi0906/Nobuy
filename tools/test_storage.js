@@ -387,6 +387,71 @@ eq('分析-空数据总数', emptyIns.total, 0);
 eq('分析-空数据分类为空', emptyIns.categories.length, 0);
 eq('分析-空数据画像不成立', emptyIns.persona.enough, false);
 
+// ================= 容错与口径（独立测试后补的回归） =================
+console.log('容错：存储里的坏数据不拖垮整页');
+reset();
+mem.wishList = [{ id: 'ok', name: '好的', state: 'cooling', createTime: now, endTime: now + DAY }, null];
+eq('坏数据-空条目被跳过', store.getAll().length, 1);
+mem.wishList = { a: 1 };
+eq('坏数据-不是数组时按空处理', store.getAll().length, 0);
+mem.wishList = 'abc';
+eq('坏数据-字符串也按空处理', store.getAll().length, 0);
+mem.userProfile = 'x';
+eq('坏数据-资料不是对象时回落默认', store.getProfile().defaultDuration, 1);
+
+console.log('导入：覆盖口径与重复编号');
+reset();
+store.saveCategories(['旧甲', '旧乙']);
+const noCatBackup = 'NOBUY1:' + JSON.stringify({
+  wishList: [{ id: 'x1', name: 'X', state: 'cooling', createTime: now, endTime: now + DAY }],
+  categories: [],
+  profile: { nickname: '新人' }
+});
+store.importBackup(noCatBackup);
+eq('导入-空分类会清掉旧分类', store.getCategories(), store.DEFAULT_CATEGORIES);
+
+reset();
+store.saveProfile({ gender: 'female', nickname: '旧名' });
+const partialProfile = 'NOBUY1:' + JSON.stringify({
+  wishList: [], categories: ['其他'], profile: { nickname: '新名' }
+});
+store.importBackup(partialProfile);
+eq('导入-备份里没有的字段回落默认', store.getProfile().gender, '');
+eq('导入-昵称被整层替换', store.getProfile().nickname, '新名');
+
+reset();
+const dupBackup = 'NOBUY1:' + JSON.stringify({
+  wishList: [
+    { id: 'dup', name: 'A', state: 'cooling', createTime: now, endTime: now + DAY },
+    { id: 'dup', name: 'B', state: 'cooling', createTime: now, endTime: now + DAY }
+  ], categories: ['其他'], profile: {}
+});
+const dupResult = store.importBackup(dupBackup);
+eq('导入-回传重复编号条数', dupResult.dupIds, 1);
+eq('导入-重复编号只留一条原号', store.getAll().filter(i => i.id === 'dup').length, 1);
+eq('导入-总条数没丢', dupResult.count, 2);
+
+console.log('文案：倒计时与冷静时长');
+eq('倒计时-不足 1 小时不说 0 小时', store.formatCountdown(now + 20 * 60000, now).text, '还剩不到 1 小时');
+eq('倒计时-59 分钟同样', store.formatCountdown(now + 59 * 60000, now).text, '还剩不到 1 小时');
+eq('倒计时-满 1 小时照常', store.formatCountdown(now + 60 * 60000, now).text, '还剩 1 小时');
+eq('冷静时长-5 分钟按分钟说', store.formatHoldText(now, now + 5 * 60000), '5 分钟');
+eq('冷静时长-3 小时', store.formatHoldText(now, now + 3 * 3600000), '3 小时');
+eq('冷静时长-30 小时按天说', store.formatHoldText(now, now + 30 * 3600000), '1 天');
+
+console.log('文本：按字截断');
+eq('截断-6 个 emoji 不劈半', store.clipText('😀😀😀😀😀😀😀😀', 6), '😀😀😀😀😀😀');
+eq('字数-emoji 算一个字', store.textLength('😀😀'), 2);
+reset();
+eq('分类-8 个 emoji 只留 6 个', store.addCategory('😀😀😀😀😀😀😀😀').name, '😀😀😀😀😀😀');
+
+console.log('清空：连「待从容」名单一起清');
+reset();
+mem.deckLater = { date: '2026-12-05', ids: ['gone'] };
+store.add({ id: 'gone', name: 'G', state: 'cooling', createTime: now, endTime: now - DAY });
+store.clearAll();
+ok('清空-deckLater 不再残留', !('deckLater' in mem));
+
 console.log('\n演示数据（仅开发版写入）');
 reset();
 const demo = require(path.join(__dirname, '..', 'utils', 'demo.js')).getDemoList();

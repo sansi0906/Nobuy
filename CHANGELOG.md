@@ -1161,3 +1161,22 @@ e2e 99 → 101。以后谁改这几句，跑一遍就红。
 **验证**：check_wxml 正常、xref 无致命、contrast 23 组全绿、navtitle 25 项全绿、单测 183/0、e2e **105/0**（新增一条「庭前-下拉刷新后不退回 5 条」）。截图 `docs/shots/v9-tabbar-light.png`、`docs/shots/v9-tabbar-dark.png`。
 
 **一处已知残留**：手机系统深色 + 用户在小程序里选「始终浅色」时，页面是浅的、原生 tabBar 仍跟系统变深，这个组合原生 tabBar 没法被 JS 罩住，属平台限制。
+
+## 六十一、独立测试的 14 条缺陷全部修掉；底栏那一处「平台限制」自我纠正
+
+**先认一个错**：上一节写的「原生 tabBar 没法被 JS 罩住」是错的。`wx.setTabBarStyle` 从基础库 1.9.0 起就有，能改底色、文字色、选中色、边框（改不了图标图片）。所以「系统深色 + 外观选始终浅色」这下半截颜色是可以按住的，只是不彻底：改不了图标图，冷启动第一帧仍由 theme.json 决定。
+
+**底栏补法**：`utils/theme.js` 新增 `TAB_COLORS`（与 theme.json 的 8 键一一对应）和 `applyTabBar()`，由 `applyNav()` 末尾调用 —— 于是 onLoad / onShow / 切外观 / 系统主题变化四条路径都会重新摆一次色。系统主题一变，theme.json 会把底栏重新落值，`onThemeChange → refreshPages()` 里再压一次即可。
+
+**缺陷清单 14 条**（详见 `docs/测试/缺陷清单-2026-12-05.md`，编号一一对应）：
+
+- P1：冷静期档位越界保存崩（`add.js` 进页面就把 `selected` 夹到合法档，保存时再兜一次 `durations[1]`）；存储里一条坏数据让庭前整栏「像空」（`getAll()` 过滤非对象，`getProfile()` 非对象回落默认，`detail.startEdit` 记录不存在直接 return）；详情页 `edit=1` + 记录不存在抛 `reading 'name'`。
+- P2：6 处写库失败仍报成功 —— `index` 的 `markSkip` / `deckSkip` / `deckBought`、`detail.decideNo`、`decide.confirm`、`trash.restore` 现在都看 `store.update` 的返回值，失败提示「没记上，本地空间可能不足」；导入「覆盖」不彻底 —— 分类空数组也照写、资料整体替换而非 `Object.assign` 合并；`importBackup` 回传 `dupIds`，「有重复编号被换新」的提示终于会出现；`decide` 页脏 id 不再停在白页（`navigateBack`，失败则回首页）。
+- P3：剩 20 分钟不再说「还剩 0 小时」（不足 1 小时改「还剩不到 1 小时」）；成果卡「冷静了 1 天」改为按实际时长说 `N 天 / N 小时 / N 分钟`（5 分钟就写 5 分钟）；拾遗缺 `trashedAt` 时不再时间空 + 排序 NaN；按码点截断（`clipText`），8 个 emoji 留 6 个不再剩 3 个半字符；`clearAll` 连 `deckLater` 一起清；角标抽成 `utils/badge.js`，四个 tab 页 onShow 都同步，跨 tab 不再滞后；删掉 `getDueInfo` 死代码、`saveSkipUndo`/`takeSkipUndo`（保留但注明暂无调用方）、`index.js` 里从未被置位的 `deckReopen` 分支。
+
+**验证**：check_wxml 正常、xref 无致命、contrast 23 组全绿、navtitle 25 项全绿；单测 **203 / 0**（新增 20 条：坏数据 `getAll`、导入空分类清旧 / 资料整层替换 / `dupIds` 回传、倒计时三档、`formatHoldText` 三档、`clipText` 按字截断、`clearAll` 清 `deckLater`）；e2e **108 / 0**（新增 3 条：脏 id 进编辑态不崩且能退回、`defaultDuration=9` 仍能存下且落在 3 天、存储里混 `null` 仍照常显示正常项）。
+
+**底栏这条的取证**：开发者工具模拟器默认浅色，于是把 `getSystemInfoSync` 与本 `setTabBarStyle` 都拦下来记账。系统深色 + 跟随系统 → 底栏 `#1C1812 / #BDB5A7 / #DE7B4F`、页面 `theme-dark`；系统深色 + 始终浅色 → 底栏 `#FDFBF6 / #6C675F / #BF5330`、页面 `theme-light`，两边对齐，缝补上了。截图 `docs/shots/v10-mixed-forced-light.png`。
+
+**仍存的残留**：冷启动第一帧（JS 还没跑）由 theme.json 决定，系统深色 + 始终浅色时会先深后浅闪一帧，之后才被 `applyTabBar` 按住。这一帧只能靠用户换外观时接受，或者彻底自绘 tabBar（custom-tab-bar）—— 后者要自己写四个 tab 的图标/安全区/点击态，代价明显，暂不做。
+

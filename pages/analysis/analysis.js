@@ -2,6 +2,7 @@ const theme = require('../../utils/theme.js');
 // pages/analysis/analysis.js
 // 消费分析：分类偏好 / 金额分布 / 大促临近 / 画像，全部读本地数据现算
 const store = require('../../utils/storage.js');
+const badge = require('../../utils/badge.js');
 
 Page(theme.mixin({
   data: {
@@ -31,6 +32,7 @@ Page(theme.mixin({
       promo: ins.promo,
       persona: ins.persona
     });
+    badge.sync();
   },
 
   goRecord() {

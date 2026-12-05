@@ -1,6 +1,7 @@
 const theme = require('../../utils/theme.js');
 // pages/mine/mine.js
 const store = require('../../utils/storage.js');
+const badge = require('../../utils/badge.js');
 const { VERSION } = require('../../utils/version.js');
 
 Page(theme.mixin({
@@ -25,6 +26,7 @@ Page(theme.mixin({
       unlockedCount: achievements.filter(a => a.unlocked).length,
       totalAchievements: achievements.length
     });
+    badge.sync();
   },
 
   goAchievements() {    wx.navigateTo({ url: '/pages/achievements/achievements' });
@@ -156,6 +158,8 @@ Page(theme.mixin({
           return;
         }
         this.onShow();
+        badge.reset();
+        badge.sync();
         // 编号重复被自动改写这件事要说一声：否则用户对比备份与界面会觉得"少了什么"
         const dupNote = result.dupIds
           ? `\n\n其中 ${result.dupIds} 条记录的编号和别的重复，已自动换成新编号，不影响使用。`
@@ -200,6 +204,8 @@ Page(theme.mixin({
                 }
                 // 与导入同一套刷新口径：连续天数、勋章进度都依赖 wishList，必须整体重算
                 this.onShow();
+                badge.reset();
+                badge.sync();
                 wx.showToast({ title: '已清空', icon: 'none' });
               }
             }

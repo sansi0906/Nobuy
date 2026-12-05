@@ -12,7 +12,14 @@ function write(key, value) {
   }
 }
 
-function getAll() { return wx.getStorageSync(KEY) || []; }
+// 存储被写坏时的态度：宁可少显示几条，也不能整页崩。
+// 之前 getAll 直接信任存储内容，一条 null 就会让 index 的 refresh 抛错、
+// 整栏退化成空态——用户看到的是「数据全没了」。
+function getAll() {
+  const raw = wx.getStorageSync(KEY);
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(it => it && typeof it === 'object');
+}
 function getById(id) { return getAll().find(it => it.id === id); }
 
 function add(item) {
@@ -39,7 +46,9 @@ function destroy(id) {
 function clearAll() {
   const ok = write(KEY, []);
   const oldAvatar = (getProfile() || {}).avatar;
-  [CATEGORY_KEY, PROFILE_KEY, UNDO_KEY, ONBOARD_KEY].forEach(k => {
+  // deckLater 也得清：它存的是「今天待从容过哪些 id」，
+  // 记录都删了还留着这些 id，下次进庭前会读到一个指向空气的名单。
+  [CATEGORY_KEY, PROFILE_KEY, UNDO_KEY, ONBOARD_KEY, 'deckLater'].forEach(k => {
     try { wx.removeStorageSync(k); } catch (e) { /* 忽略 */ }
   });
   // 资料记录被清掉了，头像图片文件也一并删掉，否则会留在本地目录里变垃圾
@@ -164,8 +173,24 @@ function formatCountdown(endTime, now) {
   }
   const d = Math.floor(diff / 86400000);
   const h = Math.floor((diff % 86400000) / 3600000);
-  const text = d > 0 ? '还剩 ' + d + ' 天 ' + h + ' 小时' : '还剩 ' + h + ' 小时';
+  // 不足一小时不能说「还剩 0 小时」——那听起来像已经过期了
+  const text = d > 0 ? '还剩 ' + d + ' 天 ' + h + ' 小时'
+    : (h > 0 ? '还剩 ' + h + ' 小时' : '还剩不到 1 小时');
   return { phase: 'counting', text };
+}
+
+// 冷静了多久：卡片上那格「冷静了」的值。
+// 不足一天按小时说，否则记下五分钟就写「1 天」，与事实差得远。
+function formatHoldText(fromTs, toTs) {
+  const from = Number(fromTs) || Number(toTs) || 0;
+  const to = Number(toTs) || 0;
+  const diff = Math.max(0, to - from);
+  const days = Math.floor(diff / DAY_MS);
+  if (days >= 1) return days + ' 天';
+  const hours = Math.floor(diff / 3600000);
+  if (hours >= 1) return hours + ' 小时';
+  const minutes = Math.max(1, Math.floor(diff / 60000));
+  return minutes + ' 分钟';
 }
 
 function formatDateTime(ts) {
@@ -174,6 +199,17 @@ function formatDateTime(ts) {
   const pad = n => (n < 10 ? '0' + n : '' + n);
   return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
     ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+
+// ---- 文本截断：按「字」算，不按 UTF-16 码元 ----
+// 直接 slice 会把 emoji 从中间劈开，落库后变成半个代理项（显示成 �）；
+// 用 Array.from 按码点切，6 个字就是 6 个字，emoji 也算一个。
+function clipText(raw, max) {
+  const chars = Array.from(String(raw == null ? '' : raw));
+  return chars.length <= max ? chars.join('') : chars.slice(0, max).join('');
+}
+function textLength(raw) {
+  return Array.from(String(raw == null ? '' : raw)).length;
 }
 
 // ---- 分类 ----
@@ -195,7 +231,7 @@ function saveCategories(list) {
 }
 
 function addCategory(rawName) {
-  const name = String(rawName || '').trim().slice(0, MAX_CATEGORY_NAME);
+  const name = clipText(String(rawName || '').trim(), MAX_CATEGORY_NAME);
   if (!name) return { ok: false, reason: 'empty' };
   const list = getCategories();
   if (list.indexOf(name) >= 0) return { ok: false, reason: 'exists' };
@@ -206,7 +242,7 @@ function addCategory(rawName) {
 }
 
 function renameCategory(oldName, rawNew) {
-  const newName = String(rawNew || '').trim().slice(0, MAX_CATEGORY_NAME);
+  const newName = clipText(String(rawNew || '').trim(), MAX_CATEGORY_NAME);
   if (!newName) return { ok: false, reason: 'empty' };
   if (newName === oldName) return { ok: true, name: newName };
   const list = getCategories();
@@ -384,11 +420,11 @@ function getAchievements() {
 
 // ---- 用户本地资料 & 默认偏好 ----
 const PROFILE_KEY = 'userProfile';
+const DEFAULT_PROFILE = { avatar: '', nickname: '', gender: '', defaultDuration: 1 };
 function getProfile() {
-  return wx.getStorageSync(PROFILE_KEY) || {
-    avatar: '', nickname: '', gender: '',
-    defaultDuration: 1   // 默认选中 3 天
-  };
+  const saved = wx.getStorageSync(PROFILE_KEY);
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return Object.assign({}, DEFAULT_PROFILE);
+  return Object.assign({}, DEFAULT_PROFILE, saved);
 }
 function saveProfile(patch) {
   const next = Object.assign({}, getProfile(), patch);
@@ -397,6 +433,8 @@ function saveProfile(patch) {
 }
 
 // ---- 撤销：刚刚记为「我没买」的快照 ----
+// 注意：撤销条这个交互已被否决，这组接口目前没有界面调用方，
+// 只保留能力（导入/清空时仍要清掉快照）。若确定不做，可连同测试一起删。
 const UNDO_KEY = 'lastSkipUndo';
 const UNDO_TTL = 10 * 60 * 1000;   // 10 分钟内可撤销
 
@@ -534,9 +572,17 @@ function importBackup(text) {
   if (!parsed.ok) return parsed;
   const { data } = parsed;
   if (!write(KEY, data.wishList)) return { ok: false, reason: 'quota' };
-  if (data.categories && data.categories.length > 0) write(CATEGORY_KEY, data.categories);
+  // 分类是整体替换，不是「有就写、没有就留着」：
+  // 备份里分类为空，说明备份那台机器就只剩默认分类，恢复后就该是默认分类，
+  // 不能把上一台机器的自定义分类留在原地冒充「已恢复」。
+  write(CATEGORY_KEY, Array.isArray(data.categories) ? data.categories : []);
   if (data.profile && typeof data.profile === 'object') {
-    const merged = Object.assign({}, getProfile(), data.profile);
+    // 同理，资料整层替换 + 缺省值补齐。原来用 Object.assign 合并，
+    // 备份里没带的字段（比如 gender）会留着旧值，跨设备恢复就不干净了。
+    const merged = Object.assign(
+      { avatar: '', nickname: '', gender: '', defaultDuration: 1 },
+      data.profile
+    );
     // 头像优先用备份里的图片还原成本地文件（换设备也能带回）；
     // 老备份没有图片数据时，退回去校验原路径在本机还在不在，不在就清空，不留破路径
     const restored = payloadToAvatar(data.avatar);
@@ -553,7 +599,9 @@ function importBackup(text) {
   if (data.onboardDone) write(ONBOARD_KEY, true);
   // 旧数据被整层替换，撤销快照指向的记录已经不存在了，必须一起清掉
   clearSkipUndo();
-  return { ok: true, count: parsed.count };
+  // dupIds 必须回传：mine.js 靠它提示「N 条编号重复已换新」，
+  // 之前这里只回 count，那句提示永远不会出现。
+  return { ok: true, count: parsed.count, dupIds: parsed.dupIds || 0 };
 }
 
 // ---- 消费分析（v1.2.5）：全部在本地算，不上传 ----
@@ -756,7 +804,7 @@ module.exports = {
   getByState, getTrashed, getStats, clearTrashed,
   getDueInfo,
   createId, DURATIONS,
-  formatCountdown, formatDateTime,
+  formatCountdown, formatDateTime, formatHoldText,
   getProfile, saveProfile,
   saveSkipUndo, takeSkipUndo, clearSkipUndo,
   exportBackup, importBackup, parseBackup,
@@ -765,5 +813,6 @@ module.exports = {
   getStreak, getMonthStats, getAchievements, getAchievementGroups, ACHIEVEMENT_GROUPS,
   getInsights, getPromoInfo, PROMOS, AMOUNT_BUCKETS,
   MAX_PRICE, MAX_QTY, qtyOf, sanitizeQty,
-  cleanPriceInput, sanitizePrice, validPrice, formatMoney
+  cleanPriceInput, sanitizePrice, validPrice, formatMoney,
+  clipText, textLength
 };

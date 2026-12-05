@@ -34,9 +34,14 @@ function loadImage(canvas, src) {
   });
 }
 
+// 按「字」截断：emoji 算一个字，直接 slice 会把它切成半个字符（画出来是 �）
+function clipChars(raw, max) {
+  const chars = Array.from(String(raw == null ? '' : raw));
+  return chars.length <= max ? chars.join('') : chars.slice(0, max - 1).join('') + '…';
+}
+
 // 中文没有 letter-spacing 支持，逐字画来拉开字距
-function drawSpaced(ctx, text, x, y, gap) {
-  let cur = x;
+function drawSpaced(ctx, text, x, y, gap) {  let cur = x;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   for (const ch of text) {
@@ -110,8 +115,7 @@ async function paint(canvas, ctx, opt) {
   if (opt.itemName) {
     ctx.fillStyle = COLORS.ink2;
     ctx.font = '400 32px ' + FONT;
-    let name = opt.itemName;
-    if (name.length > 16) name = name.slice(0, 15) + '…';
+    const name = clipChars(opt.itemName, 16);
     ctx.fillText('— ' + name, PAD, 1010);
   }
 

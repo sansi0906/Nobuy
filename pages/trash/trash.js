@@ -1,17 +1,19 @@
 const theme = require('../../utils/theme.js');
 // pages/trash/trash.js
 const store = require('../../utils/storage.js');
+const badge = require('../../utils/badge.js');
 
 Page(theme.mixin({
   data: { list: [] },
-  onShow() { this.refresh(); },
+  onShow() { this.refresh(); badge.sync(); },
   refresh() {
     const list = store.getTrashed()
       .map(it => Object.assign({}, it, {
         trashedAtText: store.formatDateTime(it.trashedAt),
         priceText: store.formatMoney(it.price)
       }))
-      .sort((a, b) => b.trashedAt - a.trashedAt);
+      // 缺 trashedAt 的记录排到最后（NaN 比较会让顺序随机抖动）
+      .sort((a, b) => (b.trashedAt || 0) - (a.trashedAt || 0));
     this.setData({ list });
   },
   restore(e) {
@@ -21,7 +23,10 @@ Page(theme.mixin({
       success: (res) => {
         if (res.confirm) {
           const now = Date.now();
-          store.update(id, { state: 'cooling', endTime: now + 3 * 86400000, decidedAt: 0 });
+          if (!store.update(id, { state: 'cooling', endTime: now + 3 * 86400000, decidedAt: 0 })) {
+            wx.showToast({ title: '还原失败，本地空间可能不足', icon: 'none' });
+            return;
+          }
           this.refresh();
           wx.showToast({ title: '已还原', icon: 'none' });
         }

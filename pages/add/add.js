@@ -19,8 +19,12 @@ Page(theme.mixin({
     const p = store.getProfile();
     const categories = store.getCategories();
     const fallback = store.FALLBACK_CATEGORY;
+    // defaultDuration 来自存档（可能是旧版或手改过的备份），
+    // 越界时不能让 selected 指到不存在的档位——onSave 里 durations[selected] 会 undefined
+    const saved = Number(p.defaultDuration);
+    const selected = isFinite(saved) && saved >= 0 && saved < store.DURATIONS.length ? saved : 1;
     this.setData({
-      selected: typeof p.defaultDuration === 'number' ? p.defaultDuration : 1,
+      selected,
       categories,
       category: categories.indexOf(fallback) >= 0 ? fallback : (categories[0] || fallback)
     });
@@ -169,17 +173,22 @@ Page(theme.mixin({
     if (this._saving) return;
     const name = (this.data.name || '').trim();
     if (!name) { wx.showToast({ title: '先写个名字吧', icon: 'none' }); return; }
-    if (name.length > 30) { wx.showToast({ title: '名字别超过 30 字', icon: 'none' }); return; }
-    const remark = (this.data.remark || '').trim().slice(0, 100);
+    // 按「字」算长度：emoji 也算一个字，避免把代理对切成半个字
+    if (store.textLength(name) > 30) { wx.showToast({ title: '名字别超过 30 字', icon: 'none' }); return; }
+    const remark = store.clipText((this.data.remark || '').trim(), 100);
     const price = store.sanitizePrice(this.data.price);
     const qty = store.sanitizeQty(this.data.qty);
-    const hours = this.data.durations[this.data.selected].hours;
+    // 双保险：onLoad 已把 selected 夹回合法范围，这里再兜一次，
+    // 免得哪天有人绕过 onLoad 改 data.selected 就把保存搞崩
+    const duration = this.data.durations[this.data.selected]
+      || this.data.durations[1] || { hours: 72 };
+    const hours = duration.hours;
     const now = Date.now();
 
     this._saving = true;
     const ok = store.add({
       id: store.createId(),
-      name,
+      name: store.clipText(name, 30),
       price: price > 0 ? price : 0,
       qty,
       remark,

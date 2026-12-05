@@ -1073,6 +1073,73 @@ async function suite(mp) {
     record('庭前-静置超过 5 条全部加载', false, e.message);
   }
 
+  // ---------------- 异常数据与越界参数（独立测试后补的三条） ----------------
+  // 这三条对应的都是「不该崩」：脏链接、旧备份里的越界档位、存储里混进空条目
+  const excs = [];
+  try {
+    mp.on('exception', (e) => excs.push(String((e && e.message) || e).slice(0, 80)));
+  } catch (e) { /* 老版本没有 exception 事件，下面靠结果断言 */ }
+
+  try {
+    // 1) 详情页：不存在的 id + edit=1。原来 startEdit 直接读 item.name，抛 TypeError
+    await clearLogs(mp);
+    if (await portOpen()) {
+      const cur = await mp.currentPage();
+      if (!cur || cur.path !== 'pages/index/index') await mp.switchTab('/pages/index/index');
+    }
+    await mp.navigateTo('/pages/detail/detail?id=__nope__&edit=1');
+    await sleep(1600);
+    const after = await mp.currentPage();
+    record('详情页-脏 id 进编辑态不崩、能退回',
+      (!after || after.path === 'pages/index/index') && excs.length === 0,
+      '当前页=' + (after && after.path) + ' 异常=' + (excs[0] || '无'));
+  } catch (e) {
+    record('详情页-脏 id 进编辑态不崩、能退回', false, e.message);
+  }
+
+  try {
+    // 2) 新增页：defaultDuration 越界（旧版备份会带出 9 这种值），保存不能崩
+    await clearLogs(mp);
+    await mp.callWxMethod('setStorageSync', 'userProfile', {
+      avatar: '', nickname: '', gender: '', defaultDuration: 9
+    });
+    await mp.callWxMethod('setStorageSync', 'wishList', []);
+    await mp.reLaunch('/pages/add/add');
+    await sleep(900);
+    const page = await mp.currentPage();
+    const nameInput = await page.$('.field-input');
+    if (nameInput) { await nameInput.input('越界档位'); await sleep(300); }
+    const saveBtn = await page.$('.btn-primary');
+    if (saveBtn) { await saveBtn.tap(); await sleep(1000); }
+    const saved = (await getList(mp)) || [];
+    record('新增页-冷静期档位越界仍能存下',
+      saved.length === 1 && saved[0].name === '越界档位' &&
+      saved[0].endTime - saved[0].createTime === 72 * 3600000,
+      '条数=' + saved.length + ' 时长=' + (saved[0] ? (saved[0].endTime - saved[0].createTime) / 3600000 + 'h' : '—'));
+  } catch (e) {
+    record('新增页-冷静期档位越界仍能存下', false, e.message);
+  }
+
+  try {
+    // 3) 存储里混进一条 null：其余记录照常显示，不能整栏退化成空态
+    await mp.callWxMethod('setStorageSync', 'wishList', [
+      { id: 'e2e_dirty_ok', name: '正常一条', price: 20, qty: 1, remark: '', category: '其他',
+        state: 'cooling', createTime: now, endTime: now + DAY },
+      null
+    ]);
+    await mp.callWxMethod('removeStorageSync', 'deckLater');
+    await mp.reLaunch('/pages/index/index');
+    await sleep(1500);
+    const page = await mp.currentPage();
+    const cards = await page.$$('.item');
+    const emptyTitle = await page.$('.empty-title');
+    record('庭前-坏条目被跳过、正常记录照常显示',
+      cards.length === 1 && !emptyTitle,
+      '卡片=' + cards.length + ' 空态=' + (emptyTitle ? '有' : '无') + ' 异常=' + (excs[0] || '无'));
+  } catch (e) {
+    record('庭前-坏条目被跳过、正常记录照常显示', false, e.message);
+  }
+
   // 清场
   await mp.callWxMethod('removeStorageSync', 'wishList');
   await mp.callWxMethod('removeStorageSync', 'onboardDone');
