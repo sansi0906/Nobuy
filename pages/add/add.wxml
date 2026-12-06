@@ -34,7 +34,7 @@
               maxlength="100" value="{{remark}}" bindinput="onRemarkInput" auto-height />
   </view>
 
-  <view class="card dur-card">
+  <view class="card">
     <!-- 分类：点一下选中，长按进管理（改名/删除），最后那个「＋ 自定义」用来新建。
          名字超过 6 字会被裁到 6 字（不弹提示），数量满 20 个才会拦下来。 -->
     <view class="field-label">分类
@@ -48,7 +48,7 @@
     </view>
   </view>
 
-  <view class="card dur-card">
+  <view class="card">
     <!-- 冷静期四档（24 小时 / 3 天 / 7 天 / 15 天）。默认档取档案里的 defaultDuration，
          缺这个字段或越界时落到第 2 档；这里选的只覆盖本次，不回写默认值。 -->
     <view class="field-label">冷静期 <text class="opt">到期再决定</text></view>
@@ -65,3 +65,4 @@
     <view class="btn btn-primary" bindtap="onSave">落笔记下</view>
   </view>
 </view>
+

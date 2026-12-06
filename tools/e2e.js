@@ -1313,6 +1313,35 @@ async function suite(mp) {
     record('空态-带字入口在且文案对', false, e.message);
   }
 
+  // ---------------- 静态资源：底栏八个图标 ----------------
+  // 图标是发版前最容易漏的静态件：改名、漏传、尺寸不对，运行时都不会报错，只是变空白。
+  // 这里直接按 app.json 的声明逐个查文件，PNG 头里读宽高（81×81），顺带卡 40KB 上限。
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    const appJson = JSON.parse(fs.readFileSync(path.join(PROJECT_PATH, 'app.json'), 'utf8'));
+    const tabs = (appJson.tabBar && appJson.tabBar.list) || [];
+    const problems = [];
+    let checked = 0;
+    tabs.forEach((it) => {
+      [it.iconPath, it.selectedIconPath].filter(Boolean).forEach((rel) => {
+        const file = path.join(PROJECT_PATH, rel);
+        if (!fs.existsSync(file)) { problems.push(rel + ' 缺失'); return; }
+        const buf = fs.readFileSync(file);
+        if (buf.slice(1, 4).toString('ascii') !== 'PNG') problems.push(rel + ' 不是 PNG');
+        const w = buf.readUInt32BE(16);
+        const h = buf.readUInt32BE(20);
+        if (w !== 81 || h !== 81) problems.push(rel + ' 尺寸 ' + w + '×' + h);
+        if (buf.length > 40 * 1024) problems.push(rel + ' 超过 40KB');
+        checked++;
+      });
+    });
+    record('底栏-八个图标齐全且 81×81', problems.length === 0 && checked === 8,
+      problems.length ? problems.join('；') : '共 ' + checked + ' 个');
+  } catch (e) {
+    record('底栏-八个图标齐全且 81×81', false, e.message);
+  }
+
   // 清场
   await mp.callWxMethod('removeStorageSync', 'wishList');
   await mp.callWxMethod('removeStorageSync', 'onboardDone');

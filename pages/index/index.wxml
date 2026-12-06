@@ -69,7 +69,7 @@
       <!-- 展开才出现的操作条：编辑 / 留待来日 / 遂了心意 -->
       <view class="item-actions" wx:if="{{openId === item.id}}">
         <block wx:if="{{tab === 'cooling'}}">
-          <view class="act act-edit" data-id="{{item.id}}" catchtap="editItem">编辑</view>
+          <view class="act" data-id="{{item.id}}" catchtap="editItem">编辑</view>
           <view class="act act-no" data-id="{{item.id}}" catchtap="markSkip">留待来日</view>
           <view class="act act-yes" data-id="{{item.id}}" catchtap="markBuy">遂了心意</view>
         </block>
@@ -162,5 +162,6 @@
     <image class="side-icon" src="/images/icon_plus.png" mode="aspectFit" />
   </view>
 </view>
+
 
 
