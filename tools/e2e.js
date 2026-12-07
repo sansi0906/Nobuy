@@ -1366,6 +1366,38 @@ async function suite(mp) {
     record('檐下-檐口线在且细', false, e.message);
   }
 
+  // ---------------- 浮卡判定：省下的钱要按「单价 × 件数」报 ----------------
+  // 3 件 × ¥100 忍住的是 ¥300。曾经这里报的是单价 ¥100，
+  // 而清单里的「留待来日」报的是 ¥300，同一件事两个数字。
+  try {
+    await mp.callWxMethod('setStorageSync', 'wishList', [
+      { id: 'e2e_qty', name: '三件套', price: 100, qty: 3, remark: '', category: '家居',
+        state: 'cooling', createTime: now - 5 * DAY, endTime: now - 2 * DAY }
+    ]);
+    await mp.callWxMethod('setStorageSync', 'deckLater', '');
+    await mp.callWxMethod('setStorageSync', 'onboardDone', 1);
+    await mp.reLaunch('/pages/index/index');
+    await sleep(1200);
+    await clearLogs(mp);
+    const page = await mp.currentPage();
+    const qtyText = await textOf(await page.$('.deck-qty'));
+    const btn = await page.$('.deck-btn-skip');
+    const size = await btn.size();
+    const off = await btn.offset();
+    const cx = off.left + size.width / 2;
+    const cy = off.top + size.height / 2;
+    const tp = (x, y) => [{ identifier: 0, pageX: x, pageY: y, clientX: x, clientY: y }];
+    await btn.touchstart({ touches: tp(cx, cy) });
+    await sleep(40);
+    await btn.touchend({ touches: [], changeTouches: tp(cx, cy) });
+    await sleep(900);
+    const toast = (await lastToast(mp)) || '';
+    record('临案-浮卡报省下按单价×件数', /¥300/.test(toast) && !/¥100/.test(toast), '提示=' + toast);
+    record('临案-浮卡显示件数', /×3|3/.test(qtyText || ''), '件数位=' + (qtyText || '无'));
+  } catch (e) {
+    record('临案-浮卡报省下按单价×件数', false, e.message);
+  }
+
   // 清场
   await mp.callWxMethod('removeStorageSync', 'wishList');
   await mp.callWxMethod('removeStorageSync', 'onboardDone');

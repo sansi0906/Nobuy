@@ -212,7 +212,10 @@ Page(theme.mixin({
       success: (res) => {
         if (!res.confirm) return;
         const now = Date.now();
-        store.update(id, { state: 'cooling', endTime: now + ADD_DAYS * DAY_MS, decidedAt: 0 });
+        if (!store.update(id, { state: 'cooling', endTime: now + ADD_DAYS * DAY_MS, decidedAt: 0 })) {
+          wx.showToast({ title: '放回失败，本地空间可能不足', icon: 'none' });
+          return;
+        }
         this.setData({ openId: '' });
         this.refresh();
         wx.showToast({ title: '已放回静置', icon: 'none' });
@@ -241,7 +244,7 @@ Page(theme.mixin({
       dateText: dateText(decidedAt).replace(/-/g, '.'),
       qtyText: store.qtyOf(item) + ' 件',
       daysText: holdText,
-      category: item.category || store.FALLBACK_CATEGORY,
+      category: item.category || store.getFallback(),
       itemName: item.name,
       qrPath: '/images/miniprogram_qr_pad.png',
       logoPath: '/images/logo.png'
@@ -311,7 +314,7 @@ Page(theme.mixin({
           phase: cd.phase,
           countdownText: cd.text,
           createDate: store.formatDateTime(it.createTime).slice(5, 10),
-          category: it.category || store.FALLBACK_CATEGORY,
+          category: it.category || store.getFallback(),
           priceText: store.formatMoney(it.price),
           qtyText: store.qtyOf(it)
         });
@@ -355,9 +358,12 @@ Page(theme.mixin({
         return {
           id: it.id,
           name: it.name,
-          category: it.category || store.FALLBACK_CATEGORY,
+          category: it.category || store.getFallback(),
           hasPrice: store.validPrice(it.price) > 0,
           priceText: store.formatMoney(it.price),
+          // 判定「我没买」时报的是这一整条的省下金额（单价 × 件数），
+          // 不是卡片上那个单价：3 件 × ¥100 要报 ¥300，报 ¥100 等于少算了三分之二
+          savedText: store.formatMoney(store.validPrice(it.price) * qty),
           qtyText: qty > 1 ? '×' + qty : '',
           overdueText: store.formatCountdown(it.endTime, now).text
         };
@@ -489,7 +495,7 @@ Page(theme.mixin({
       return;
     }
     wx.showToast({
-      title: it.hasPrice ? '又忍住一件 · 省下 ¥' + it.priceText : '又忍住一件，好样的',
+      title: it.hasPrice ? '又忍住一件 · 省下 ¥' + it.savedText : '又忍住一件，好样的',
       icon: 'none', duration: 1200
     });
     this.dropDeckCard(it.id);

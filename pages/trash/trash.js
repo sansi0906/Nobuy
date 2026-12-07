@@ -25,7 +25,9 @@ Page(theme.mixin({
       success: (res) => {
         if (res.confirm) {
           const now = Date.now();
-          if (!store.update(id, { state: 'cooling', endTime: now + 3 * 86400000, decidedAt: 0 })) {
+          if (!store.update(id, {
+            state: 'cooling', endTime: now + 3 * 86400000, decidedAt: 0, trashedAt: 0
+          })) {
             wx.showToast({ title: '还原失败，本地空间可能不足', icon: 'none' });
             return;
           }

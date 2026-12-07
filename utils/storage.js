@@ -48,7 +48,7 @@ function clearAll() {
   const oldAvatar = (getProfile() || {}).avatar;
   // deckLater 也得清：它存的是「今天待从容过哪些 id」，
   // 记录都删了还留着这些 id，下次进临案会读到一个指向空气的名单。
-  [CATEGORY_KEY, PROFILE_KEY, UNDO_KEY, ONBOARD_KEY, 'deckLater'].forEach(k => {
+  [CATEGORY_KEY, FALLBACK_KEY, PROFILE_KEY, UNDO_KEY, ONBOARD_KEY, 'deckLater'].forEach(k => {
     try { wx.removeStorageSync(k); } catch (e) { /* 忽略 */ }
   });
   // 资料记录被清掉了，头像图片文件也一并删掉，否则会留在本地目录里变垃圾
@@ -219,9 +219,21 @@ function textLength(raw) {
 // ---- 分类 ----
 const CATEGORY_KEY = 'categories';
 const DEFAULT_CATEGORIES = ['数码', '服饰', '家居', '美妆', '食品', '书籍', '出行', '其他'];
-const FALLBACK_CATEGORY = '其他';
+const FALLBACK_CATEGORY = '其他';      // 出厂时的兜底桶名，只在没改过名时用
+const FALLBACK_KEY = 'fallbackCategory';
 const MAX_CATEGORIES = 20;
 const MAX_CATEGORY_NAME = 6;
+
+// 兜底桶（「其他」）是可以改名的。改过名之后，删分类迁过去的记录必须落在新名字上，
+// 否则会写回一个分类列表里根本不存在的「其他」，那一栏从此改不动也删不掉。
+// 所以桶名单独存一份，默认仍是「其他」。
+function getFallback() {
+  try {
+    const saved = wx.getStorageSync(FALLBACK_KEY);
+    if (typeof saved === 'string' && saved) return saved;
+  } catch (e) { /* 读不到就用出厂名 */ }
+  return FALLBACK_CATEGORY;
+}
 
 function getCategories() {
   const saved = wx.getStorageSync(CATEGORY_KEY);
@@ -253,32 +265,42 @@ function renameCategory(oldName, rawNew) {
   if (list.indexOf(oldName) < 0) return { ok: false, reason: 'missing' };
   if (list.indexOf(newName) >= 0) return { ok: false, reason: 'exists' };
   saveCategories(list.map(n => (n === oldName ? newName : n)));
+  // 改的是兜底桶：桶名跟着走，之后删分类时迁过来的记录才不会落到一个不存在的名字上
+  const wasFallback = oldName === getFallback();
+  if (wasFallback) write(FALLBACK_KEY, newName);
   const all = getAll();
   let changed = false;
   all.forEach(it => {
-    if ((it.category || FALLBACK_CATEGORY) === oldName) { it.category = newName; changed = true; }
+    if ((it.category || (wasFallback ? oldName : getFallback())) === oldName) {
+      it.category = newName; changed = true;
+    }
   });
   if (changed) write(KEY, all);
   return { ok: true, name: newName };
 }
 
 function deleteCategory(name) {
-  if (!name || name === FALLBACK_CATEGORY) return { ok: false, reason: 'fallback' };
+  const fb = getFallback();
+  if (!name || name === fb) return { ok: false, reason: 'fallback' };
   const list = getCategories();
   if (list.indexOf(name) < 0) return { ok: false, reason: 'missing' };
-  saveCategories(list.filter(n => n !== name));
   const all = getAll();
   let moved = 0;
   all.forEach(it => {
-    if ((it.category || FALLBACK_CATEGORY) === name) { it.category = FALLBACK_CATEGORY; moved++; }
+    if ((it.category || fb) === name) { it.category = fb; moved++; }
   });
+  const next = list.filter(n => n !== name);
+  // 有记录要迁过去，兜底桶就必须在列表里——老备份或手工改过的分类可能缺这一项。
+  // 只在真要迁的时候补，平时读分类不动用户的数据。
+  if (moved > 0 && next.indexOf(fb) < 0 && next.length < MAX_CATEGORIES) next.push(fb);
+  saveCategories(next);
   if (moved > 0) write(KEY, all);
   return { ok: true, moved };
 }
 
 function countByCategory(name) {
   return getAll().filter(it =>
-    (it.state || 'cooling') !== 'trashed' && (it.category || FALLBACK_CATEGORY) === name
+    (it.state || 'cooling') !== 'trashed' && (it.category || getFallback()) === name
   ).length;
 }
 
@@ -503,6 +525,8 @@ function exportBackup() {
     app: 'nobuy',
     wishList: getAll(),
     categories: getCategories(),
+    // 兜底桶改过名的话也要带走，否则恢复后「其他」那一栏认不出来
+    fallback: getFallback(),
     profile,
     onboardDone: !!wx.getStorageSync(ONBOARD_KEY),
     avatar: avatarToPayload(profile.avatar)   // { ext, data(base64) } 或 null
@@ -549,6 +573,10 @@ function parseBackup(text) {
   const categories = Array.isArray(data.categories)
     ? data.categories.filter(c => typeof c === 'string' && c.trim()).slice(0, MAX_CATEGORIES)
     : [];
+  // 老备份没有 fallback 字段，按出厂名处理；有就跟着带回来
+  const fallback = (typeof data.fallback === 'string' && data.fallback.trim())
+    ? clipText(data.fallback.trim(), MAX_CATEGORY_NAME)
+    : FALLBACK_CATEGORY;
   return {
     ok: true,
     at: typeof data.at === 'number' ? data.at : 0,
@@ -561,6 +589,7 @@ function parseBackup(text) {
     data: {
       wishList: list,
       categories,
+      fallback,
       profile: data.profile,
       onboardDone: !!data.onboardDone,
       // 头像图片本身；老备份没有这个字段时返回 null，退回按路径处理
@@ -579,7 +608,13 @@ function importBackup(text) {
   // 分类是整体替换，不是「有就写、没有就留着」：
   // 备份里分类为空，说明备份那台机器就只剩默认分类，恢复后就该是默认分类，
   // 不能把上一台机器的自定义分类留在原地冒充「已恢复」。
-  write(CATEGORY_KEY, Array.isArray(data.categories) ? data.categories : []);
+  // 兜底桶单独存一份：先写它，再把列表补齐，删分类时才有地方落。
+  const fb = data.fallback || FALLBACK_CATEGORY;
+  write(FALLBACK_KEY, fb);
+  const cats = Array.isArray(data.categories) && data.categories.length
+    ? data.categories.slice()
+    : DEFAULT_CATEGORIES.slice();
+  write(CATEGORY_KEY, cats);
   if (data.profile && typeof data.profile === 'object') {
     // 同理，资料整层替换 + 缺省值补齐。原来用 Object.assign 合并，
     // 备份里没带的字段（比如 gender）会留着旧值，跨设备恢复就不干净了。
@@ -686,7 +721,7 @@ function getInsights(now) {
   let pricedCount = 0;
   let sum = 0, max = 0;
   all.forEach(it => {
-    const name = it.category || FALLBACK_CATEGORY;
+    const name = it.category || getFallback();
     const amount = validPrice(it.price) * qtyOf(it);
     const o = map[name] || (map[name] = { name, count: 0, amount: 0 });
     o.count++;
@@ -812,7 +847,7 @@ module.exports = {
   getProfile, saveProfile,
   saveSkipUndo, takeSkipUndo, clearSkipUndo,
   exportBackup, importBackup, parseBackup,
-  getCategories, saveCategories, addCategory, renameCategory, deleteCategory, countByCategory,
+  getCategories, saveCategories, addCategory, renameCategory, deleteCategory, countByCategory, getFallback,
   DEFAULT_CATEGORIES, FALLBACK_CATEGORY, MAX_CATEGORY_NAME, MAX_CATEGORIES,
   getStreak, getMonthStats, getAchievements, getAchievementGroups, ACHIEVEMENT_GROUPS,
   getInsights, getPromoInfo, PROMOS, AMOUNT_BUCKETS,

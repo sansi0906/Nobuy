@@ -11,22 +11,27 @@ Page(theme.mixin({
     durations: store.DURATIONS,
     selected: 1,
     categories: [],
-    category: store.FALLBACK_CATEGORY,
+    category: store.getFallback(),
     dirty: false
   },
 
   onLoad() {
     const p = store.getProfile();
     const categories = store.getCategories();
-    const fallback = store.FALLBACK_CATEGORY;
+    const fallback = store.getFallback();
     // defaultDuration 来自存档（可能是旧版或手改过的备份），
     // 越界时不能让 selected 指到不存在的档位——onSave 里 durations[selected] 会 undefined
     const saved = Number(p.defaultDuration);
     const selected = isFinite(saved) && saved >= 0 && saved < store.DURATIONS.length ? saved : 1;
+    // 默认分类就是兜底桶。个别老备份里分类表可能没有它（那台机器上改过名），
+    // 这时把桶名补进可选列表里显示，别悄悄换成第一个分类——那是替用户选了个他没选的分类
+    const pills = categories.indexOf(fallback) >= 0 || categories.length >= store.MAX_CATEGORIES
+      ? categories
+      : categories.concat([fallback]);
     this.setData({
       selected,
-      categories,
-      category: categories.indexOf(fallback) >= 0 ? fallback : (categories[0] || fallback)
+      categories: pills,
+      category: fallback
     });
   },
 
@@ -67,6 +72,13 @@ Page(theme.mixin({
       placeholderText: '最多 ' + store.MAX_CATEGORY_NAME + ' 个字',
       success: (res) => {
         if (!res.confirm) return;
+        // 超长直接说，不静默截断：原来输入「数码配件周边」会悄悄存成「数码配件周边」前 6 个字，
+        // 用户以为没保存成功，回头再输一遍，最后两个分类名长得一模一样
+        const raw = String(res.content || '').trim();
+        if (store.textLength(raw) > store.MAX_CATEGORY_NAME) {
+          wx.showToast({ title: '分类名最多 ' + store.MAX_CATEGORY_NAME + ' 个字', icon: 'none' });
+          return;
+        }
         const r = store.addCategory(res.content);
         if (!r.ok) {
           const msg = r.reason === 'exists' ? '已经有这个分类了'
@@ -84,7 +96,7 @@ Page(theme.mixin({
   manageAll() {
     const list = this.data.categories;
     wx.showActionSheet({
-      itemList: list.map((n, i) => n + (n === store.FALLBACK_CATEGORY ? '（只能改名）' : '')),
+      itemList: list.map((n, i) => n + (n === store.getFallback() ? '（只能改名）' : '')),
       success: (res) => {
         const name = list[res.tapIndex];
         if (!name) return;
@@ -96,7 +108,7 @@ Page(theme.mixin({
   // 长按分类：重命名 / 删除
   manageCategory(e) {
     const name = e.currentTarget.dataset.name;
-    const isFallback = name === store.FALLBACK_CATEGORY;
+    const isFallback = name === store.getFallback();
     wx.showActionSheet({
       itemList: isFallback ? ['重命名'] : ['重命名', '删除'],
       success: (res) => {
@@ -115,6 +127,10 @@ Page(theme.mixin({
         if (!res.confirm) return;
         const input = String(res.content || '').trim();
         if (!input) return;   // 没输入就当作没改
+        if (store.textLength(input) > store.MAX_CATEGORY_NAME) {
+          wx.showToast({ title: '分类名最多 ' + store.MAX_CATEGORY_NAME + ' 个字', icon: 'none' });
+          return;
+        }
         const r = store.renameCategory(name, input);
         if (!r.ok) {
           const msg = r.reason === 'exists' ? '已经有这个分类了' : '分类名不能为空';
@@ -133,7 +149,7 @@ Page(theme.mixin({
   confirmDeleteCategory(name) {
     const count = store.countByCategory(name);
     const content = count > 0
-      ? '该分类下有 ' + count + ' 条记录，删除后会归入「' + store.FALLBACK_CATEGORY + '」'
+      ? '该分类下有 ' + count + ' 条记录，删除后会归入「' + store.getFallback() + '」'
       : '删除后不能恢复';
     wx.showModal({
       title: '删除「' + name + '」？',
@@ -149,7 +165,7 @@ Page(theme.mixin({
         }
         this.setData({
           categories: store.getCategories(),
-          category: this.data.category === name ? store.FALLBACK_CATEGORY : this.data.category
+          category: this.data.category === name ? store.getFallback() : this.data.category
         });
         wx.showToast({ title: '已删除', icon: 'none' });
       }
@@ -192,7 +208,7 @@ Page(theme.mixin({
       price: price > 0 ? price : 0,
       qty,
       remark,
-      category: this.data.category || store.FALLBACK_CATEGORY,
+      category: this.data.category || store.getFallback(),
       state: 'cooling',
       createTime: now,
       endTime: now + hours * 3600000

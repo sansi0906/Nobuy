@@ -456,6 +456,31 @@ eq('字数-emoji 算一个字', store.textLength('😀😀'), 2);
 reset();
 eq('分类-8 个 emoji 只留 6 个', store.addCategory('😀😀😀😀😀😀😀😀').name, '😀😀😀😀😀😀');
 
+console.log('分类：兜底桶改名后仍然兜得住');
+reset();
+eq('出厂兜底桶叫其他', store.getFallback(), '其他');
+store.add({ id: 'fb1', name: 'A', category: '服饰', state: 'cooling', createTime: now, endTime: now });
+store.renameCategory('其他', '杂项');
+eq('改名后兜底桶跟着变', store.getFallback(), '杂项');
+ok('改名后列表里有新桶名', store.getCategories().indexOf('杂项') >= 0);
+eq('删分类仍能迁走记录', store.deleteCategory('服饰').moved, 1);
+eq('迁过去的记录落在新桶名上', store.getById('fb1').category, '杂项');
+eq('不会写回列表里没有的「其他」', store.getCategories().indexOf('其他'), -1);
+eq('新桶名不能删', store.deleteCategory('杂项').ok, false);
+eq('改名后的桶名随备份带走', (function () {
+  const code = store.exportBackup();
+  reset();
+  store.importBackup(code);
+  return store.getFallback() + '/' + store.getById('fb1').category;
+})(), '杂项/杂项');
+reset();
+eq('清空后兜底桶回到出厂名', store.getFallback(), '其他');
+wx.setStorageSync('categories', ['数码']);
+store.add({ id: 'zz', name: 'Z', category: '数码', state: 'cooling', createTime: now, endTime: now });
+eq('分类表缺兜底桶时删分类照常迁走', store.deleteCategory('数码').moved, 1);
+ok('迁完把兜底桶补进列表', store.getCategories().indexOf('其他') >= 0);
+eq('记录落在兜底桶上', store.getById('zz').category, '其他');
+
 console.log('清空：连「待从容」名单一起清');
 reset();
 mem.deckLater = { date: '2026-12-05', ids: ['gone'] };

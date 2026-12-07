@@ -59,7 +59,7 @@ Page(theme.mixin({
     const cd = store.formatCountdown(item.endTime);
     const qty = store.qtyOf(item);
     this.setData({
-      item: Object.assign({}, item, { category: item.category || store.FALLBACK_CATEGORY }),
+      item: Object.assign({}, item, { category: item.category || store.getFallback() }),
       priceText: store.formatMoney(item.price),
       qtyText: qty + ' 件',
       phase: cd.phase, countdownText: cd.text,
@@ -80,7 +80,7 @@ Page(theme.mixin({
       remarkDraft: item.remark || '',
       priceDraft: item.price > 0 ? String(item.price) : '',
       qtyDraft: store.qtyOf(item),
-      categoryDraft: item.category || store.FALLBACK_CATEGORY,
+      categoryDraft: item.category || store.getFallback(),
       categories: store.getCategories(),
       extendDays: 0,
       extendPreview: ''
@@ -138,7 +138,7 @@ Page(theme.mixin({
       remark: store.clipText((this.data.remarkDraft || '').trim(), 100),
       price: store.sanitizePrice(this.data.priceDraft),
       qty: store.sanitizeQty(this.data.qtyDraft),
-      category: this.data.categoryDraft || store.FALLBACK_CATEGORY
+      category: this.data.categoryDraft || store.getFallback()
     };
     if (this.data.extendDays > 0) {
       const base = Math.max(this.data.item.endTime || 0, Date.now());
@@ -206,7 +206,7 @@ Page(theme.mixin({
       dateText: dateText(decidedAt).replace(/-/g, '.'),
       qtyText: store.qtyOf(item) + ' 件',
       daysText: holdText,
-      category: item.category || store.FALLBACK_CATEGORY,
+      category: item.category || store.getFallback(),
       itemName: item.name,
       qrPath: '/images/miniprogram_qr_pad.png',
       logoPath: '/images/logo.png'
@@ -279,8 +279,16 @@ Page(theme.mixin({
       success: (res) => {
         if (res.confirm) {
           const now = Date.now();
-          store.update(this.data.id, { state: 'cooling', endTime: now + ADD_DAYS * DAY_MS, decidedAt: 0 });
+          // 写失败要说出来：原来不管成败都 load()，页面还是「留待来日」，
+          // 用户会以为按钮没反应，再点一次还是没反应
+          if (!store.update(this.data.id, {
+            state: 'cooling', endTime: now + ADD_DAYS * DAY_MS, decidedAt: 0
+          })) {
+            wx.showToast({ title: '恢复失败，本地空间可能不足', icon: 'none' });
+            return;
+          }
           this.load();
+          wx.showToast({ title: '已恢复到静置', icon: 'none' });
         }
       }
     });

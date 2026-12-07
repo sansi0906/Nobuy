@@ -33,21 +33,42 @@ Page(theme.mixin({
   // 若选了头像就返回，库还指着旧文件，先删就会变成一张裂图。
   // 旧路径攒进 pendingCleanup，等保存成功、库里已经指向新图之后再清。
   persistAvatar(tempPath) {
-    wx.getFileSystemManager().saveFile({
-      tempFilePath: tempPath,
-      success: (res) => {
-        const prev = this.data.avatar;
-        if (prev && prev !== res.savedFilePath) {
-          this._pendingCleanup = this._pendingCleanup || [];
-          this._pendingCleanup.push(prev);
-        }
-        this.setData({ avatar: res.savedFilePath });
-      },
-      fail: () => {
-        // 存不了就别把临时路径写进库：重启后它会变成裂图，宁可留在旧头像上
-        wx.showToast({ title: '头像保存失败，稍后再试', icon: 'none' });
+    const fs = wx.getFileSystemManager();
+    const applySaved = (savedFilePath) => {
+      const prev = this.data.avatar;
+      if (prev && prev !== savedFilePath) {
+        this._pendingCleanup = this._pendingCleanup || [];
+        this._pendingCleanup.push(prev);
       }
-    });
+      this.setData({ avatar: savedFilePath });
+    };
+    const failed = () => {
+      // 存不了就别把临时路径写进库：重启后它会变成裂图，宁可留在旧头像上
+      wx.showToast({ title: '头像保存失败，稍后再试', icon: 'none' });
+    };
+    // copyFile 到 USER_DATA_PATH 是现在推荐的做法（saveFile 自 2.10 起已停止维护）；
+    // 老基础库上 copyFile 可能不可用，退回去用 saveFile，两条路都不通才报错
+    const m = String(tempPath).match(/\.([A-Za-z0-9]{1,5})$/);
+    const ext = m ? m[1].toLowerCase() : 'png';
+    const destPath = wx.env.USER_DATA_PATH + '/avatar-' + Date.now() + '.' + ext;
+    const fallbackSaveFile = () => {
+      if (typeof fs.saveFile !== 'function') { failed(); return; }
+      fs.saveFile({
+        tempFilePath: tempPath,
+        success: (res) => applySaved(res.savedFilePath),
+        fail: failed
+      });
+    };
+    try {
+      fs.copyFile({
+        srcPath: tempPath,
+        destPath,
+        success: () => applySaved(destPath),
+        fail: fallbackSaveFile
+      });
+    } catch (e) {
+      fallbackSaveFile();
+    }
   },
 
   // 只删我们自己转存过的、且已经没人指向的文件
