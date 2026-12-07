@@ -40,7 +40,7 @@ function item(now, id, name, price, qty, category, remark, daysAgo, coolingDays,
 function getDemoList() {
   const now = Date.now();
   return [
-    // —— 冷静期已过、等着决定（进庭前浮动卡）——
+    // —— 冷静期已过、等着决定（进临案浮动卡）——
     item(now, '1', '头戴式降噪耳机', 1299, 1, '数码', '通勤路上想安静一点', 9, 3, 'cooling'),
     item(now, '2', '空气炸锅', 0, 1, '家居', '还没想好买哪款', 8, 3, 'cooling'),
     item(now, '3', '凑单收纳盒', 39.9, 2, '家居', '', 7, 3, 'cooling', 23),

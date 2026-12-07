@@ -100,11 +100,11 @@ Page(theme.mixin({
     wx.pageScrollTo({ scrollTop: 0, duration: 240 });
   },
 
-  // 点当前 tab 时触发（含已经停在这一页又点一次），只认庭前那一个
+  // 点当前 tab 时触发（含已经停在这一页又点一次），只认临案那一个
   onTabItemTap(e) {
     if (!e || e.index !== 0) return;
     if (this.data.tab !== 'cooling') {
-      // 停在留待来日/遂了心意时，先把人送回静置，再回顶，动作才和「庭前」这个位置对得上
+      // 停在留待来日/遂了心意时，先把人送回静置，再回顶，动作才和「临案」这个位置对得上
       this.setData({ tab: 'cooling', openId: '', shown: 5 });
       this.refresh();
     }
@@ -395,7 +395,7 @@ Page(theme.mixin({
   },
 
   // 角标逻辑已抽到 utils/badge.js：四个 tab 页 onShow 都会调，
-  // 停在别的栏时新到期的件也能点亮，不必等滑回庭前。
+  // 停在别的栏时新到期的件也能点亮，不必等滑回临案。
 
   // ---- 到期浮动卡 ----
   // 左滑下一张 / 右滑上一张；卡片跟着手指走，松手不过阈值就弹回

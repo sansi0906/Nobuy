@@ -37,7 +37,7 @@
     <view class="sec-title">存储说明</view>
     <view class="kv"><view class="kv-k">存在哪</view><view class="kv-v">只在这台设备的本地缓存里，没有服务器，也没有账号</view></view>
     <view class="kv"><view class="kv-k">会丢吗</view><view class="kv-v">清理缓存、删除小程序或更换设备，记录会一并消失</view></view>
-    <view class="kv"><view class="kv-k">带得走</view><view class="kv-v">「吾庐」→ 数据管理 → 导出备份，清单、拾遗、分类、昵称与头像打成一个文件</view></view>
+    <view class="kv"><view class="kv-k">带得走</view><view class="kv-v">「檐下」→ 数据管理 → 导出备份，清单、拾遗、分类、昵称与头像打成一个文件</view></view>
   </view>
 
   <view class="card">

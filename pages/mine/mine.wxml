@@ -1,6 +1,14 @@
 <!--pages/mine/mine.wxml-->
 <view class="page {{themeClass}}">
 
+  <!-- 檐口线：这页叫「檐下」，就在第一张卡上方压一道极淡的檐口。
+       只在檐下放，别的页不放——四栏各画一笔就成贴纸了 -->
+  <view class="eave" aria-hidden="true">
+    <view class="eave-end eave-end-l"></view>
+    <view class="eave-line"></view>
+    <view class="eave-end eave-end-r"></view>
+  </view>
+
   <!-- 头像昵称：没设置时右侧只写「设置」、不给箭头——箭头是"去看更多"的意思，
        这里点进去是"补上资料"，挂个箭头会让人以为是二级页面 -->
   <view class="card me" bindtap="goEditProfile">

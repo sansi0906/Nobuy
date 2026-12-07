@@ -42,12 +42,12 @@ function destroy(id) {
 }
 // 清空所有数据：清单、分类、个人资料、引导标记，外加撤销快照。
 // 分类与资料被清掉后各自回落到默认值（DEFAULT 分类 / 空昵称头像），
-// 引导标记清掉后下次进庭前会重新走一遍引导，等价于新装状态。
+// 引导标记清掉后下次进临案会重新走一遍引导，等价于新装状态。
 function clearAll() {
   const ok = write(KEY, []);
   const oldAvatar = (getProfile() || {}).avatar;
   // deckLater 也得清：它存的是「今天待从容过哪些 id」，
-  // 记录都删了还留着这些 id，下次进庭前会读到一个指向空气的名单。
+  // 记录都删了还留着这些 id，下次进临案会读到一个指向空气的名单。
   [CATEGORY_KEY, PROFILE_KEY, UNDO_KEY, ONBOARD_KEY, 'deckLater'].forEach(k => {
     try { wx.removeStorageSync(k); } catch (e) { /* 忽略 */ }
   });
@@ -793,7 +793,7 @@ function getInsights(now) {
   };
 }
 
-// 到期待决：几件、最久过了几天。庭前浮卡和各 tab 的提示条共用这个口径
+// 到期待决：几件、最久过了几天。临案浮卡和各 tab 的提示条共用这个口径
 function getDueInfo(now) {
   now = now || Date.now();
   const expired = getAll()

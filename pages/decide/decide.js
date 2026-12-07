@@ -35,7 +35,7 @@ Page(theme.mixin({
     const item = store.getById(q.id);
     if (!item) {
       // 直接 reLaunch 进来时页面栈只有它自己，navigateBack 会失败，
-      // 人就停在一张只有背景色的白页上；退不回去就回庭前。
+      // 人就停在一张只有背景色的白页上；退不回去就回临案。
       wx.navigateBack({
         fail: () => wx.switchTab({ url: '/pages/index/index', fail: () => {} })
       });
@@ -71,7 +71,7 @@ Page(theme.mixin({
     wx.showToast({ title: '已记下这次购买', icon: 'none' });
     // 留 800ms 让人看见 toast 再跳。这段时间里「再想想」仍然可点 ——
     // 若真有人点了，这条定时器必须能被 cancel 掉，否则他会自己退回详情后
-    // 又被硬拽到庭前，像是点错了按钮。
+    // 又被硬拽到临案，像是点错了按钮。
     if (this._pendingTab) clearTimeout(this._pendingTab);
     this._pendingTab = setTimeout(() => {
       this._pendingTab = null;

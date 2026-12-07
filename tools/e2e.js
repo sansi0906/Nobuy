@@ -263,34 +263,34 @@ async function suite(mp) {
   await mp.callWxMethod('setStorageSync', 'onboardDone', 1);
   await mp.callWxMethod('setStorageSync', 'userProfile', {});
   await mp.callWxMethod('setStorageSync', 'deckLater', ''); // 上一轮「待从容」会跨轮残留
-  // 种子数据写完后必须整页重载：mp.launch 时庭前已经用「上一次跑完留下的数据」
+  // 种子数据写完后必须整页重载：mp.launch 时临案已经用「上一次跑完留下的数据」
   // 渲染过一次，此时 currentPage 仍是 index，openPage 不会再导航 → 断言读到旧缓存
   // （曾表现为「有 2 件冷静期过了」，而种子只有 1 件过期）
   await mp.reLaunch('/pages/index/index');
   await sleep(1200);
   await clearLogs(mp);
 
-  // ---------------- 庭前 ----------------
+  // ---------------- 临案 ----------------
   try {
     const page = await openPage(mp, '/pages/index/index', '.deck');
     const deckName = await textOf(await page.$('.deck-name'));
-    record('庭前-到期浮动卡名称', deckName === 'E2E 过期项', deckName);
+    record('临案-到期浮动卡名称', deckName === 'E2E 过期项', deckName);
 
     const deckMeta = await textOf(await page.$('.deck-meta'));
-    record('庭前-浮动卡到期文案', new RegExp('冷静期已过 ' + OVERDUE_DAYS + ' 天').test(deckMeta), deckMeta);
+    record('临案-浮动卡到期文案', new RegExp('冷静期已过 ' + OVERDUE_DAYS + ' 天').test(deckMeta), deckMeta);
 
     const deckBtns = await page.$$('.deck-btn');
     const deckLater = await textOf(await page.$('.deck-later'));
-    record('庭前-浮动卡三个操作', deckBtns.length === 2 && /待从容/.test(deckLater),
+    record('临案-浮动卡三个操作', deckBtns.length === 2 && /待从容/.test(deckLater),
       '按钮=' + deckBtns.length + ' / ' + deckLater);
 
     // 价格位常显：没填价格的走 ¥0，不再整块消失（曾只剩一个 ×N 让人摸不着头脑）
     const deckPrice = await page.$('.deck-price');
     const priceText = await textOf(deckPrice);
-    record('庭前-浮卡价格位常显', /^¥/.test(priceText), priceText);
+    record('临案-浮卡价格位常显', /^¥/.test(priceText), priceText);
     const ariaOk = [];
     for (const btn of deckBtns) ariaOk.push(await btn.attribute('aria-label'));
-    record('庭前-浮卡按钮有读屏文案',
+    record('临案-浮卡按钮有读屏文案',
       ariaOk.every(t => !!t) && (await page.$('.deck-later')).attribute('aria-label') !== null,
       ariaOk.join(' / '));
 
@@ -301,14 +301,14 @@ async function suite(mp) {
     await (await card()).touchmove({ touches: tp(20, 500) });
     await sleep(200);
     const dragged = (await page.data()).deckX;
-    record('庭前-浮卡拖动有限位', Math.abs(dragged) <= 170, 'deckX=' + Math.round(dragged));
+    record('临案-浮卡拖动有限位', Math.abs(dragged) <= 170, 'deckX=' + Math.round(dragged));
     // 拖出去再拖回来松手：回弹到原位，卡片留着
     await (await card()).touchmove({ touches: tp(296, 500) });
     await sleep(80);
     await (await card()).touchend({ touches: [], changeTouches: tp(296, 500) });
     await sleep(400);
     const afterBack = await page.data();
-    record('庭前-浮卡拖回后松手归位', Math.abs(afterBack.deckX) < 1 && afterBack.deck.length === 1,
+    record('临案-浮卡拖回后松手归位', Math.abs(afterBack.deckX) < 1 && afterBack.deck.length === 1,
       'deckX=' + Math.round(afterBack.deckX) + ' 卡片=' + afterBack.deck.length);
 
     // 左右甩出去 = 待从容：卡片离场、写当天记录、顶部条接手
@@ -319,7 +319,7 @@ async function suite(mp) {
     await sleep(700);
     const afterSwipe = await page.data();
     const swipeRec = await mp.callWxMethod('getStorageSync', 'deckLater');
-    record('庭前-左右滑动等同待从容',
+    record('临案-左右滑动等同待从容',
       afterSwipe.deck.length === 0 && (await page.$$('.due')).length === 1 &&
       ((swipeRec && swipeRec.ids) || []).length === 1,
       '卡片=' + afterSwipe.deck.length + ' 记录=' + JSON.stringify(swipeRec));
@@ -327,20 +327,20 @@ async function suite(mp) {
     // 叫回来，接着验按钮路径
     await (await page.$('.due')).tap();
     await sleep(700);
-    record('庭前-甩动后可从提示条召回', (await page.$$('.deck')).length === 1,
+    record('临案-甩动后可从提示条召回', (await page.$$('.deck')).length === 1,
       '卡片=' + (await page.$$('.deck')).length);
 
     // 待从容：这张收起，顶部提示条接手
     await (await page.$('.deck-later')).tap();
     await sleep(600);
-    record('庭前-待从容收起卡片', (await page.$$('.deck')).length === 0 &&
+    record('临案-待从容收起卡片', (await page.$$('.deck')).length === 0 &&
       /1 件已到期/.test(await textOf(await page.$('.due-title'))),
       '卡片=' + (await page.$$('.deck')).length + ' 提示条=' + (await page.$$('.due')).length);
 
     // 记录应该落在当天
     const rec = await mp.callWxMethod('getStorageSync', 'deckLater');
     const today = (() => { const d = new Date(); const p = n => (n < 10 ? '0' + n : '' + n); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); })();
-    record('庭前-待从容写入当天记录', !!rec && rec.date === today && (rec.ids || []).length === 1,
+    record('临案-待从容写入当天记录', !!rec && rec.date === today && (rec.ids || []).length === 1,
       JSON.stringify(rec));
 
     // 切走再切回：今天不再弹卡片，但提示条还在
@@ -348,14 +348,14 @@ async function suite(mp) {
     await sleep(700);
     await mp.switchTab('/pages/index/index');
     await sleep(900);
-    record('庭前-待从容当天不再弹', (await page.$$('.deck')).length === 0 &&
+    record('临案-待从容当天不再弹', (await page.$$('.deck')).length === 0 &&
       (await page.$$('.due')).length === 1,
       '卡片=' + (await page.$$('.deck')).length + ' 提示条=' + (await page.$$('.due')).length);
 
     // 点提示条把卡片重新叫出来
     await (await page.$('.due')).tap();
     await sleep(700);
-    record('庭前-提示条可召回卡片', (await page.$$('.deck')).length === 1,
+    record('临案-提示条可召回卡片', (await page.$$('.deck')).length === 1,
       '卡片=' + (await page.$$('.deck')).length);
 
     // 记录改成昨天：跨零点应自动失效，卡片重新出现
@@ -364,7 +364,7 @@ async function suite(mp) {
     await sleep(700);
     await mp.switchTab('/pages/index/index');
     await sleep(900);
-    record('庭前-跨零点旧记录失效', (await page.$$('.deck')).length === 1,
+    record('临案-跨零点旧记录失效', (await page.$$('.deck')).length === 1,
       '卡片=' + (await page.$$('.deck')).length);
 
     // 收起卡片，后面的用例不被浮层挡住
@@ -372,23 +372,23 @@ async function suite(mp) {
     await sleep(700);
 
     const items = await page.$$('.item');
-    record('庭前-静置列表条数', items.length === 2, '条数=' + items.length);
+    record('临案-静置列表条数', items.length === 2, '条数=' + items.length);
 
     const firstName = await textOf(await page.$('.item .item-name'));
-    record('庭前-过期项置顶', firstName === 'E2E 过期项', '首条=' + firstName);
+    record('临案-过期项置顶', firstName === 'E2E 过期项', '首条=' + firstName);
 
     const firstCd = await textOf(await page.$('.item .cd-value'));
-    record('庭前-倒计时显示已过期', /冷静期已过/.test(firstCd), firstCd);
+    record('临案-倒计时显示已过期', /冷静期已过/.test(firstCd), firstCd);
 
     const seg = await page.$$('.seg-item');
-    record('庭前-三段 tab', seg.length === 3, 'tab=' + seg.length);
+    record('临案-三段 tab', seg.length === 3, 'tab=' + seg.length);
 
     // 切到「遂了心意」
     await seg[2].tap();
     await sleep(500);
     const boughtNames = await page.$$('.item');
     const boughtDate = await textOfFirst(page, '.item .item-date');
-    record('庭前-遂了心意 tab 文案', boughtNames.length === 1 && /遂了心意/.test(boughtDate),
+    record('临案-遂了心意 tab 文案', boughtNames.length === 1 && /遂了心意/.test(boughtDate),
       '条数=' + boughtNames.length + ' 文案=' + boughtDate);
 
     // 切到「留待来日」
@@ -396,17 +396,17 @@ async function suite(mp) {
     await seg2[1].tap();
     await sleep(500);
     const skipDate = await textOfFirst(page, '.item .item-date');
-    record('庭前-留待来日 tab 文案', /留待来日/.test(skipDate), '文案=' + skipDate);
+    record('临案-留待来日 tab 文案', /留待来日/.test(skipDate), '文案=' + skipDate);
 
     // 切回静置
     const seg3 = await page.$$('.seg-item');
     await seg3[0].tap();
     await sleep(400);
   } catch (e) {
-    record('庭前-渲染', false, e.message);
+    record('临案-渲染', false, e.message);
   }
 
-  // ---------------- 到期条只留在庭前 ----------------
+  // ---------------- 到期条只留在临案 ----------------
   try {
     const tabs = [
       ['/pages/trash/trash', '拾遗'],
@@ -426,15 +426,15 @@ async function suite(mp) {
     await sleep(900);
     const home = await mp.currentPage();
     const title = await textOfFirst(home, '.due-title');
-    record('到期条-只在庭前出现', /1 件已到期/.test(title || ''), title || '未出现');
+    record('到期条-只在临案出现', /1 件已到期/.test(title || ''), title || '未出现');
     await (await home.$('.due')).tap();
     await sleep(1100);
     const after = await mp.currentPage();
-    record('到期条-点庭前条叫出浮卡',
+    record('到期条-点临案条叫出浮卡',
       /index/.test(after.path) && (await after.$$('.deck')).length === 1,
       '页=' + after.path + ' 卡片=' + (await after.$$('.deck')).length);
   } catch (e) {
-    record('到期条-只在庭前', false, e.message);
+    record('到期条-只在临案', false, e.message);
   }
 
   // ---------------- 素念 ----------------
@@ -483,20 +483,20 @@ async function suite(mp) {
   try {
     const mine = await openPage(mp, '/pages/mine/mine', '.me');
     const meName = await textOf(await mine.$('.me-name'));
-    record('我的-无昵称占位文案', meName === '头像与昵称', meName);
+    record('檐下-无昵称占位文案', meName === '头像与昵称', meName);
     // 没设置时右侧是「设置」两个字、且没有箭头：点进去是补资料，不是进二级页
     const meAct = await textOfFirst(mine, '.me-act');
-    record('我的-未设置时右侧写设置且无箭头',
+    record('檐下-未设置时右侧写设置且无箭头',
       meAct === '设置' && (await mine.$$('.me-arrow')).length === 0,
       '右侧=' + meAct + ' 箭头=' + (await mine.$$('.me-arrow')).length);
 
-    record('我的-已无冷静记录卡',
+    record('檐下-已无冷静记录卡',
       (await mine.$$('.record-card')).length === 0 && (await mine.$$('.sum-num')).length === 0,
       '卡=' + (await mine.$$('.record-card')).length + ' 数字=' + (await mine.$$('.sum-num')).length);
 
     const achLabel = await textOfFirst(mine, '.row-label');
     const achValue = await textOfFirst(mine, '.row-value');
-    record('我的-成就入口', achLabel === '我的成就' && /已达成 \d+\/18/.test(achValue),
+    record('檐下-成就入口', achLabel === '我的成就' && /已达成 \d+\/18/.test(achValue),
       achLabel + ' / ' + achValue);
 
     await clearLogs(mp);
@@ -513,9 +513,9 @@ async function suite(mp) {
     const clearRow = await waitEl(mine, '.row-danger');
     await clearRow.tap();
     await sleep(600);
-    record('我的-清空数据弹确认框', /清空所有数据/.test((await lastModal(mp)) || ''), await lastModal(mp));
+    record('檐下-清空数据弹确认框', /清空所有数据/.test((await lastModal(mp)) || ''), await lastModal(mp));
   } catch (e) {
-    record('我的-渲染', false, e.message);
+    record('檐下-渲染', false, e.message);
   }
 
   // ---------------- 成就 ----------------
@@ -603,7 +603,7 @@ async function suite(mp) {
     const contactRow = await mine2.$('.row-hit');
     const contactText = await textOf(contactRow);
     const hitBtn = contactRow;
-    record('我的-联系客服入口', /联系客服/.test(contactText) && hitBtn !== null,
+    record('檐下-联系客服入口', /联系客服/.test(contactText) && hitBtn !== null,
       contactText + ' / 热区=' + (hitBtn ? '有' : '无'));
 
     // 「我的成就」行也有 .row-value，这里按标签定位到「外观」那一行再读档位
@@ -613,7 +613,7 @@ async function suite(mp) {
       if (/外观/.test(await textOf(r))) { themeVal = await r.$('.row-value'); break; }
     }
     const themeValText = themeVal ? await textOf(themeVal) : '';
-    record('我的-外观档位行', themeVal !== null && /跟随系统|始终浅色/.test(themeValText),
+    record('檐下-外观档位行', themeVal !== null && /跟随系统|始终浅色/.test(themeValText),
       '档位=' + themeValText);
 
     await clearLogs(mp);
@@ -627,9 +627,9 @@ async function suite(mp) {
     await qrTap.tap();
     await sleep(500);
     const mask = await mine2.$('.qr-mask');
-    record('我的-小程序码弹层', mask !== null, '弹层=' + (mask ? '显示' : '无'));
+    record('檐下-小程序码弹层', mask !== null, '弹层=' + (mask ? '显示' : '无'));
   } catch (e) {
-    record('我的-客服与小程序码', false, e.message);
+    record('檐下-客服与小程序码', false, e.message);
   }
 
   // ---------------- 个人资料 ----------------
@@ -655,7 +655,7 @@ async function suite(mp) {
     const mine = await openPage(mp, '/pages/mine/mine', '.me-name');
     const meName = await textOf(await mine.$('.me-name'));
     const meAct = await textOfFirst(mine, '.me-act');
-    record('我的-昵称回显且右侧变修改', meName === 'E2E 昵称' && meAct === '修改',
+    record('檐下-昵称回显且右侧变修改', meName === 'E2E 昵称' && meAct === '修改',
       meName + ' / ' + meAct);
   } catch (e) {
     record('资料-昵称保存生效', false, e.message);
@@ -977,18 +977,18 @@ async function suite(mp) {
     record('拾遗-空态文案', false, e.message);
   }
 
-  // ---------------- 庭前空态 + 首次引导 ----------------
+  // ---------------- 临案空态 + 首次引导 ----------------
   try {
     const page = await openPage(mp, '/pages/index/index', '.empty');
     const emptyTitle = await textOf(await page.$('.empty-title'));
-    record('庭前-空态标题', /还没有记下一笔/.test(emptyTitle), emptyTitle);
-    // 2.0.0 起空态主入口改成带字的「记下第一笔」，右下那颗「+」在庭前空态里收起，只留一个入口
+    record('临案-空态标题', /还没有记下一笔/.test(emptyTitle), emptyTitle);
+    // 2.0.0 起空态主入口改成带字的「记下第一笔」，右下那颗「+」在临案空态里收起，只留一个入口
     const ctaCount = (await page.$$('.empty-btn')).length;
     const sideCount = (await page.$$('.side-btn')).length;
-    record('庭前-空态只留一个新增入口', ctaCount === 1 && sideCount === 0,
+    record('临案-空态只留一个新增入口', ctaCount === 1 && sideCount === 0,
       '空态按钮 ' + ctaCount + ' / 悬浮按钮 ' + sideCount);
   } catch (e) {
-    record('庭前-空态标题', false, e.message);
+    record('临案-空态标题', false, e.message);
   }
 
   // 空态要在"剩下的屏幕"里站中间，不能贴顶。
@@ -1014,15 +1014,15 @@ async function suite(mp) {
     await sleep(1200);
     const page = await mp.currentPage();
     const onboard = await page.$('.onboard-card');
-    record('庭前-首次引导出现', !!onboard, onboard ? '已显示' : '未显示');
+    record('临案-首次引导出现', !!onboard, onboard ? '已显示' : '未显示');
     if (onboard) {
       await (await page.$('.onboard-btn')).tap();
       await sleep(600);
       const still = await page.$('.onboard-card');
-      record('庭前-引导可关闭', !still, still ? '仍显示' : '已关闭');
+      record('临案-引导可关闭', !still, still ? '仍显示' : '已关闭');
     }
   } catch (e) {
-    record('庭前-首次引导出现', false, e.message);
+    record('临案-首次引导出现', false, e.message);
   }
 
   // ---------------- 浮卡按钮轻点（手指抖动容错） ----------------
@@ -1052,14 +1052,14 @@ async function suite(mp) {
     await btn.touchend({ touches: [], changeTouches: tp(cx + 3, cy + 1) });
     await sleep(900);
     const d = await page.data();
-    record('庭前-浮卡按钮轻点可用（带 3px 抖动）',
+    record('临案-浮卡按钮轻点可用（带 3px 抖动）',
       d.deck.length === 1 && d.deckCurrent && d.deckCurrent.name === '轻点乙',
       'deck=' + d.deck.length + ' 当前=' + (d.deckCurrent && d.deckCurrent.name));
   } catch (e) {
-    record('庭前-浮卡按钮轻点可用（带 3px 抖动）', false, e.message);
+    record('临案-浮卡按钮轻点可用（带 3px 抖动）', false, e.message);
   }
 
-  // ---------------- 庭前-静置超过 5 条要全都能看到 ----------------
+  // ---------------- 临案-静置超过 5 条要全都能看到 ----------------
   // 首屏只渲染 5 条，靠触底再加载；5 条恰好装满一屏时页面滚不动、永远触不到底，
   // 第 6 条起就再也不会出现。这里塞 8 条，验证首屏会自己补到全部可见。
   try {
@@ -1077,7 +1077,7 @@ async function suite(mp) {
     const page = await mp.currentPage();
     const d = await page.data();
     const cards = await page.$$('.item');
-    record('庭前-静置超过 5 条全部加载',
+    record('临案-静置超过 5 条全部加载',
       d.list.length === 8 && d.displayList.length === 8 && cards.length === 8,
       'list=' + d.list.length + ' displayList=' + d.displayList.length + ' 卡片=' + cards.length);
 
@@ -1088,11 +1088,11 @@ async function suite(mp) {
     await sleep(2000);
     const d2 = await page.data();
     const cards2 = await page.$$('.item');
-    record('庭前-下拉刷新后不退回 5 条',
+    record('临案-下拉刷新后不退回 5 条',
       d2.displayList.length === 8 && cards2.length === 8,
       'displayList=' + d2.displayList.length + ' 卡片=' + cards2.length);
   } catch (e) {
-    record('庭前-静置超过 5 条全部加载', false, e.message);
+    record('临案-静置超过 5 条全部加载', false, e.message);
   }
 
   // ---------------- 异常数据与越界参数（独立测试后补的三条） ----------------
@@ -1155,11 +1155,11 @@ async function suite(mp) {
     const page = await mp.currentPage();
     const cards = await page.$$('.item');
     const emptyTitle = await page.$('.empty-title');
-    record('庭前-坏条目被跳过、正常记录照常显示',
+    record('临案-坏条目被跳过、正常记录照常显示',
       cards.length === 1 && !emptyTitle,
       '卡片=' + cards.length + ' 空态=' + (emptyTitle ? '有' : '无') + ' 异常=' + (excs[0] || '无'));
   } catch (e) {
-    record('庭前-坏条目被跳过、正常记录照常显示', false, e.message);
+    record('临案-坏条目被跳过、正常记录照常显示', false, e.message);
   }
 
   // ---------------- 角标：到期数跨 tab 同步 ----------------
@@ -1338,8 +1338,32 @@ async function suite(mp) {
     });
     record('底栏-八个图标齐全且 81×81', problems.length === 0 && checked === 8,
       problems.length ? problems.join('；') : '共 ' + checked + ' 个');
+    // 栏名改一次要动 app.json、两个页面 json、关于页文案四处，漏一处就对不上
+    const texts = tabs.map((t) => t.text).join('/');
+    record('底栏-四栏名字', texts === '临案/素念/拾遗/檐下', texts || '无');
   } catch (e) {
     record('底栏-八个图标齐全且 81×81', false, e.message);
+  }
+
+  // ---------------- 檐下：檐口线在且是细线 ----------------
+  try {
+    await mp.callWxMethod('setStorageSync', 'onboardDone', 1);
+    await mp.callWxMethod('switchTab', { url: '/pages/mine/mine' });
+    await sleep(1600);
+    const page = await mp.currentPage();
+    const eave = await page.$('.eave');
+    let detail = '无';
+    let ok = false;
+    if (eave) {
+      const box = await eave.size();
+      const line = await page.$('.eave-line');
+      const lineBox = line ? await line.size() : null;
+      ok = !!box && box.height > 4 && box.height < 30 && !!lineBox && lineBox.width > 200;
+      detail = box ? ('高 ' + Math.round(box.height) + 'px 线宽 ' + (lineBox ? Math.round(lineBox.width) : 0) + 'px') : '量不到';
+    }
+    record('檐下-檐口线在且细', ok, detail);
+  } catch (e) {
+    record('檐下-檐口线在且细', false, e.message);
   }
 
   // 清场

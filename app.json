@@ -24,13 +24,13 @@
     "backgroundColor": "@tabBg",
     "borderStyle": "@tabBorder",
     "list": [
-      { "pagePath": "pages/index/index",  "text": "庭前",
+      { "pagePath": "pages/index/index",  "text": "临案",
         "iconPath": "images/tab_home.png",  "selectedIconPath": "images/tab_home_on.png" },
       { "pagePath": "pages/analysis/analysis", "text": "素念",
         "iconPath": "images/tab_analysis.png", "selectedIconPath": "images/tab_analysis_on.png" },
       { "pagePath": "pages/trash/trash",   "text": "拾遗",
         "iconPath": "images/tab_trash.png", "selectedIconPath": "images/tab_trash_on.png" },
-      { "pagePath": "pages/mine/mine",     "text": "吾庐",
+      { "pagePath": "pages/mine/mine",     "text": "檐下",
         "iconPath": "images/tab_mine.png",  "selectedIconPath": "images/tab_mine_on.png" }
     ]
   },

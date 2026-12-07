@@ -1,5 +1,17 @@
 /* pages/mine/mine.wxss */
 
+/* 檐口：一条 2rpx 横线，两端各接一小段斜着挑起来的翘角。
+   翘角用 2rpx 的实心条（不是描边盒），绕内侧端点旋转，接缝正好落在横线两端；
+   颜色取 --n-200，比 --line 重半档，浅深两种底上都看得见又不抢第一张卡 */
+.eave {
+  display: flex; align-items: flex-end;
+  height: 30rpx; margin: 0 56rpx 30rpx;
+}
+.eave-line { flex: 1; height: 2rpx; background: var(--n-200); }
+.eave-end { width: 40rpx; height: 2rpx; background: var(--n-200); }
+.eave-end-l { transform: rotate(-20deg); transform-origin: right center; }
+.eave-end-r { transform: rotate(20deg); transform-origin: left center; }
+
 /* 头像卡 */
 .me {
   display: flex; align-items: center;

@@ -154,9 +154,9 @@
 </view>
 
 <!-- 右下角只留一颗「+」：写在 .page 之外，fixed 才是相对屏幕，滚动不会带走。
-     回到顶部不再占位，改成再点一下底栏「庭前」（见 index.js 的 onTabItemTap） -->
+     回到顶部不再占位，改成再点一下底栏「临案」（见 index.js 的 onTabItemTap） -->
 <view class="side-btns">
-  <!-- 庭前空态里已经有带字的「记下第一笔」，这里的「+」就收起来，免得两个入口抢同一件事 -->
+  <!-- 临案空态里已经有带字的「记下第一笔」，这里的「+」就收起来，免得两个入口抢同一件事 -->
   <view class="side-btn" wx:if="{{!(tab === 'cooling' && displayList.length === 0)}}"
         bindtap="goAdd" aria-role="button" aria-label="记一条">
     <image class="side-icon" src="/images/icon_plus.png" mode="aspectFit" />
