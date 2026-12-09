@@ -186,7 +186,7 @@ Page(theme.mixin({
     if (!item) return;
     const decidedAt = Date.now();
     // 写失败就别报「又忍住一件」：刷新后那条还在静置栏，提示会和事实相反
-    if (!store.update(id, { state: 'skipped', decidedAt })) {
+    if (!store.update(id, { state: 'skipped', decidedAt, priorState: '' })) {
       wx.showToast({ title: '没记上，本地空间可能不足', icon: 'none' });
       return;
     }
@@ -212,7 +212,7 @@ Page(theme.mixin({
       success: (res) => {
         if (!res.confirm) return;
         const now = Date.now();
-        if (!store.update(id, { state: 'cooling', endTime: now + ADD_DAYS * DAY_MS, decidedAt: 0 })) {
+        if (!store.update(id, { state: 'cooling', endTime: now + ADD_DAYS * DAY_MS, decidedAt: 0, priorState: '' })) {
           wx.showToast({ title: '放回失败，本地空间可能不足', icon: 'none' });
           return;
         }
@@ -490,7 +490,7 @@ Page(theme.mixin({
     const it = this.data.deckCurrent;
     if (!it) return;
     // 同「我没买」：写失败时不能装作记下了
-    if (!store.update(it.id, { state: 'skipped', decidedAt: Date.now() })) {
+    if (!store.update(it.id, { state: 'skipped', decidedAt: Date.now(), priorState: '' })) {
       wx.showToast({ title: '没记上，本地空间可能不足', icon: 'none' });
       return;
     }
@@ -505,7 +505,7 @@ Page(theme.mixin({
   deckBought() {
     const it = this.data.deckCurrent;
     if (!it) return;
-    if (!store.update(it.id, { state: 'bought', decidedAt: Date.now() })) {
+    if (!store.update(it.id, { state: 'bought', decidedAt: Date.now(), priorState: '' })) {
       wx.showToast({ title: '没记上，本地空间可能不足', icon: 'none' });
       return;
     }

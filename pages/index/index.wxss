@@ -372,8 +372,10 @@
   font-variant-numeric: tabular-nums;
 }
 .deck-qty { margin-left: 8rpx; font-size: 24rpx; color: var(--n-400); }
-/* 没填价格的按 ¥0 展示，压暗一点，不和真实价格抢眼 */
-.deck-price-zero { color: var(--n-400); font-size: 32rpx; }
+/* 没填价格的显示「未填价格」，不显示 ¥0。
+   「¥0」在「省下 ¥X」的语境里读起来像「省了 0 元」，比不显示更糟；
+   字号也要落回正文字号，否则四个字会跟 ¥599 一样重。 */
+.deck-price-zero { color: var(--n-400); font-size: 26rpx; font-weight: 400; }
 .deck-meta { margin-top: 6rpx; font-size: 23rpx; color: var(--a-700); }
 .deck-btns { display: flex; margin-top: 22rpx; }
 .deck-btn {

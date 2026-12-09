@@ -278,6 +278,70 @@ eq('清空后列表为空', store.getAll().length, 0);
 eq('更新不存在的 id', store.update('nope', { name: 'x' }), false);
 eq('按 id 查询不存在', store.getById('nope'), undefined);
 
+// ================= 拾遗不影响成绩 =================
+console.log('拾遗：移进去不等于没发生过');
+reset();
+store.add({ id: 'k1', name: '已忍住的', price: 300, qty: 2, state: 'skipped', createTime: now - DAY, endTime: now - DAY, decidedAt: now - DAY });
+store.add({ id: 'k2', name: '已买的', price: 800, state: 'bought', createTime: now - DAY, endTime: now - DAY, decidedAt: now - DAY });
+store.add({ id: 'k3', name: '还在冷静的', price: 500, state: 'cooling', createTime: now, endTime: now + DAY });
+eq('忍住两件前的累计省下', store.getStats().saved, 600);
+eq('忍住件数', store.getStats().skipped, 1);
+eq('已买件数', store.getStats().bought, 1);
+
+store.trash('k1');
+eq('移入拾遗仍记 priorState', store.getById('k1').priorState, 'skipped');
+eq('移入拾遗后累计省下不变', store.getStats().saved, 600);
+eq('移入拾遗后忍住件数不变', store.getStats().skipped, 1);
+eq('移入拾遗后连续天数仍算', store.getStreak().longest, 1);
+eq('移入拾遗后本月战绩仍算', store.getMonthStats(now).saved, 600);
+eq('分析页分类偏好仍算这一件', store.getInsights(now).categories.reduce((n, c) => n + c.count, 0) >= 2, true);
+eq('计入口径读作 skipped', store.countedState(store.getById('k1')), 'skipped');
+eq('拾遗里的记录仍可查询', store.getByState('trashed').length, 1);
+
+store.trash('k2');
+eq('已买移入拾遗仍计 bought', store.getStats().bought, 1);
+store.trash('k3');
+eq('还在冷静的记录移入拾遗不计成绩', store.countedState(store.getById('k3')), 'trashed');
+
+// 彻底删除才是真的不算
+store.destroy('k1');
+eq('彻底删除后累计省下回落', store.getStats().saved, 0);
+eq('彻底删除后忍住件数回落', store.getStats().skipped, 0);
+
+// 还原则回到账面
+reset();
+store.add({ id: 'r1', name: 'r', price: 120, state: 'skipped', createTime: now - DAY, endTime: now - DAY, decidedAt: now - DAY });
+store.trash('r1');
+store.update('r1', { state: 'cooling', endTime: now + 3 * DAY, decidedAt: 0, trashedAt: 0, priorState: '' });
+eq('还原后 priorState 清空', store.getById('r1').priorState, '');
+eq('还原后不再计入成就', store.getStats().skipped, 0);
+
+// 老数据：没有 priorState 的 trashed 记录，按老口径不计
+reset();
+store.add({ id: 'old', name: 'old', price: 999, state: 'trashed', createTime: now, endTime: now, trashedAt: now });
+eq('老数据没有 priorState 不计', store.countedState(store.getById('old')), 'trashed');
+eq('老数据累计省下为 0', store.getStats().saved, 0);
+
+// 重复移入不覆盖原来记下的状态
+reset();
+store.add({ id: 'dup', name: 'd', price: 50, state: 'skipped', createTime: now, endTime: now, decidedAt: now });
+store.trash('dup');
+store.trash('dup');
+eq('重复移入仍保留 skipped', store.getById('dup').priorState, 'skipped');
+eq('重复移入累计省下不丢', store.getStats().saved, 50);
+
+// ================= 默认冷静期档位 =================
+console.log('默认档位：记住上次选的');
+reset();
+eq('出厂默认是 3 天档', store.getProfile().defaultDuration, 1);
+store.saveProfile({ defaultDuration: 3 });
+eq('写入后读回', store.getProfile().defaultDuration, 3);
+eq('写档位不影响昵称', store.getProfile().nickname, '');
+store.saveProfile({ nickname: '月白' });
+eq('写昵称不冲掉档位', store.getProfile().defaultDuration, 3);
+reset();
+eq('清空后回到出厂档', store.getProfile().defaultDuration, 1);
+
 // ================= 到期计数 =================
 console.log('到期：待决定的件数');
 reset();

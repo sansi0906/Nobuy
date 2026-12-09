@@ -170,7 +170,7 @@ Page(theme.mixin({
     if (!item) return;
     const savedMoney = store.validPrice(item.price) * store.qtyOf(item);
     const decidedAt = Date.now();
-    if (!store.update(item.id, { state: 'skipped', decidedAt })) {
+    if (!store.update(item.id, { state: 'skipped', decidedAt, priorState: '' })) {
       wx.showToast({ title: '没记上，本地空间可能不足', icon: 'none' });
       return;
     }
@@ -282,7 +282,8 @@ Page(theme.mixin({
           // 写失败要说出来：原来不管成败都 load()，页面还是「留待来日」，
           // 用户会以为按钮没反应，再点一次还是没反应
           if (!store.update(this.data.id, {
-            state: 'cooling', endTime: now + ADD_DAYS * DAY_MS, decidedAt: 0
+            state: 'cooling', endTime: now + ADD_DAYS * DAY_MS, decidedAt: 0,
+            trashedAt: 0, priorState: ''
           })) {
             wx.showToast({ title: '恢复失败，本地空间可能不足', icon: 'none' });
             return;

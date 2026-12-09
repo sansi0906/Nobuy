@@ -284,7 +284,8 @@ async function suite(mp) {
     record('临案-浮动卡三个操作', deckBtns.length === 2 && /待从容/.test(deckLater),
       '按钮=' + deckBtns.length + ' / ' + deckLater);
 
-    // 价格位常显：没填价格的走 ¥0，不再整块消失（曾只剩一个 ×N 让人摸不着头脑）
+    // 价格位常显：有价格就写「¥数字」，没价格写「未填价格」（不再显示 ¥0——
+    // ¥0 在「省下 ¥X」的语境里会被读成「省了 0 元」，比不显示更糟）
     const deckPrice = await page.$('.deck-price');
     const priceText = await textOf(deckPrice);
     record('临案-浮卡价格位常显', /^¥/.test(priceText), priceText);
@@ -1396,6 +1397,76 @@ async function suite(mp) {
     record('临案-浮卡显示件数', /×3|3/.test(qtyText || ''), '件数位=' + (qtyText || '无'));
   } catch (e) {
     record('临案-浮卡报省下按单价×件数', false, e.message);
+  }
+
+  // ---------------- 未填价格的浮卡：写「未填价格」，不是 ¥0 ----------------
+  try {
+    await mp.callWxMethod('setStorageSync', 'wishList', [
+      { id: 'e2e_noprice', name: '没写价钱', price: 0, qty: 1, remark: '', category: '家居',
+        state: 'cooling', createTime: now - 5 * DAY, endTime: now - 2 * DAY }
+    ]);
+    await mp.callWxMethod('setStorageSync', 'deckLater', '');
+    await mp.reLaunch('/pages/index/index');
+    await sleep(1200);
+    const page = await mp.currentPage();
+    const priceText = await textOf(await page.$('.deck-price'));
+    record('临案-未填价格写「未填价格」',
+      /未填价格/.test(priceText || '') && !/¥/.test(priceText || ''), priceText);
+  } catch (e) {
+    record('临案-未填价格写「未填价格」', false, e.message);
+  }
+
+  // ---------------- 冷静期档位：记住上次选的那一档 ----------------
+  try {
+    await mp.callWxMethod('setStorageSync', 'userProfile', { defaultDuration: 1 });
+    const add = await openPage(mp, '/pages/add/add', '.dur-pill');
+    const pills = await add.$$('.dur-pill');
+    let p3 = null, p7 = null;
+    for (const el of pills) {
+      const t = await textOf(el);
+      if (/^3\s*天/.test(t)) p3 = el;
+      if (/^7\s*天/.test(t)) p7 = el;
+    }
+    const c3 = p3 ? await p3.attribute('class') : '';
+    record('新增-默认档取自存档', /dur-active/.test(c3 || ''), '3天 class=' + c3);
+    if (!p7) throw new Error('未找到 7 天档');
+    await p7.tap();
+    await sleep(300);
+    const inputs = await add.$$('.field-input');
+    await inputs[0].input('E2E 记档');
+    await sleep(200);
+    await (await add.$('.btn-primary')).tap();
+    await sleep(1100);
+
+    const add2 = await openPage(mp, '/pages/add/add', '.dur-pill');
+    const pills2 = await add2.$$('.dur-pill');
+    let p7b = null;
+    for (const el of pills2) { if (/^7\s*天/.test(await textOf(el))) { p7b = el; break; } }
+    const c7 = p7b ? await p7b.attribute('class') : '';
+    record('新增-记住上次选的 7 天', /dur-active/.test(c7 || ''), '7天 class=' + c7);
+  } catch (e) {
+    record('新增-记住上次选的 7 天', false, e.message);
+  }
+
+  // ---------------- 拾遗只是「暂时看不到」，不扣成绩 ----------------
+  // 一条已经忍住的记录被移进拾遗，累计省下与成就仍要算它；
+  // 另一条没有 priorState 的老数据（彻底删过的）不算。
+  try {
+    await mp.callWxMethod('setStorageSync', 'wishList', [
+      { id: 'e2e_tr_keep', name: '拾遗里的忍住', price: 300, qty: 1, remark: '', category: '家居',
+        state: 'trashed', priorState: 'skipped', createTime: now - 4 * DAY, endTime: now - 3 * DAY,
+        decidedAt: now - 3 * DAY, trashedAt: now - DAY },
+      { id: 'e2e_tr_gone', name: '彻底删了', price: 500, qty: 1, remark: '', category: '数码',
+        state: 'trashed', createTime: now - 4 * DAY, endTime: now - 3 * DAY, trashedAt: now - DAY }
+    ]);
+    await mp.reLaunch('/pages/achievements/achievements');
+    await sleep(1200);
+    const ach = await mp.currentPage();
+    const money = await textOf(await ach.$('.metric-money'));
+    record('檐下-拾遗里的忍住仍计入累计省下',
+      /300/.test(money || '') && !/500/.test(money || ''), money);
+  } catch (e) {
+    record('檐下-拾遗里的忍住仍计入累计省下', false, e.message);
   }
 
   // 清场

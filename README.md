@@ -25,8 +25,8 @@ node tools/check_wxml.js      # WXML 标签闭合
 node tools/xref.js            # 页面/组件引用与事件绑定交叉检查
 node tools/contrast.js        # 对比度门槛（23 组配对）
 node tools/navtitle.js        # tabBar 文案与各页导航标题一字不差
-node tools/test_storage.js    # 数据层单测（220 条）
-node tools/e2e.js             # 界面级全流程（122 条，跑完不关开发者工具）
+node tools/test_storage.js    # 数据层单测（246 条）
+node tools/e2e.js             # 界面级全流程（126 条，跑完不关开发者工具）
 ```
 
 端口没起来时先 `cli.bat auto --project . --auto-port 9420`；e2e 跑完想复用窗口就别加 `--quit`。

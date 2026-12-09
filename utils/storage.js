@@ -36,7 +36,21 @@ function update(id, patch) {
 }
 // 移入拾遗：把写入结果交回调用方。原来这里吞掉了 update 的返回值，
 // 本地空间满时界面照样弹「已移入拾遗」，而那条记录其实还在列表上。
-function trash(id) { return update(id, { state: 'trashed', trashedAt: Date.now() }); }
+//
+// 同时记下进来之前是什么状态。拾遗不是「没发生过」——一条已经忍住的记录被扔进拾遗，
+// 它的件数与金额仍要留在成就和「累计省下」里；只有彻底删除才算真的不算。
+// 原来直接改成 trashed，统计函数一律只看 state === 'skipped'，于是一删就把成绩扣掉了。
+function trash(id) {
+  const it = getById(id);
+  if (!it) return false;
+  const prev = it.state || 'cooling';
+  return update(id, {
+    state: 'trashed',
+    trashedAt: Date.now(),
+    // 已经在拾遗里再点一次删除，沿用原来记下的状态，不覆盖成 trashed
+    priorState: prev === 'trashed' ? (it.priorState || '') : prev
+  });
+}
 function destroy(id) {
   return write(KEY, getAll().filter(it => it.id !== id));
 }
@@ -66,12 +80,25 @@ function clearTrashed() {
   return write(KEY, getAll().filter(it => it.state !== 'trashed'));
 }
 
+// 统计时该把它算成什么状态。
+// 拾遗只影响「看不看得到」，不影响「算不算」：移入拾遗前已经记住／已买的，仍按原状态计入。
+// 彻底删除（destroy / clearTrashed）后记录不在库里，自然不再计入。
+// 老数据没有 priorState，按 trashed 处理，行为和以前一样。
+function countedState(it) {
+  const s = (it && it.state) || 'cooling';
+  if (s === 'trashed') {
+    const p = it.priorState;
+    if (p === 'skipped' || p === 'bought') return p;
+  }
+  return s;
+}
+
 // 统计：忍住件数、已买件数、忍住的总金额
 function getStats() {
   const all = getAll();
   let skipped = 0, bought = 0, saved = 0;
   all.forEach(it => {
-    const s = it.state || 'cooling';
+    const s = countedState(it);
     if (s === 'skipped') {
       skipped++;
       saved += validPrice(it.price) * qtyOf(it);
@@ -332,7 +359,7 @@ function decidedTs(it) {
 function getStreak() {
   const days = {};
   getAll().forEach(it => {
-    if (it.state !== 'skipped') return;
+    if (countedState(it) !== 'skipped') return;
     const ts = decidedTs(it);
     if (ts) days[dayNum(dayKey(ts))] = true;
   });
@@ -360,7 +387,7 @@ function getMonthStats(now) {
   const start = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
   let skipped = 0, saved = 0;
   getAll().forEach(it => {
-    if (it.state !== 'skipped') return;
+    if (countedState(it) !== 'skipped') return;
     if (decidedTs(it) < start) return;
     skipped++;
     saved += validPrice(it.price) * qtyOf(it);
@@ -709,7 +736,8 @@ function promoNote(days) {
 
 function getInsights(now) {
   now = now || Date.now();
-  const all = getAll().filter(it => it.state !== 'trashed');
+  // 分类偏好和件数口径跟 getStats 一致：移入拾遗但已经记住的，仍算一件
+  const all = getAll().filter(it => countedState(it) !== 'trashed');
   const stats = getStats();
   const monthStats = getMonthStats(now);
   const total = all.length;
@@ -840,7 +868,7 @@ function getDueInfo(now) {
 
 module.exports = {
   getAll, getById, add, update, trash, destroy, clearAll,
-  getByState, getTrashed, getStats, clearTrashed,
+  getByState, getTrashed, getStats, clearTrashed, countedState,
   getDueInfo,
   createId, DURATIONS,
   formatCountdown, formatDateTime, formatHoldText,

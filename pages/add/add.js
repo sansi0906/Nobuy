@@ -221,6 +221,10 @@ Page(theme.mixin({
     }
 
     wx.showToast({ title: '已记下，冷静一下再决定', icon: 'none' });
+    // 记住这一档，下次进来默认停在这里。
+    // 只记索引不记小时数：档位表以后怎么调，老值都能对上；
+    // onLoad 里已经夹过范围，这里不会把越界值写进去。
+    store.saveProfile({ defaultDuration: this.data.selected });
     this._saved = true;   // 从此这页只剩「退回去」这一件事，onCancel 不必再问
     setTimeout(() => wx.navigateBack(), 600);
   }

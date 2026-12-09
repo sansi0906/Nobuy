@@ -111,7 +111,7 @@
     </view>
     <view class="deck-name">{{deckCurrent.name}}</view>
     <view class="deck-money">
-      <view class="deck-price {{deckCurrent.hasPrice ? '' : 'deck-price-zero'}}">¥{{deckCurrent.priceText}}</view>
+      <view class="deck-price {{deckCurrent.hasPrice ? '' : 'deck-price-zero'}}">{{deckCurrent.hasPrice ? '¥' + deckCurrent.priceText : '未填价格'}}</view>
       <view class="deck-qty" wx:if="{{deckCurrent.qtyText}}">{{deckCurrent.qtyText}}</view>
     </view>
     <view class="deck-meta">{{deckCurrent.overdueText}}</view>
