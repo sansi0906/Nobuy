@@ -2,7 +2,7 @@
 
 只放文档、样张与留档素材。**小程序运行不读这里任何文件**，`app.json` 的 `packOptions.ignore` 已把 `docs` 排除出上传包。
 
-2026-12-08 做过一次清仓：v2–v6 的拼图、历代中间过程截图、被否掉的 logo 方案与一次性脚本已移出项目，打包在 `E:\itsme\_NoBuy-archive-20261208.zip`（24.4MB）。要追溯就解压那份，不在项目里常驻。
+2026-12-08 做过一次清仓：v2–v6 的拼图、历代中间过程截图、被否掉的 logo 方案与一次性脚本已移出项目。其中 66 个文件仍在 git 历史里（`git checkout 9339d6a^ -- docs/shots/archive docs/brand/archive tools/archive` 可取回）；16 个旧 logo 候选稿从未入库，单独留在 `E:\itsme\_NoBuy-旧logo候选-20261210\`（3.4MB）。原先那份 24.4MB 备份包已于 2026-12-10 删除。
 
 ## 现在的
 
