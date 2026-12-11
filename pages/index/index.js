@@ -334,8 +334,8 @@ Page(theme.mixin({
 
     const emptyTitles = {
       cooling: '案上还空着',
-      skipped: '还没有哪一件留待来日',
-      bought:  '还没有哪一件遂了心意'
+      skipped: '来日还空着',
+      bought:  '这栏还空着'
     };
 
     const month = store.getMonthStats(now);
