@@ -209,7 +209,7 @@ Page(theme.mixin({
       daysText: holdText,
       category: item.category || store.getFallback(),
       itemName: item.name,
-      qrPath: '/images/miniprogram_qr_pad.png',
+      qrPath: '/images/qr_card.png',
       logoPath: '/images/logo.png'
     };
   },

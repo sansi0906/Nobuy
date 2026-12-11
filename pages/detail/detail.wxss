@@ -117,7 +117,7 @@
   left: -2000px;
   top: 0;
   width: 540px;
-  height: 720px;
+  height: 600px;
 }
 .card-mask {
   position: fixed; left: 0; right: 0; top: 0; bottom: 0;
@@ -132,13 +132,13 @@
 }
 .card-box { width: 600rpx; display: flex; flex-direction: column; align-items: center; }
 .card-loading {
-  width: 600rpx; height: 800rpx;
+  width: 600rpx; height: 667rpx;
   display: flex; align-items: center; justify-content: center;
   background: var(--n-0); border-radius: 16rpx;
   font-size: 26rpx; color: var(--ink-2);
 }
 .card-img {
-  width: 600rpx; height: 800rpx;
+  width: 600rpx; height: 667rpx;
   border-radius: 16rpx;
   background: var(--n-0);
   box-shadow: 0 24rpx 64rpx rgba(0, 0, 0, 0.18);

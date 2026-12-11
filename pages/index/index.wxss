@@ -115,8 +115,9 @@
   position: fixed;
   left: -2000px;
   top: 0;
+  /* 离屏画布只作占位，实际像素由 card.js 的 1080×1200 决定，这里保持同比例免得撑出布局高度 */
   width: 540px;
-  height: 720px;
+  height: 600px;
 }
 .card-mask {
   position: fixed; left: 0; right: 0; top: 0; bottom: 0;
@@ -142,8 +143,8 @@
 }
 .card-img {
   width: 600rpx; height: auto;
-  /* 3:4 成品，短屏时按宽度等比缩小，避免图片被拉成白边信箱或压扁 */
-  max-width: calc((100vh - 360rpx) * 0.75);
+  /* 9:10 成品，短屏时按宽度等比缩小，避免图片被拉成白边信箱或压扁 */
+  max-width: calc((100vh - 360rpx) * 0.9);
   border-radius: 24rpx;
   background: var(--n-0);
   box-shadow: 0 24rpx 64rpx rgba(0, 0, 0, 0.18);

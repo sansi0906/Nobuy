@@ -1,12 +1,13 @@
 // utils/card.js
-// 「又忍住一件」成果卡：canvas 2d 画 1080×1440 竖图，
+// 「又忍住一件」成果卡：canvas 2d 画 1080×1200 竖图，
 // 交给 wx.showShareImageMenu 直接转发（不需要相册授权、不上传服务器）。
 //
 // 版面是「杂志左对齐」：120 的安全边、960 的版心右界，信息按列对齐。
-// 金额是唯一的大字，其余全是灰阶小字，字号比例 168 : 44 : 30 : 24。
+// 从 1440 收到 1200 是因为三列数据撤掉以后，3:4 的下半截空出了三百多像素，
+// 内容撑不住那么长的一张纸；9:10 让上下留白（logo 到首行 112、名字到码 188）接近对称。
 
 const W = 1080;
-const H = 1440;
+const H = 1200;
 const PAD = 120;
 const RIGHT = W - PAD; // 960
 
@@ -110,60 +111,56 @@ async function paint(canvas, ctx, opt) {
   // 改成一句话打头，钱跟在后面当注脚——金额再大也是「钱还在」，不是「我赢了」。
   const { lead, tail } = buildLines(opt);
 
-  const size1 = fitFont(ctx, lead, 84, RIGHT - PAD, 500);
+  const size1 = fitFont(ctx, lead, 96, RIGHT - PAD, 500);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = COLORS.ink;
   ctx.font = '500 ' + size1 + 'px ' + FONT;
-  ctx.fillText(lead, PAD, 412);
+  ctx.fillText(lead, PAD, 396);
 
   const tailPlain = tail.map(s => s.text).join('');
-  const size2 = fitFont(ctx, tailPlain, 84, RIGHT - PAD, 500);
-  drawSegs(ctx, tail.map(s => Object.assign({}, s, { size: size2 })), PAD, 510);
+  const size2 = fitFont(ctx, tailPlain, 96, RIGHT - PAD, 500);
+  drawSegs(ctx, tail.map(s => Object.assign({}, s, { size: size2 })), PAD, 508);
 
   // 原来这里是三列「件数 / 冷静了 / 分类」的表格，像报价单；
-  // 合成一行小结，信息一条不少，表格感没了
+  // 合成一行小结，信息一条不少，表格感没了。字号提到 44、颜色从 ink3 升到 ink2：
+  // 96 的大字和 26 的署名之间原来没有中间层，整张卡只有「很大」和「很小」两档。
   const bits = [];
   if (opt.daysText) bits.push('冷静了 ' + opt.daysText);
   if (opt.qtyText) bits.push(opt.qtyText);
   if (opt.category) bits.push(opt.category);
   ctx.textAlign = 'left';
-  ctx.fillStyle = COLORS.ink3;
-  ctx.font = '400 32px ' + FONT;
-  ctx.fillText(bits.join(' · '), PAD, 588);
+  ctx.fillStyle = COLORS.ink2;
+  ctx.font = '400 44px ' + FONT;
+  ctx.fillText(bits.join(' · '), PAD, 592);
 
-  // 细线
-  ctx.strokeStyle = COLORS.line;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(PAD, 668);
-  ctx.lineTo(RIGHT, 668);
-  ctx.stroke();
-
-  // 记录名（有才画）
+  // 记录名（有才画）。原来这里还有一条细线，把「事实」和「名字」切开；
+  // 三列数据撤掉之后线就没有对面可对，只留下一条无主的横线，删掉更静。
   if (opt.itemName) {
     ctx.fillStyle = COLORS.ink2;
-    ctx.font = '400 32px ' + FONT;
+    ctx.font = '400 34px ' + FONT;
     const name = clipChars(opt.itemName, 16);
-    ctx.fillText('— ' + name, PAD, 744);
+    ctx.fillText('— ' + name, PAD, 676);
   }
 
-  // 底部：左边一句 + 品牌，右下角小程序码（带静区，扫得出来）
+  // 底部是落款区：左下两行（一句机制 + 署名），右下小程序码。
+  // 那句「想买的东西，先放一放再说」原本和主句「没有一时冲动下单」撞在同一层意思上，
+  // 现在换成说机制的一句话，不再重复「别冲动」，也给看图的人一个「这是干什么用的」的答案。
   ctx.fillStyle = COLORS.ink2;
-  ctx.font = '400 30px ' + FONT;
-  ctx.fillText('想买的东西，先放一放再说', PAD, 1190);
+  ctx.font = '400 28px ' + FONT;
+  ctx.fillText('想买的，先放几天', PAD, 1012);
 
   ctx.fillStyle = COLORS.ink3;
   ctx.font = '400 26px ' + FONT;
-  ctx.fillText('念起且缓', PAD, 1262);
+  ctx.fillText('念起且缓', PAD, 1128);
 
-  const qr = await loadImage(canvas, opt.qrPath || '/images/miniprogram_qr_pad.png');
+  const qr = await loadImage(canvas, opt.qrPath || '/images/qr_card.png');
   if (qr) {
     ctx.textAlign = 'right';
     ctx.fillStyle = COLORS.ink3;
     ctx.font = '400 22px ' + FONT;
-    ctx.fillText('微信扫码打开', RIGHT, 1054);
-    ctx.drawImage(qr, RIGHT - 288, 1078, 288, 288);
+    ctx.fillText('微信扫码打开', RIGHT, 840);
+    ctx.drawImage(qr, RIGHT - 288, 864, 288, 288);
   }
 }
 
