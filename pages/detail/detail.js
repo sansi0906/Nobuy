@@ -186,7 +186,7 @@ Page(theme.mixin({
   },
 
   // ---- 成果卡 ----
-  // 金额拆成整数与小数两段：整数 168 号字，小数 96 号字（报价单式排版）
+  // 金额拆成整数段与小数段（万/亿整体留在整数段），卡片拼句子时再决定要不要补「块」
   moneyParts(v) {
     const text = store.formatMoney(v);
     if (/万|亿|—/.test(text)) return { whole: text, dec: '' };
@@ -204,6 +204,7 @@ Page(theme.mixin({
       moneyWhole: parts.whole,
       moneyDec: parts.dec,
       dateText: dateText(decidedAt).replace(/-/g, '.'),
+      qty: store.qtyOf(item),
       qtyText: store.qtyOf(item) + ' 件',
       daysText: holdText,
       category: item.category || store.getFallback(),

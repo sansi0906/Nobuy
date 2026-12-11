@@ -25,7 +25,7 @@ node tools/check_wxml.js      # WXML 标签闭合
 node tools/xref.js            # 页面/组件引用与事件绑定交叉检查
 node tools/contrast.js        # 对比度门槛（23 组配对）
 node tools/navtitle.js        # tabBar 文案与各页导航标题一字不差
-node tools/test_storage.js    # 数据层单测（246 条）
+node tools/test_storage.js    # 数据层单测（255 条）
 node tools/e2e.js             # 界面级全流程（126 条，跑完不关开发者工具）
 ```
 

@@ -598,5 +598,22 @@ api.setStorageSync('wishList', [{ id: 'mine', name: '我自己的', state: 'cool
 eq('演示-已有清单不覆盖', demoLib.maybeSeedDemo('develop', api), false);
 eq('演示-已有清单原样保留', api.bag.wishList.length, 1);
 
+// ================= 成果卡文案 =================
+// 卡片是 canvas 画的，像素断言不了；但「说什么话」能测
+console.log('\n成果卡：两行文案');
+const card = require(path.join(__dirname, '..', 'utils', 'card.js'));
+const linesOf = opt => card.buildLines(opt);
+const joinTail = opt => linesOf(opt).tail.map(s => s.text).join('');
+
+eq('有金额-首行说人话', linesOf({ hasMoney: true, moneyWhole: '300' }).lead, '没有一时冲动下单');
+eq('有金额-次行带钱', joinTail({ hasMoney: true, moneyWhole: '300' }), '300 块还稳稳在兜里~');
+eq('有金额-小数照写', joinTail({ hasMoney: true, moneyWhole: '148', moneyDec: '.88' }), '148.88 块还稳稳在兜里~');
+eq('万单位不叠「块」', joinTail({ hasMoney: true, moneyWhole: '1.23万' }), '1.23万 还稳稳在兜里~');
+eq('亿单位不叠「块」', joinTail({ hasMoney: true, moneyWhole: '2亿' }), '2亿 还稳稳在兜里~');
+eq('多件先说件数', joinTail({ hasMoney: true, moneyWhole: '300', qty: 3 }), '3 件共 300 块，都还在兜里~');
+eq('一件按单件句', joinTail({ hasMoney: true, moneyWhole: '300', qty: 1 }), '300 块还稳稳在兜里~');
+eq('无金额只提钱没动', joinTail({ hasMoney: false }), '钱还稳稳在兜里~');
+eq('金额 0 同无金额', joinTail({ hasMoney: false, moneyWhole: '0' }), '钱还稳稳在兜里~');
+
 console.log('\n' + (fail === 0 ? '全部通过' : fail + ' 项失败') + '：' + pass + ' 通过 / ' + fail + ' 失败');
 process.exit(fail === 0 ? 0 : 1);

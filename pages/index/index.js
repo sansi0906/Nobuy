@@ -242,6 +242,7 @@ Page(theme.mixin({
       moneyWhole: parts.whole,
       moneyDec: parts.dec,
       dateText: dateText(decidedAt).replace(/-/g, '.'),
+      qty: store.qtyOf(item),
       qtyText: store.qtyOf(item) + ' 件',
       daysText: holdText,
       category: item.category || store.getFallback(),
