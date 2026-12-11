@@ -983,7 +983,7 @@ async function suite(mp) {
     const page = await openPage(mp, '/pages/index/index', '.empty');
     const emptyTitle = await textOf(await page.$('.empty-title'));
     record('临案-空态标题', /案上还空着/.test(emptyTitle), emptyTitle);
-    // 2.0.0 起空态主入口改成带字的「记下第一笔」，右下那颗「+」在临案空态里收起，只留一个入口
+    // 2.0.0 起空态主入口是带字的「落笔」，右下那颗「+」在临案空态里收起，只留一个入口
     const ctaCount = (await page.$$('.empty-btn')).length;
     const sideCount = (await page.$$('.side-btn')).length;
     record('临案-空态只留一个新增入口', ctaCount === 1 && sideCount === 0,
@@ -1305,7 +1305,7 @@ async function suite(mp) {
     const page = await mp.currentPage();
     const cta = await page.$('.empty-btn');
     const label = cta ? (await cta.text()).trim() : '';
-    record('空态-带字入口在且文案对', label === '记下第一笔', '文案=' + (label || '无'));
+    record('空态-带字入口在且文案对', label === '落笔', '文案=' + (label || '无'));
     if (cta) await cta.tap();
     await sleep(1200);
     const after = await mp.currentPage();

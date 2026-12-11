@@ -294,7 +294,9 @@
    原来只有 1rpx 灰边（--n-200）配 27rpx 小字，压在米色纸上几乎看不见，
    等于空态仍然只有那颗「+」可用。 */
 .empty-btn {
-  margin-top: 44rpx; width: 400rpx; height: 90rpx;
+  /* 400rpx 是给四字「记下第一笔」的宽度；按钮改成「落笔」两字后，同宽度两侧空出太多，
+     收到 300rpx，仍是 90rpx 高，比例反而更接近一方印 */
+  margin-top: 44rpx; width: 300rpx; height: 90rpx;
   display: flex; align-items: center; justify-content: center;
   font-family: var(--f-kai); font-size: 29rpx; font-weight: 600; letter-spacing: 4rpx;
   color: var(--a-700);
