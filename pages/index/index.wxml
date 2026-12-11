@@ -86,7 +86,7 @@
   <view class="empty" wx:else>
     <image class="empty-logo" src="{{logoPath}}" mode="aspectFit"></image>
     <view class="empty-title">{{emptyTitle}}</view>
-    <view class="empty-sub" wx:if="{{tab === 'cooling'}}">把心动记成一行字，过几日再来看看</view>
+    <view class="empty-sub" wx:if="{{tab === 'cooling'}}">先放一件，过几日再看</view>
     <view class="empty-sub" wx:elif="{{tab === 'skipped'}}">留待来日的，都收在这一栏</view>
     <view class="empty-sub" wx:else>遂了心意的，也留个脚印</view>
     <!-- 空态里给一个带字的入口：右下那颗「+」对新人不一定认得出来 -->

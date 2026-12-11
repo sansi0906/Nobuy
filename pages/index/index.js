@@ -333,7 +333,7 @@ Page(theme.mixin({
     }
 
     const emptyTitles = {
-      cooling: '还没有记下一笔',
+      cooling: '案上还空着',
       skipped: '还没有哪一件留待来日',
       bought:  '还没有哪一件遂了心意'
     };

@@ -982,7 +982,7 @@ async function suite(mp) {
   try {
     const page = await openPage(mp, '/pages/index/index', '.empty');
     const emptyTitle = await textOf(await page.$('.empty-title'));
-    record('临案-空态标题', /还没有记下一笔/.test(emptyTitle), emptyTitle);
+    record('临案-空态标题', /案上还空着/.test(emptyTitle), emptyTitle);
     // 2.0.0 起空态主入口改成带字的「记下第一笔」，右下那颗「+」在临案空态里收起，只留一个入口
     const ctaCount = (await page.$$('.empty-btn')).length;
     const sideCount = (await page.$$('.side-btn')).length;
