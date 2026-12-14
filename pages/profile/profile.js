@@ -44,7 +44,7 @@ Page(theme.mixin({
     };
     const failed = () => {
       // 存不了就别把临时路径写进库：重启后它会变成裂图，宁可留在旧头像上
-      wx.showToast({ title: '头像保存失败，稍后再试', icon: 'none' });
+      wx.showToast({ title: '头像没存上，再试一次', icon: 'none' });
     };
     // copyFile 到 USER_DATA_PATH 是现在推荐的做法（saveFile 自 2.10 起已停止维护）；
     // 老基础库上 copyFile 可能不可用，退回去用 saveFile，两条路都不通才报错
@@ -102,14 +102,14 @@ Page(theme.mixin({
     });
     if (!saved) {
       this._saving = false;
-      wx.showToast({ title: '保存失败，本地空间可能不足', icon: 'none' });
+      wx.showToast({ title: '没存上，手机空间可能满了', icon: 'none' });
       return;
     }
     // 库里已经指向新头像，这时才把过程中换下的旧图清掉；
     // 之前没点保存就退出的那些，文件留着不删，宁可占几十 KB 也不能裂图
     (this._pendingCleanup || []).forEach(p => this.dropFile(p));
     this._pendingCleanup = [];
-    wx.showToast({ title: '已保存', icon: 'success' });
+    wx.showToast({ title: '存好了', icon: 'none' });
     setTimeout(() => wx.navigateBack(), 600);
   }
 }));

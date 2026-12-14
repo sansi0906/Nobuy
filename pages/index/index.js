@@ -187,12 +187,12 @@ Page(theme.mixin({
     const decidedAt = Date.now();
     // 写失败就别报「又忍住一件」：刷新后那条还在静置栏，提示会和事实相反
     if (!store.update(id, { state: 'skipped', decidedAt, priorState: '' })) {
-      wx.showToast({ title: '没记上，本地空间可能不足', icon: 'none' });
+      wx.showToast({ title: '没存上，手机空间可能满了', icon: 'none' });
       return;
     }
     const saved = store.validPrice(item.price) * store.qtyOf(item);
     wx.showToast({
-      title: saved > 0 ? '又忍住一件 · 省下 ¥' + store.formatMoney(saved) : '又忍住一件，好样的',
+      title: saved > 0 ? '没买 · ' + store.formatMoney(saved) + (/万|亿/.test(store.formatMoney(saved)) ? '还在兜里' : ' 块还在兜里') : '没买，先这样',
       icon: 'none', duration: 1400
     });
     this.setData({ openId: '' });
@@ -206,19 +206,19 @@ Page(theme.mixin({
     const id = e.currentTarget.dataset.id;
     const item = (this.data.list || []).filter((x) => x.id === id)[0];
     wx.showModal({
-      title: '回到静置？',
-      content: (item ? '「' + item.name + '」的' : '这条记录的') + '冷静期会从现在重新算 ' + ADD_DAYS + ' 天',
+      title: '重新开始算？',
+      content: (item ? '「' + item.name + '」' : '这条记录') + '从今天起，再等 ' + ADD_DAYS + ' 天',
       confirmText: '回去',
       success: (res) => {
         if (!res.confirm) return;
         const now = Date.now();
         if (!store.update(id, { state: 'cooling', endTime: now + ADD_DAYS * DAY_MS, decidedAt: 0, priorState: '' })) {
-          wx.showToast({ title: '放回失败，本地空间可能不足', icon: 'none' });
+          wx.showToast({ title: '没成功，再点一次', icon: 'none' });
           return;
         }
         this.setData({ openId: '' });
         this.refresh();
-        wx.showToast({ title: '已放回静置', icon: 'none' });
+        wx.showToast({ title: '回到静置了', icon: 'none' });
       }
     });
   },
@@ -260,7 +260,7 @@ Page(theme.mixin({
       .then(path => { this.setData({ cardPath: path, cardReady: true }); })
       .catch(() => {
         this.setData({ cardVisible: false, cardReady: false });
-        wx.showToast({ title: '卡片生成失败，稍后再试', icon: 'none' });
+        wx.showToast({ title: '图没出来，再试一次', icon: 'none' });
       });
   },
 
@@ -270,7 +270,7 @@ Page(theme.mixin({
     const path = this.data.cardPath;
     if (!path) return;
     if (typeof wx.showShareImageMenu !== 'function') {
-      wx.showToast({ title: '这个微信版本还不能分享图片', icon: 'none' });
+      wx.showToast({ title: '这个微信版本发不了图，升级再试', icon: 'none' });
       return;
     }
     wx.showShareImageMenu({
@@ -279,10 +279,10 @@ Page(theme.mixin({
         const msg = (err && err.errMsg) || '';
         if (/cancel/i.test(msg)) return;
         if (/permission|deny|auth/i.test(msg)) {
-          wx.showToast({ title: '微信没有相册权限，开启后再试', icon: 'none' });
+          wx.showToast({ title: '微信没给相册权限，设置里开一下', icon: 'none' });
           return;
         }
-        wx.showToast({ title: '分享没有完成，稍后再试', icon: 'none' });
+        wx.showToast({ title: '没发出去，再试一次', icon: 'none' });
       }
     });
   },
@@ -492,11 +492,11 @@ Page(theme.mixin({
     if (!it) return;
     // 同「我没买」：写失败时不能装作记下了
     if (!store.update(it.id, { state: 'skipped', decidedAt: Date.now(), priorState: '' })) {
-      wx.showToast({ title: '没记上，本地空间可能不足', icon: 'none' });
+      wx.showToast({ title: '没存上，手机空间可能满了', icon: 'none' });
       return;
     }
     wx.showToast({
-      title: it.hasPrice ? '又忍住一件 · 省下 ¥' + it.savedText : '又忍住一件，好样的',
+      title: it.hasPrice ? '没买 · ' + it.savedText + (/万|亿/.test(it.savedText) ? '还在兜里' : ' 块还在兜里') : '没买，先这样',
       icon: 'none', duration: 1200
     });
     this.dropDeckCard(it.id);
@@ -507,10 +507,10 @@ Page(theme.mixin({
     const it = this.data.deckCurrent;
     if (!it) return;
     if (!store.update(it.id, { state: 'bought', decidedAt: Date.now(), priorState: '' })) {
-      wx.showToast({ title: '没记上，本地空间可能不足', icon: 'none' });
+      wx.showToast({ title: '没存上，手机空间可能满了', icon: 'none' });
       return;
     }
-    wx.showToast({ title: '已记下这次购买', icon: 'none', duration: 1200 });
+    wx.showToast({ title: '记下了', icon: 'none', duration: 1200 });
     this.dropDeckCard(it.id);
   },
 
@@ -570,18 +570,18 @@ Page(theme.mixin({
     const id = e.currentTarget.dataset.id;
     const item = (this.data.list || []).filter((x) => x.id === id)[0];
     wx.showModal({
-      title: '移入拾遗？',
-      content: (item ? '「' + item.name + '」' : '这条记录') + '会移入拾遗，之后还能还原',
+      title: '先放一边？',
+      content: (item ? '「' + item.name + '」' : '这条记录') + '进拾遗，随时能拿回来',
       confirmText: '移入',
       confirmColor: theme.dangerText(),
       success: (res) => {
         if (!res.confirm) return;
         // 写失败时别报「已移入」——刷新后那条还在列表上，提示就和事实相反了
         if (!store.trash(id)) {
-          wx.showToast({ title: '移入失败，本地空间可能不足', icon: 'none' });
+          wx.showToast({ title: '没成功，再点一次', icon: 'none' });
           return;
         }
-        wx.showToast({ title: '已移入拾遗', icon: 'none' });
+        wx.showToast({ title: '放进拾遗了', icon: 'none' });
         this.refresh();
       }
     });

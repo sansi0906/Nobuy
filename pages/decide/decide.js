@@ -64,11 +64,11 @@ Page(theme.mixin({
   confirm() {
     if (this._saved) return;     // 连点两下只记一次
     if (!store.update(this.data.id, { state: 'bought', decidedAt: Date.now() })) {
-      wx.showToast({ title: '没记上，本地空间可能不足', icon: 'none' });
+      wx.showToast({ title: '没存上，手机空间可能满了', icon: 'none' });
       return;
     }
     this._saved = true;
-    wx.showToast({ title: '已记下这次购买', icon: 'none' });
+    wx.showToast({ title: '记下了', icon: 'none' });
     // 留 800ms 让人看见 toast 再跳。这段时间里「再想想」仍然可点 ——
     // 若真有人点了，这条定时器必须能被 cancel 掉，否则他会自己退回详情后
     // 又被硬拽到临案，像是点错了按钮。

@@ -21,7 +21,7 @@ Page(theme.mixin({
     wx.showModal({
       // 还原固定回 3 天，是刻意的「重新静置」缓冲，不跟用户的默认档位走；
       // 所以文案要说清是「重新静置 3 天」，不能写成「按你的设置重新算」。
-      title: '还原这条想法？', content: '会回到静置，重新静置 3 天',
+      title: '拿回来？', content: '回静置，再等 3 天',
       success: (res) => {
         if (res.confirm) {
           const now = Date.now();
@@ -29,11 +29,11 @@ Page(theme.mixin({
             state: 'cooling', endTime: now + 3 * 86400000, decidedAt: 0,
             trashedAt: 0, priorState: ''
           })) {
-            wx.showToast({ title: '还原失败，本地空间可能不足', icon: 'none' });
+            wx.showToast({ title: '没成功，再点一次', icon: 'none' });
             return;
           }
           this.refresh();
-          wx.showToast({ title: '已还原', icon: 'none' });
+          wx.showToast({ title: '回到静置了', icon: 'none' });
         }
       }
     });
@@ -41,12 +41,12 @@ Page(theme.mixin({
   destroy(e) {
     const id = e.currentTarget.dataset.id;
     wx.showModal({
-      title: '彻底删除？', content: '删掉后无法恢复',
+      title: '这条就没了？', content: '删掉找不回来',
       confirmText: '彻底删除', confirmColor: theme.dangerText(),
       success: (res) => {
         if (!res.confirm) return;
         if (!store.destroy(id)) {
-          wx.showToast({ title: '删除失败，请重试', icon: 'none' });
+          wx.showToast({ title: '没成功，再点一次', icon: 'none' });
           return;
         }
         this.refresh();
@@ -57,18 +57,18 @@ Page(theme.mixin({
   clearTrash() {
     if (this.data.list.length === 0) return;
     wx.showModal({
-      title: '清空拾遗？',
-      content: this.data.list.length + ' 条记录将彻底删除，无法恢复',
+      title: '拾遗全清？',
+      content: this.data.list.length + ' 条都删掉，找不回来',
       confirmText: '全部删除',
       confirmColor: theme.dangerText(),
       success: (res) => {
         if (!res.confirm) return;
         if (!store.clearTrashed()) {
-          wx.showToast({ title: '删除失败，请重试', icon: 'none' });
+          wx.showToast({ title: '没成功，再点一次', icon: 'none' });
           return;
         }
         this.refresh();
-        wx.showToast({ title: '已清空', icon: 'none' });
+        wx.showToast({ title: '清空了', icon: 'none' });
       }
     });
   }

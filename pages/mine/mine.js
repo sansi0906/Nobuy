@@ -68,11 +68,11 @@ Page(theme.mixin({
     try {
       wx.getFileSystemManager().writeFileSync(filePath, text, 'utf8');
     } catch (e) {
-      wx.showToast({ title: '生成文件失败，请重试', icon: 'none' });
+      wx.showToast({ title: '文件没生成出来，再试一次', icon: 'none' });
       return;
     }
     if (typeof wx.shareFileMessage !== 'function') {
-      wx.showToast({ title: '这个微信版本还不能转发文件，升级后可用', icon: 'none' });
+      wx.showToast({ title: '这个微信版本转不了文件，升级再试', icon: 'none' });
       return;
     }
     wx.shareFileMessage({
@@ -86,8 +86,8 @@ Page(theme.mixin({
         const raw = (err && err.errMsg) || '';
         if (raw.indexOf('cancel') >= 0) return;   // 用户在转发面板/选择器里取消，不打扰
         wx.showModal({
-          title: '转发没有成功',
-          content: '备份文件已经生成，但没能打开转发面板。可以重试一次，或换网络后再试。',
+          title: '没能发出去',
+          content: '备份做好了，但没打开转发面板。再试一次，或换个网络。',
           showCancel: false,
           confirmText: '知道了'
         });
@@ -147,14 +147,14 @@ Page(theme.mixin({
     const detail = `备份时间：${when}\n共 ${parsed.count} 条记录（静置 ${parsed.cooling}、已决定 ${parsed.decided}、拾遗 ${parsed.trashed}），分类 ${parsed.categoryCount} 个。`;
     wx.showModal({
       title: '恢复这份备份？',
-      content: `${detail}\n\n恢复会覆盖当前全部数据，覆盖后找不回来。`,
+      content: `${detail}\n\n会把现在的全部数据换掉，换掉找不回来。`,
       confirmText: '覆盖恢复',
       confirmColor: theme.dangerText(),
       success: (r) => {
         if (!r.confirm) return;
         const result = store.importBackup(text);
         if (!result.ok) {
-          wx.showToast({ title: result.reason === 'quota' ? '本地空间不足，恢复失败' : '恢复失败', icon: 'none' });
+          wx.showToast({ title: result.reason === 'quota' ? '手机空间满了，没恢复成' : '没恢复成', icon: 'none' });
           return;
         }
         this.onShow();
@@ -165,7 +165,7 @@ Page(theme.mixin({
           ? `\n\n其中 ${result.dupIds} 条记录的编号和别的重复，已自动换成新编号，不影响使用。`
           : '';
         wx.showModal({
-          title: '已恢复',
+          title: '回来了',
           content: `共 ${result.count} 条记录已写回本地。${dupNote}`,
           showCancel: false,
           confirmText: '知道了'
@@ -182,8 +182,8 @@ Page(theme.mixin({
 
   clearAll() {
     wx.showModal({
-      title: '清空所有数据？',
-      content: '包括静置、留待来日、遂了心意、拾遗，以及分类、昵称头像，全部删光，不可恢复',
+      title: '全删掉？',
+      content: '清单、拾遗、分类、昵称，一样不留，删掉找不回',
       confirmText: '全部清空',
       confirmColor: theme.dangerText(),
       success: (res) => {
@@ -199,14 +199,14 @@ Page(theme.mixin({
               if (r2.confirm) {
                 const ok = store.clearAll();
                 if (!ok) {
-                  wx.showToast({ title: '清空失败，请重试', icon: 'none' });
+                  wx.showToast({ title: '没成功，再点一次', icon: 'none' });
                   return;
                 }
                 // 与导入同一套刷新口径：连续天数、勋章进度都依赖 wishList，必须整体重算
                 this.onShow();
                 badge.reset();
                 badge.sync();
-                wx.showToast({ title: '已清空', icon: 'none' });
+                wx.showToast({ title: '清空了', icon: 'none' });
               }
             }
           });

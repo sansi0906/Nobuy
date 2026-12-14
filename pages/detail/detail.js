@@ -52,7 +52,7 @@ Page(theme.mixin({
   load() {
     const item = store.getById(this.data.id);
     if (!item) {
-      wx.showToast({ title: '这条记录不存在', icon: 'none' });
+      wx.showToast({ title: '这条已经找不到了', icon: 'none' });
       setTimeout(() => wx.navigateBack(), 600);
       return;
     }
@@ -123,7 +123,7 @@ Page(theme.mixin({
   },
   plusQty() {
     if (this.data.qtyDraft >= store.MAX_QTY) {
-      wx.showToast({ title: '一次最多 ' + store.MAX_QTY + ' 件', icon: 'none' });
+      wx.showToast({ title: '一次最多记 ' + store.MAX_QTY + ' 件', icon: 'none' });
       return;
     }
     this.setData({ qtyDraft: store.sanitizeQty(this.data.qtyDraft + 1) });
@@ -131,8 +131,8 @@ Page(theme.mixin({
 
   saveEdit() {
     const name = (this.data.nameDraft || '').trim();
-    if (!name) { wx.showToast({ title: '先写个名字吧', icon: 'none' }); return; }
-    if (store.textLength(name) > 30) { wx.showToast({ title: '名字别超过 30 字', icon: 'none' }); return; }
+    if (!name) { wx.showToast({ title: '给它起个名字吧', icon: 'none' }); return; }
+    if (store.textLength(name) > 30) { wx.showToast({ title: '名字 30 字以内', icon: 'none' }); return; }
     const patch = {
       name: store.clipText(name, 30),
       remark: store.clipText((this.data.remarkDraft || '').trim(), 100),
@@ -145,7 +145,7 @@ Page(theme.mixin({
       patch.endTime = base + this.data.extendDays * DAY_MS;
     }
     const ok = store.update(this.data.id, patch);
-    if (!ok) { wx.showToast({ title: '保存失败，本地空间可能不足', icon: 'none' }); return; }
+    if (!ok) { wx.showToast({ title: '没存上，手机空间可能满了', icon: 'none' }); return; }
     this.setData({ editing: false, extendDays: 0, extendPreview: '' });
     // 从临案卡片「编辑」进来的：立刻回列表，只在列表上留一个 toast，详情页不留影
     if (this._fromListEdit) {
@@ -154,15 +154,15 @@ Page(theme.mixin({
         fail: () => {
           wx.switchTab({
             url: '/pages/index/index',
-            success: () => wx.showToast({ title: '已保存', icon: 'none' })
+            success: () => wx.showToast({ title: '存好了', icon: 'none' })
           });
         }
       });
-      setTimeout(() => wx.showToast({ title: '已保存', icon: 'none' }), 120);
+      setTimeout(() => wx.showToast({ title: '存好了', icon: 'none' }), 120);
       return;
     }
     this.load();
-    wx.showToast({ title: '已保存', icon: 'none' });
+    wx.showToast({ title: '存好了', icon: 'none' });
   },
 
   decideNo() {
@@ -171,12 +171,12 @@ Page(theme.mixin({
     const savedMoney = store.validPrice(item.price) * store.qtyOf(item);
     const decidedAt = Date.now();
     if (!store.update(item.id, { state: 'skipped', decidedAt, priorState: '' })) {
-      wx.showToast({ title: '没记上，本地空间可能不足', icon: 'none' });
+      wx.showToast({ title: '没存上，手机空间可能满了', icon: 'none' });
       return;
     }
     const title = savedMoney > 0
-      ? '又忍住一件 · 省下 ¥' + store.formatMoney(savedMoney)
-      : '又忍住一件，好样的';
+      ? '没买 · ' + store.formatMoney(savedMoney) + (/万|亿/.test(store.formatMoney(savedMoney)) ? '还在兜里' : ' 块还在兜里')
+      : '没买，先这样';
     wx.showToast({ title, icon: 'none', duration: 1200 });
     this.load();
     // 判定成功后弹成果卡：先给 toast 一点时间，再盖出预览
@@ -226,7 +226,7 @@ Page(theme.mixin({
       .then(path => { this.setData({ cardPath: path, cardReady: true }); })
       .catch(() => {
         this.setData({ cardVisible: false, cardReady: false });
-        wx.showToast({ title: '卡片生成失败，稍后再试', icon: 'none' });
+        wx.showToast({ title: '图没出来，再试一次', icon: 'none' });
       });
   },
 
@@ -242,7 +242,7 @@ Page(theme.mixin({
     const path = this.data.cardPath;
     if (!path) return;
     if (typeof wx.showShareImageMenu !== 'function') {
-      wx.showToast({ title: '这个微信版本还不能分享图片', icon: 'none' });
+      wx.showToast({ title: '这个微信版本发不了图，升级再试', icon: 'none' });
       return;
     }
     wx.showShareImageMenu({
@@ -251,10 +251,10 @@ Page(theme.mixin({
         const msg = (err && err.errMsg) || '';
         if (/cancel/i.test(msg)) return;
         if (/permission|deny|auth/i.test(msg)) {
-          wx.showToast({ title: '微信没有相册权限，开启后再试', icon: 'none' });
+          wx.showToast({ title: '微信没给相册权限，设置里开一下', icon: 'none' });
           return;
         }
-        wx.showToast({ title: '分享没有完成，稍后再试', icon: 'none' });
+        wx.showToast({ title: '没发出去，再试一次', icon: 'none' });
       }
     });
   },
@@ -275,8 +275,8 @@ Page(theme.mixin({
 
   restoreToCooling() {
     wx.showModal({
-      title: '恢复到静置？',
-      content: '截止时间会从现在重新算 ' + ADD_DAYS + ' 天',
+      title: '重新开始算？',
+      content: '从今天起，再等 ' + ADD_DAYS + ' 天',
       success: (res) => {
         if (res.confirm) {
           const now = Date.now();
@@ -286,11 +286,11 @@ Page(theme.mixin({
             state: 'cooling', endTime: now + ADD_DAYS * DAY_MS, decidedAt: 0,
             trashedAt: 0, priorState: ''
           })) {
-            wx.showToast({ title: '恢复失败，本地空间可能不足', icon: 'none' });
+            wx.showToast({ title: '没成功，再点一次', icon: 'none' });
             return;
           }
           this.load();
-          wx.showToast({ title: '已恢复到静置', icon: 'none' });
+          wx.showToast({ title: '回到静置了', icon: 'none' });
         }
       }
     });

@@ -49,7 +49,7 @@ Page(theme.mixin({
   },
   plusQty() {
     if (this.data.qty >= store.MAX_QTY) {
-      wx.showToast({ title: '一次最多 ' + store.MAX_QTY + ' 件', icon: 'none' });
+      wx.showToast({ title: '一次最多记 ' + store.MAX_QTY + ' 件', icon: 'none' });
       return;
     }
     this.setData({ qty: store.sanitizeQty(this.data.qty + 1), dirty: true });
@@ -63,7 +63,7 @@ Page(theme.mixin({
   // 新建分类
   newCategory() {
     if (this.data.categories.length >= store.MAX_CATEGORIES) {
-      wx.showToast({ title: '分类最多 ' + store.MAX_CATEGORIES + ' 个', icon: 'none' });
+      wx.showToast({ title: '分类到顶了，最多 ' + store.MAX_CATEGORIES + ' 个', icon: 'none' });
       return;
     }
     wx.showModal({
@@ -76,14 +76,14 @@ Page(theme.mixin({
         // 用户以为没保存成功，回头再输一遍，最后两个分类名长得一模一样
         const raw = String(res.content || '').trim();
         if (store.textLength(raw) > store.MAX_CATEGORY_NAME) {
-          wx.showToast({ title: '分类名最多 ' + store.MAX_CATEGORY_NAME + ' 个字', icon: 'none' });
+          wx.showToast({ title: '分类名 ' + store.MAX_CATEGORY_NAME + ' 字以内', icon: 'none' });
           return;
         }
         const r = store.addCategory(res.content);
         if (!r.ok) {
           const msg = r.reason === 'exists' ? '已经有这个分类了'
-            : r.reason === 'full' ? '分类数量到上限了'
-            : '分类名不能为空';
+            : r.reason === 'full' ? '分类到顶了'
+            : '给分类起个名字吧';
           wx.showToast({ title: msg, icon: 'none' });
           return;
         }
@@ -128,12 +128,12 @@ Page(theme.mixin({
         const input = String(res.content || '').trim();
         if (!input) return;   // 没输入就当作没改
         if (store.textLength(input) > store.MAX_CATEGORY_NAME) {
-          wx.showToast({ title: '分类名最多 ' + store.MAX_CATEGORY_NAME + ' 个字', icon: 'none' });
+          wx.showToast({ title: '分类名 ' + store.MAX_CATEGORY_NAME + ' 字以内', icon: 'none' });
           return;
         }
         const r = store.renameCategory(name, input);
         if (!r.ok) {
-          const msg = r.reason === 'exists' ? '已经有这个分类了' : '分类名不能为空';
+          const msg = r.reason === 'exists' ? '已经有这个分类了' : '给分类起个名字吧';
           wx.showToast({ title: msg, icon: 'none' });
           return;
         }
@@ -141,7 +141,7 @@ Page(theme.mixin({
           categories: store.getCategories(),
           category: this.data.category === name ? r.name : this.data.category
         });
-        wx.showToast({ title: '已重命名', icon: 'none' });
+        wx.showToast({ title: '改好了', icon: 'none' });
       }
     });
   },
@@ -160,14 +160,14 @@ Page(theme.mixin({
         if (!res.confirm) return;
         const r = store.deleteCategory(name);
         if (!r.ok) {
-          wx.showToast({ title: '这个分类不能删除', icon: 'none' });
+          wx.showToast({ title: '这个分类留着吧，删不得', icon: 'none' });
           return;
         }
         this.setData({
           categories: store.getCategories(),
           category: this.data.category === name ? store.getFallback() : this.data.category
         });
-        wx.showToast({ title: '已删除', icon: 'none' });
+        wx.showToast({ title: '删掉了', icon: 'none' });
       }
     });
   },
@@ -177,7 +177,7 @@ Page(theme.mixin({
     // 文案会跟事实相反，人也以为自己没保存成功
     if (this._saved || !this.data.dirty) { wx.navigateBack(); return; }
     wx.showModal({
-      title: '放弃这次记录？', content: '已填的内容不会被保存',
+      title: '不记了？', content: '填的都会没',
       confirmText: '放弃', cancelText: '继续编辑',
       success: (res) => { if (res.confirm) wx.navigateBack(); }
     });
@@ -188,9 +188,9 @@ Page(theme.mixin({
     // 闸门放在校验之后：校验没过只是提示，不该把用户锁在「保存中」。
     if (this._saving) return;
     const name = (this.data.name || '').trim();
-    if (!name) { wx.showToast({ title: '先写个名字吧', icon: 'none' }); return; }
+    if (!name) { wx.showToast({ title: '给它起个名字吧', icon: 'none' }); return; }
     // 按「字」算长度：emoji 也算一个字，避免把代理对切成半个字
-    if (store.textLength(name) > 30) { wx.showToast({ title: '名字别超过 30 字', icon: 'none' }); return; }
+    if (store.textLength(name) > 30) { wx.showToast({ title: '名字 30 字以内', icon: 'none' }); return; }
     const remark = store.clipText((this.data.remark || '').trim(), 100);
     const price = store.sanitizePrice(this.data.price);
     const qty = store.sanitizeQty(this.data.qty);
@@ -216,11 +216,11 @@ Page(theme.mixin({
 
     if (!ok) {
       this._saving = false;   // 写失败放开闸门，让人能再试一次
-      wx.showToast({ title: '保存失败，手机本地空间可能不足', icon: 'none' });
+      wx.showToast({ title: '没存上，手机空间可能满了', icon: 'none' });
       return;
     }
 
-    wx.showToast({ title: '已记下，冷静一下再决定', icon: 'none' });
+    wx.showToast({ title: '记下了，过几天再看', icon: 'none' });
     // 记住这一档，下次进来默认停在这里。
     // 只记索引不记小时数：档位表以后怎么调，老值都能对上；
     // onLoad 里已经夹过范围，这里不会把越界值写进去。

@@ -514,7 +514,7 @@ async function suite(mp) {
     const clearRow = await waitEl(mine, '.row-danger');
     await clearRow.tap();
     await sleep(600);
-    record('檐下-清空数据弹确认框', /清空所有数据/.test((await lastModal(mp)) || ''), await lastModal(mp));
+    record('檐下-清空数据弹确认框', /全删掉/.test((await lastModal(mp)) || ''), await lastModal(mp));
   } catch (e) {
     record('檐下-渲染', false, e.message);
   }
@@ -739,7 +739,7 @@ async function suite(mp) {
     await sleep(300);
     await (await detail.$('.btn-primary')).tap();
     await sleep(700);
-    record('详情-空名保存被拦', /先写个名字吧/.test((await lastToast(mp)) || ''), await lastToast(mp));
+    record('详情-空名保存被拦', /给它起个名字吧/.test((await lastToast(mp)) || ''), await lastToast(mp));
   } catch (e) {
     record('详情-空名保存被拦', false, e.message);
   }
@@ -781,7 +781,7 @@ async function suite(mp) {
     await sleep(800);
     record('详情-我没买直接标记', (await getItem(mp, 'e2e_expired')).state === 'skipped',
       'state=' + (await getItem(mp, 'e2e_expired')).state);
-    record('详情-我没买提示省钱', /又忍住一件/.test((await lastToast(mp)) || ''), await lastToast(mp));
+    record('详情-我没买提示省钱', /没买 · .*还在兜里/.test((await lastToast(mp)) || ''), await lastToast(mp));
   } catch (e) {
     record('详情-我没买直接标记', false, e.message);
   }
@@ -831,7 +831,7 @@ async function suite(mp) {
     await clearLogs(mp);
     await (await detail.$('.btn-row .btn')).tap();
     await sleep(700);
-    record('详情-恢复静置确认框', /恢复到静置/.test((await lastModal(mp)) || ''), await lastModal(mp));
+    record('详情-恢复静置确认框', /重新开始算/.test((await lastModal(mp)) || ''), await lastModal(mp));
     // 已买记录只有「恢复到静置」一枚，「做成卡片」只在「我没买」出现
     record('详情-已买只留一个主操作', (await detail.$$('.btn-row .btn')).length === 1, '主按钮 1 个');
   } catch (e) {
@@ -892,7 +892,7 @@ async function suite(mp) {
     const added = (await getList(mp)).filter((x) => x.name === 'E2E 新增')[0];
     const span = added ? Math.round((added.endTime - added.createTime) / DAY) : -1;
     record('新增-默认 3 天', !!added && span === 3, '冷静期 ' + span + ' 天');
-    record('新增-保存提示', /已记下/.test((await lastToast(mp)) || ''), await lastToast(mp));
+    record('新增-保存提示', /记下了/.test((await lastToast(mp)) || ''), await lastToast(mp));
   } catch (e) {
     record('新增-默认 3 天', false, e.message);
   }
@@ -903,7 +903,7 @@ async function suite(mp) {
     await clearLogs(mp);
     await (await add.$('.btn-primary')).tap();
     await sleep(700);
-    record('新增-空名被拦', /先写个名字/.test((await lastToast(mp)) || ''), await lastToast(mp));
+    record('新增-空名被拦', /给它起个名字/.test((await lastToast(mp)) || ''), await lastToast(mp));
     record('新增-空名不落库', (await getList(mp)).length === before, '条数=' + (await getList(mp)).length);
   } catch (e) {
     record('新增-空名被拦', false, e.message);
@@ -948,17 +948,17 @@ async function suite(mp) {
     await clearLogs(mp);
     await (await trash.$('.btn-restore')).tap();
     await sleep(600);
-    record('拾遗-还原确认框', /还原这条想法/.test((await lastModal(mp)) || ''), await lastModal(mp));
+    record('拾遗-还原确认框', /拿回来/.test((await lastModal(mp)) || ''), await lastModal(mp));
 
     await clearLogs(mp);
     await (await trash.$('.btn-destroy')).tap();
     await sleep(600);
-    record('拾遗-彻底删除确认框', /彻底删除/.test((await lastModal(mp)) || ''), await lastModal(mp));
+    record('拾遗-彻底删除确认框', /这条就没了/.test((await lastModal(mp)) || ''), await lastModal(mp));
 
     await clearLogs(mp);
     await (await trash.$('.clear-all')).tap();
     await sleep(600);
-    record('拾遗-清空确认框', /清空拾遗/.test((await lastModal(mp)) || ''), await lastModal(mp));
+    record('拾遗-清空确认框', /拾遗全清/.test((await lastModal(mp)) || ''), await lastModal(mp));
   } catch (e) {
     record('拾遗-渲染', false, e.message);
   }
@@ -1393,7 +1393,7 @@ async function suite(mp) {
     await btn.touchend({ touches: [], changeTouches: tp(cx, cy) });
     await sleep(900);
     const toast = (await lastToast(mp)) || '';
-    record('临案-浮卡报省下按单价×件数', /¥300/.test(toast) && !/¥100/.test(toast), '提示=' + toast);
+    record('临案-浮卡报省下按单价×件数', /300 块还在兜里/.test(toast) && !/100 块/.test(toast), '提示=' + toast);
     record('临案-浮卡显示件数', /×3|3/.test(qtyText || ''), '件数位=' + (qtyText || '无'));
   } catch (e) {
     record('临案-浮卡报省下按单价×件数', false, e.message);
