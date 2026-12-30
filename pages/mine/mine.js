@@ -12,6 +12,7 @@ Page(theme.mixin({
     unlockedCount: 0,
     totalAchievements: 0,
     dataOpen: false,
+    clearPending: false,
     qrVisible: false
   },
 
@@ -38,7 +39,11 @@ Page(theme.mixin({
 
   // ---- 数据管理 ----
   // 收起时只占一行，点开才露出导出/导入/清空
-  toggleData() { this.setData({ dataOpen: !this.data.dataOpen }); },
+  toggleData() {
+    const open = !this.data.dataOpen;
+    // 收起时把清空面板一起撤掉：下次展开又冒出一个「全删掉？」很吓人
+    this.setData({ dataOpen: open, clearPending: open ? this.data.clearPending : false });
+  },
 
   // ---- 备份与恢复 ----
   // 直接由这一行的点击触发：shareFileMessage / chooseMessageFile 都要求
@@ -120,9 +125,11 @@ Page(theme.mixin({
         if (raw.indexOf('cancel') >= 0) return;   // 用户主动取消，不打扰
         const declared = raw.indexOf('api scope is not declared') >= 0 || err.errno === 112;
         wx.showModal({
-          title: declared ? '还差一步设置' : '没能打开聊天记录里的文件',
+          title: declared ? '还没开通导入' : '没能打开聊天记录里的文件',
+          // 原来的正文在教用户看微信公众平台的隐私声明设置——那是写给开发者看的。
+          // 用户只需要知道：这个版本导不进来，备份仍然能导出、能转发、能留在聊天里。
           content: declared
-            ? '微信还没允许这个小程序读取「选中的文件」。需要开发者在微信公众平台「设置 → 服务内容声明 → 用户隐私保护指引」里声明并通过审核，之后才能导入。'
+            ? '这个版本还读不了聊天记录里的文件，导入暂时用不了。备份照样能导出，先存在聊天里。'
             : '文件没有被打开，可能是选择时取消了，或这份文件已经不在聊天记录里。可以退回去重新选一次。',
           showCancel: false,
           confirmText: '知道了'
@@ -180,39 +187,27 @@ Page(theme.mixin({
     return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
   },
 
-  clearAll() {
-    wx.showModal({
-      title: '全删掉？',
-      content: '清单、拾遗、分类、昵称，一样不留，删掉找不回',
-      confirmText: '全部清空',
-      confirmColor: theme.dangerText(),
-      success: (res) => {
-        if (res.confirm) {
-          wx.showModal({
-            title: '清空前先备份？',
-            content: '会删光清单、拾遗、分类、昵称头像，删了找不回。想留一份，先点取消，回上一页点「导出备份」，导出完再回来清空。',
-            // 取消按钮就是"取消"：这里不能写「先去备份」——在 modal 回调里调
-            // shareFileMessage 常常因为不在用户手势栈上直接失败，按钮会像坏了一样。
-            // 想让路去备份，就在正文里告诉人怎么走，按钮只管"这一下不做"。
-            confirmText: '直接清空', confirmColor: theme.dangerText(),
-            success: (r2) => {
-              if (r2.confirm) {
-                const ok = store.clearAll();
-                if (!ok) {
-                  wx.showToast({ title: '没成功，再点一次', icon: 'none' });
-                  return;
-                }
-                // 与导入同一套刷新口径：连续天数、勋章进度都依赖 wishList，必须整体重算
-                this.onShow();
-                badge.reset();
-                badge.sync();
-                wx.showToast({ title: '清空了', icon: 'none' });
-              }
-            }
-          });
-        }
-      }
-    });
+  // 清空：不是弹窗教流程，是把「先导出、再清空」摆成两个并排的按钮。
+  // 弹窗里调 shareFileMessage 会落在一个已出栈的回调里，转发面板常常打不开，
+  // 按钮看着像坏的；这里改成真正的按钮，导出还是用户的手势打头。
+  clearAll() { this.setData({ clearPending: true }); },
+  clearCancel() { this.setData({ clearPending: false }); },
+  clearWithBackup() {
+    // 只导出，不顺手删：导出面板被取消也算 success，跟着删等于没留底
+    this.shareBackupFile();
+  },
+  clearConfirm() {
+    const ok = store.clearAll();
+    if (!ok) {
+      wx.showToast({ title: '没成功，再点一次', icon: 'none' });
+      return;
+    }
+    this.setData({ clearPending: false });
+    // 与导入同一套刷新口径：连续天数、勋章进度都依赖 wishList，必须整体重算
+    this.onShow();
+    badge.reset();
+    badge.sync();
+    wx.showToast({ title: '清空了', icon: 'none' });
   },
 
   goAbout() { wx.navigateTo({ url: '/pages/about/about' }); },

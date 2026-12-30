@@ -54,6 +54,19 @@
           <view class="row-label">清空数据</view>
           <view class="row-arrow">›</view>
         </view>
+        <!-- 清空的确认就地摆在这里：两个真按钮，先导出 / 再清空，不靠弹窗教步骤 -->
+        <view class="clear-panel" wx:if="{{clearPending}}">
+          <view class="clear-title">全删掉？</view>
+          <view class="clear-note">清单、拾遗、分类、昵称，一样不留，删掉找不回。</view>
+          <view class="clear-acts">
+            <view class="clear-btn" bindtap="clearWithBackup"
+                  aria-role="button" aria-label="先导出备份">先导出备份</view>
+            <view class="clear-btn clear-btn-danger" bindtap="clearConfirm"
+                  aria-role="button" aria-label="确认清空">确认清空</view>
+          </view>
+          <view class="clear-cancel" bindtap="clearCancel"
+                aria-role="button" aria-label="先不清">先不清</view>
+        </view>
       </view>
     </block>
   </view>

@@ -514,7 +514,13 @@ async function suite(mp) {
     const clearRow = await waitEl(mine, '.row-danger');
     await clearRow.tap();
     await sleep(600);
-    record('檐下-清空数据弹确认框', /全删掉/.test((await lastModal(mp)) || ''), await lastModal(mp));
+    // 清空确认改成就地展开：一块标题 + 两个真按钮，不再走原生弹窗
+    const clearTitle = (await textOfFirst(mine, '.clear-title')) || '';
+    record('檐下-清空确认就地展开', /全删掉/.test(clearTitle), '标题=' + clearTitle);
+    const clearBtnCount = (await mine.$$('.clear-btn')).length;
+    const clearBtnText = (await textOfFirst(mine, '.clear-btn')) || '';
+    record('檐下-清空先给导出出口', clearBtnCount === 2 && /先导出备份/.test(clearBtnText),
+      '按钮=' + clearBtnCount + ' 首个=' + clearBtnText);
   } catch (e) {
     record('檐下-渲染', false, e.message);
   }

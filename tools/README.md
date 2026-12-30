@@ -7,7 +7,7 @@
 | 脚本 | 查什么 | 什么时候跑 |
 | --- | --- | --- |
 | `node tools/test_storage.js` | 数据层单测，当前 **255 条** | 动了 `utils/` 就跑 |
-| `node tools/e2e.js --fresh` | 界面自动回归，当前 **126 条**，约 13 分钟 | 发版前、动了交互或改被断言锁着的文案 |
+| `node tools/e2e.js --fresh` | 界面自动回归，当前 **127 条**，约 13 分钟 | 发版前、动了交互或改被断言锁着的文案 |
 | `node tools/check_wxml.js` | WXML 标签闭合 | 改了 wxml |
 | `node tools/xref.js` | CSS 令牌定义/引用、写死但无样式的 class | 改了 wxss |
 | `node tools/contrast.js` | 浅/深两套 23 组对比度 | 改了配色 |
@@ -23,6 +23,7 @@
 | `node tools/shot_all.js [输出目录]` | 截首页 / 心迹 / 关于 / 我的 / 资料 / 拾遗 / 引导 |
 | `node tools/shot_rest.js [输出目录]` | 补截新增 / 详情 / 决定 / 成就 |
 | `node tools/seed_demo.js` | 往模拟器写一批演示数据，看真实数据下的样子。**会整体覆盖清单**（先备份到 `tools/_wishlist_backup.json`），跑 e2e 也会被清掉 |
+| `node tools/shot_clear.js` | 檐下「清空数据」展开后的就地确认面板，输出 `docs/shots/v26-clear-panel.png` |
 | `tools/demo_data.js` | 上面那个脚本的数据源，不单独跑 |
 
 截图脚本都走 9420 端口，前置是开发者工具已开本项目。**脚本结束必须 `disconnect()`**，否则残留会话会堵住页面通道，下一轮自动化全超时（表现为模拟器弹「长时间没有响应」，不是死循环）。
