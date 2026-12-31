@@ -9,7 +9,7 @@
     </button>
 
     <view class="hero-name {{nickname ? '' : 'hero-name-empty'}}">{{nickname || '还没起昵称'}}</view>
-    <view class="hero-tip">「我的」页会这样显示你</view>
+    <view class="hero-tip">檐下会这样显示你</view>
 
     <view class="hero-actions">
       <button class="mini-btn" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">换头像</button>
